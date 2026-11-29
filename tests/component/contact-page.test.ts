@@ -47,6 +47,13 @@ describe("/contact 页面", () => {
     expect(text).toContain("解密所有");
   });
 
+  it("所有联系卡片共用同一个网格", async () => {
+    const wrapper = await mountAt("/contact");
+    const grid = wrapper.get('[data-testid="contact-card-grid"]');
+    expect(grid.classes()).toContain("gap-3");
+    expect(grid.findAll("[data-contact-card]")).toHaveLength(3);
+  });
+
   it("错答 '3'：对话框保持打开，提示「答案不对哦」", async () => {
     const wrapper = await mountAt("/contact");
     await wrapper

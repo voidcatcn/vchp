@@ -188,11 +188,15 @@ function resetDialog() {
       解密所有
     </Button>
 
-    <!-- 加密联系方式卡片：验证后展示/复制 -->
-    <div class="grid w-full max-w-md gap-3 sm:grid-cols-2">
+    <!-- 联系方式卡片：加密与公开项共用同一网格，保证单列设备上的间距一致 -->
+    <div
+      data-testid="contact-card-grid"
+      class="grid w-full max-w-md gap-3 sm:grid-cols-2"
+    >
       <Button
         v-for="item in secretContacts"
         :key="item.name"
+        data-contact-card
         variant="outline"
         size="lg"
         class="h-auto flex-col items-start gap-1 py-4 bg-card hover:bg-card/80 dark:bg-input/30 dark:hover:bg-input/50"
@@ -220,15 +224,13 @@ function resetDialog() {
           {{ revealed[item.name] }}
         </span>
       </Button>
-    </div>
-
-    <!-- 公开联系方式卡片：url=点击跳转外链 / value=点击复制明文 -->
-    <div class="grid w-full max-w-md gap-3 sm:grid-cols-2">
+      <!-- 公开联系方式卡片：url=点击跳转外链 / value=点击复制明文 -->
       <Button
         v-for="item in linkContacts"
         :key="item.label"
         as="a"
         :href="item.url"
+        data-contact-card
         target="_blank"
         rel="noopener noreferrer"
         variant="outline"
@@ -245,6 +247,7 @@ function resetDialog() {
       <Button
         v-for="item in copyContacts"
         :key="item.label"
+        data-contact-card
         type="button"
         variant="outline"
         size="lg"
