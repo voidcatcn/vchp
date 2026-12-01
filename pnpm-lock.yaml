@@ -24,7 +24,7 @@ overrides:
   '@modelcontextprotocol/sdk@>=1.12.0 <1.32.0': 1.32.2
   body-parser@>=2.0.0 <2.4.0: 2.4.0
   glob@>=9.0.0 <=14.0.1: 14.0.6
-  minimatch@>=7.0.0 <11.0.1: 11.0.9
+  minimatch@>=7.0.0 <11.0.1: 11.0.10
   zod@<4.6.6: '>=4.6.6'
 
 importers:
@@ -3066,6 +3066,10 @@ packages:
       kerberos:
         optional: true
 
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+    engines: {node: 20 || >=22}
+
   minimatch@11.0.9:
     resolution: {integrity: sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==}
     engines: {node: 20 || >=22}
@@ -5241,7 +5245,7 @@ snapshots:
 
   '@ts-morph/common@0.29.0':
     dependencies:
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       path-browserify: 1.0.1
       tinyglobby: 0.2.17
 
@@ -6011,7 +6015,7 @@ snapshots:
     dependencies:
       '@one-ini/wasm': 0.2.1
       commander: 14.0.3
-      minimatch: 11.0.9
+      minimatch: 11.0.10
       semver: 7.8.6
 
   ee-first@1.1.1: {}
@@ -6782,6 +6786,11 @@ snapshots:
       - '@types/node'
       - bufferutil
       - utf-8-validate
+
+  minimatch@11.0.10:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.0
+      brace-expansion: 5.1.0
 
   minimatch@11.0.9:
     dependencies:
