@@ -5,8 +5,13 @@ on:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
+
+concurrency:
+  group: renovate-automerge
+  cancel-in-progress: false
 
 jobs:
   automerge:
@@ -54,4 +59,14 @@ jobs:
         run: gh pr merge --squash --delete-branch "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Trigger post-merge workflows
+        run: |
+          gh workflow run ci.yml --ref "$BASE_REF"
+          if [ "$BASE_REF" = "v3" ]; then
+            gh workflow run sync-data.yml --ref v3
+          fi
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
