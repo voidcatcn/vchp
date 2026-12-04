@@ -3,11 +3,9 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import {
   ArrowUpRight,
   Boxes,
-  CalendarDays,
   CircleAlert,
   Clock3,
   ExternalLink,
-  Gamepad2,
   Gift,
   History,
   LoaderCircle,
@@ -202,12 +200,6 @@ onBeforeUnmount(() => {
   <main class="mt-6 flex w-full max-w-6xl flex-col gap-5 pb-20">
     <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div class="flex flex-col gap-2">
-        <div
-          class="flex items-center gap-2 text-xs font-medium tracking-[0.22em] text-muted-foreground uppercase"
-        >
-          <Gamepad2 class="size-3.5" aria-hidden="true" />
-          Player One · Daily Drop
-        </div>
         <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">游戏</h1>
         <p class="max-w-2xl text-muted-foreground">
           Steam 新品与折扣、Epic 免费领取、Minecraft
@@ -216,16 +208,7 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="flex items-center gap-3 self-start sm:self-auto">
-        <div class="flex flex-col items-end gap-0.5 text-xs text-muted-foreground">
-          <span class="flex items-center gap-1.5">
-            <span
-              class="size-1.5 rounded-full"
-              :class="hasLoadError ? 'bg-amber-500' : 'bg-emerald-500'"
-            />
-            {{ hasLoadError ? "部分缓存" : "公开数据" }}
-          </span>
-          <span>更新于 {{ updatedLabel }}</span>
-        </div>
+        <div class="text-xs text-muted-foreground">更新于 {{ updatedLabel }}</div>
         <Button
           variant="outline"
           size="lg"
@@ -503,15 +486,7 @@ onBeforeUnmount(() => {
 
     <section class="flex w-full flex-col gap-3">
       <div class="flex items-end justify-between gap-4">
-        <div>
-          <div
-            class="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase"
-          >
-            <Sparkles class="size-3.5" aria-hidden="true" />
-            Steam · New Releases
-          </div>
-          <h2 class="mt-1 text-2xl font-semibold tracking-tight">新品上架</h2>
-        </div>
+        <h2 class="text-2xl font-semibold tracking-tight">新品上架</h2>
         <a
           href="https://store.steampowered.com/explore/new/"
           target="_blank"
@@ -546,15 +521,7 @@ onBeforeUnmount(() => {
 
     <section class="flex w-full flex-col gap-3">
       <div class="flex items-end justify-between gap-4">
-        <div>
-          <div
-            class="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-muted-foreground uppercase"
-          >
-            <CalendarDays class="size-3.5" aria-hidden="true" />
-            Steam · Special Offers
-          </div>
-          <h2 class="mt-1 text-2xl font-semibold tracking-tight">限时特惠</h2>
-        </div>
+        <h2 class="text-2xl font-semibold tracking-tight">限时特惠</h2>
         <a
           href="https://store.steampowered.com/specials/"
           target="_blank"
@@ -598,9 +565,6 @@ onBeforeUnmount(() => {
       <span>Epic Games Store</span>
       <span aria-hidden="true">·</span>
       <span>Mojang Version Manifest</span>
-      <span class="basis-full text-center"
-        >价格、库存与领取状态以对应平台实际页面为准</span
-      >
     </footer>
   </main>
 </template>
