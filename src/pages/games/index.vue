@@ -198,8 +198,8 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="mt-6 flex w-full max-w-6xl flex-col gap-5 pb-20">
-    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div class="flex flex-col gap-2">
+    <header class="flex flex-col items-center gap-3 text-center">
+      <div class="flex flex-col items-center gap-2">
         <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">游戏</h1>
         <p class="max-w-2xl text-muted-foreground">
           Steam 新品与折扣、Epic 免费领取、Minecraft
@@ -207,7 +207,7 @@ onBeforeUnmount(() => {
         </p>
       </div>
 
-      <div class="flex items-center gap-3 self-start sm:self-auto">
+      <div class="flex items-center gap-3">
         <div class="text-xs text-muted-foreground">更新于 {{ updatedLabel }}</div>
         <Button
           variant="outline"
