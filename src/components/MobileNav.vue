@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import LiquidGlassRouterLink from "@/components/liquid-glass-bridge/LiquidGlassRouterLink.vue";
 import { ref } from "vue";
+import { RouterLink } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Menu, X } from "@lucide/vue";
@@ -37,7 +37,7 @@ const open = ref(false);
       class="w-44 rounded-2xl border-border bg-card/95 p-1.5 shadow-lg backdrop-blur"
     >
       <div class="flex flex-col gap-0.5">
-        <LiquidGlassRouterLink
+        <RouterLink
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
@@ -46,7 +46,7 @@ const open = ref(false);
         >
           <component :is="item.icon" class="mobile-nav-icon size-4 shrink-0" />
           {{ item.label }}
-        </LiquidGlassRouterLink>
+        </RouterLink>
       </div>
     </PopoverContent>
   </Popover>

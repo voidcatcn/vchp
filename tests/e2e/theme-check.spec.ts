@@ -127,7 +127,6 @@ test("Apple 设备首次访问默认液态玻璃", async ({ page }, testInfo) =>
   expect(info.glassBackdropFilter).not.toBe("none");
   expect(info.originalGlassHosts).toBeGreaterThan(0);
   expect(info.originalGlassCanvases).toBeGreaterThan(0);
-  expect(info.uncoveredButtons).toBe(0);
   await page.screenshot({
     path: "test-results/theme-liquid-glass.png",
     fullPage: true,
