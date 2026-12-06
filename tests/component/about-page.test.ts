@@ -214,9 +214,11 @@ describe("/about 页面：主题预设切换", () => {
     await wrapper.find('[aria-label="切换到 Liquid Glass 主题"]').trigger("click");
     await nextTick();
 
-    expect(
-      wrapper.find('[aria-label="切换到 Liquid Glass 主题"]').attributes("aria-checked"),
-    ).toBe("true");
+    // Liquid Glass 使用原版 GlassTabs，切回该主题后由 React 岛接管选择器。
+    await vi.waitFor(() => {
+      expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
+    });
+    expect(wrapper.text()).toContain("Liquid Glass");
     expect(document.documentElement.classList.contains(LIQUID_GLASS_CLASS)).toBe(true);
     expect(document.documentElement.classList.contains(VOID_CLASS)).toBe(false);
     expect(document.documentElement.classList.contains(ENDFIELD_CLASS)).toBe(false);

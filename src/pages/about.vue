@@ -8,6 +8,7 @@ import { useCookieConsent } from "@/composables/useCookieConsent";
 import { useBannerSettings, BANNER_METAS } from "@/composables/useBannerSettings";
 import { useHintSettings } from "@/composables/useHintSettings";
 import { useThemePreset, type ThemePreset } from "@/composables/useThemePreset";
+import ThemePresetTabs from "@/components/liquid-glass-bridge/ThemePresetTabs.vue";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
 
@@ -66,8 +67,8 @@ const themeOptions: {
   {
     id: "liquid-glass",
     name: "Liquid Glass",
-    desc: "液态玻璃 · Apple 设备默认",
-    swatches: ["#fbfbfa", "#ffffff", "#0071e3"],
+    desc: "折射玻璃 · Apple 设备默认",
+    swatches: ["#f3f4f6", "#ffffff", "#3291ff"],
   },
   {
     id: "rice",
@@ -169,7 +170,10 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
       <div
         class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
       >
+        <ThemePresetTabs v-if="themePreset === 'liquid-glass'" />
+
         <div
+          v-else
           role="radiogroup"
           aria-label="选择主题"
           class="grid w-full grid-cols-2 gap-3 sm:grid-cols-4"

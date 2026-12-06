@@ -108,15 +108,18 @@ test("Apple 设备首次访问默认液态玻璃", async ({ page }, testInfo) =>
       bodyImage: getComputedStyle(document.body).backgroundImage,
       glassBackdropFilter: glass ? getComputedStyle(glass).backdropFilter : "",
       glassBoxShadow: glass ? getComputedStyle(glass).boxShadow : "",
+      originalGlassHosts: document.querySelectorAll("[data-glass-host]").length,
+      originalGlassCanvases: document.querySelectorAll("canvas").length,
     };
   });
 
   expect(info.htmlClass).toContain("theme-liquid-glass");
-  expect(info.background).toBe("oklch(98% .005 95)");
-  expect(info.primary).toBe("#0071e3");
-  expect(info.bodyImage).toBe("none");
+  expect(info.background).toBe("#f3f4f6");
+  expect(info.primary).toBe("#3291ff");
+  expect(info.bodyImage).not.toBe("none");
   expect(info.glassBackdropFilter).not.toBe("none");
-  expect(info.glassBoxShadow).not.toBe("none");
+  expect(info.originalGlassHosts).toBeGreaterThan(0);
+  expect(info.originalGlassCanvases).toBeGreaterThan(0);
   await page.screenshot({
     path: "test-results/theme-liquid-glass.png",
     fullPage: true,
@@ -182,8 +185,8 @@ test("新增主题的暗色模式：Liquid Glass 与 Void 色板正交生效", a
   });
   expect(liquidGlass.htmlClass).toContain("dark");
   expect(liquidGlass.htmlClass).toContain("theme-liquid-glass");
-  expect(liquidGlass.background).toBe("oklch(14.5% 0 0)");
-  expect(liquidGlass.primary).toBe("#6db7ff");
+  expect(liquidGlass.background).toBe("#0c0d10");
+  expect(liquidGlass.primary).toBe("#3291ff");
   await page.screenshot({
     path: "test-results/theme-liquid-glass-dark.png",
     fullPage: true,
