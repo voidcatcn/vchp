@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -94,7 +95,7 @@ function fmt(ms: number, hasSamples: boolean): string {
             填入示例
           </Button>
         </div>
-        <textarea
+        <Textarea
           v-model="input"
           rows="4"
           placeholder="每行一个域名或 URL，例如：&#10;baidu.com&#10;github.com"

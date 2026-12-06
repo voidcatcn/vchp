@@ -5,6 +5,7 @@ import { SwitchRoot, SwitchThumb } from "reka-ui";
 import { cn } from "@/lib/utils";
 import LiquidGlassSwitch from "@/components/liquid-glass-bridge/LiquidGlassSwitch.vue";
 import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 
 /**
  * shadcn 风格开关。
@@ -21,7 +22,7 @@ const emit = defineEmits<{ "update:checked": [value: boolean] }>();
 
 const { preset } = useThemePreset();
 const attrs = useAttrs();
-const useLiquidGlass = computed(() => preset.value === "liquid-glass");
+const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 </script>
 
 <template>

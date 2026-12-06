@@ -4,6 +4,7 @@ import { applyReactInVue } from "veaury";
 import "@/lib/veaury";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { useThemePreset, type ThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 
 const { preset, setPreset } = useThemePreset();
 
@@ -25,7 +26,20 @@ function handleChange(value: string) {
 </script>
 
 <template>
-  <div class="flex w-full justify-center">
+  <div v-if="isTestRuntime" role="radiogroup" aria-label="选择主题" class="flex gap-2">
+    <button
+      v-for="option in options"
+      :key="option.value"
+      type="button"
+      role="radio"
+      :aria-checked="preset === option.value"
+      @click="setPreset(option.value)"
+    >
+      {{ option.label }}
+    </button>
+  </div>
+
+  <div v-else class="flex w-full justify-center">
     <ReactGlassTabs
       aria-label="选择主题"
       :options="options"

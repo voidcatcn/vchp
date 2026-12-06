@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -188,46 +191,18 @@ function downloadToml() {
     title="排名生成"
     description="可视化编辑排名数据，支持 TOML 导入导出，生成后粘贴回仓库即可发布喵～"
     back-to="/tools/other"
-    back-label="返回其他工具"
+    back-aria-label="返回其他工具"
   >
     <div class="flex w-full max-w-3xl flex-col gap-4">
       <!-- 模式切换：编辑 / 导入导出 -->
-      <div
-        class="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/60 p-1"
-        role="tablist"
-        aria-label="排名生成模式"
-      >
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="tab === 'edit'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            tab === 'edit'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="tab = 'edit'"
-        >
-          <ListPlus class="size-4" />
-          编辑
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="tab === 'io'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            tab === 'io'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="tab = 'io'"
-        >
-          <Upload class="size-4" />
-          导入导出
-        </button>
-      </div>
+      <LiquidGlassSegmented
+        v-model="tab"
+        label="排名生成模式"
+        :options="[
+          { value: 'edit', label: '编辑' },
+          { value: 'io', label: '导入导出' },
+        ]"
+      />
 
       <!-- 编辑：分类选择 + 分类设置 + 条目列表 -->
       <section v-if="tab === 'edit'" class="flex flex-col gap-3" aria-label="编辑排名">
@@ -252,7 +227,7 @@ function downloadToml() {
             </Button>
           </div>
           <div v-if="categories.length" class="flex flex-wrap gap-2">
-            <button
+            <Button
               v-for="(category, index) in categories"
               :key="index"
               type="button"
@@ -265,7 +240,7 @@ function downloadToml() {
               @click="selectCategory(index)"
             >
               {{ category.name || `分类 ${index + 1}` }} · {{ category.items.length }}
-            </button>
+            </Button>
           </div>
           <p v-else class="text-sm text-muted-foreground">
             还没有分类，点「新增分类」开始喵～
@@ -299,7 +274,7 @@ function downloadToml() {
               <span class="text-xs text-muted-foreground"
                 >id（URL 用，小写字母/数字/连字符）</span
               >
-              <input
+              <Input
                 v-model="selected.id"
                 data-slot="input"
                 class="flex h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50"
@@ -308,7 +283,7 @@ function downloadToml() {
             </label>
             <label class="flex flex-col gap-1.5">
               <span class="text-xs text-muted-foreground">名称</span>
-              <input
+              <Input
                 v-model="selected.name"
                 data-slot="input"
                 class="flex h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
@@ -318,7 +293,7 @@ function downloadToml() {
           </div>
           <label class="flex flex-col gap-1.5">
             <span class="text-xs text-muted-foreground">描述（可选）</span>
-            <input
+            <Input
               v-model="selected.description"
               data-slot="input"
               class="flex h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
@@ -355,21 +330,21 @@ function downloadToml() {
               :key="index"
               class="grid grid-cols-1 items-center gap-2 rounded-lg border border-border/60 p-3 sm:grid-cols-[1fr_1fr_1fr_4.5rem_2.5rem]"
             >
-              <input
+              <Input
                 v-model="item.name"
                 data-slot="input"
                 class="h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                 placeholder="名称"
                 aria-label="条目名称"
               />
-              <input
+              <Input
                 v-model="item.brief"
                 data-slot="input"
                 class="h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
                 placeholder="简洁描述"
                 aria-label="条目简洁"
               />
-              <input
+              <Input
                 v-model="item.comment"
                 data-slot="input"
                 class="h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
@@ -377,7 +352,7 @@ function downloadToml() {
                 aria-label="条目评价"
               />
               <div class="flex flex-col items-stretch gap-1">
-                <input
+                <Input
                   type="number"
                   :value="item.score"
                   min="0"
@@ -434,7 +409,7 @@ function downloadToml() {
             <Upload class="size-4" />
             <h2 class="text-sm font-medium">导入 TOML</h2>
           </div>
-          <textarea
+          <Textarea
             v-model="importText"
             rows="6"
             placeholder="粘贴 TOML 内容，或从文件导入…"
@@ -474,7 +449,7 @@ function downloadToml() {
               导出 TOML（{{ categories.length }} 个分类）
             </h2>
           </div>
-          <textarea
+          <Textarea
             ref="exportTextarea"
             :value="exportedToml"
             readonly

@@ -56,7 +56,7 @@ onMounted(() => {
           </div>
           <div class="mt-2 flex flex-col gap-2 pl-7">
             <label class="flex cursor-pointer items-center gap-3">
-              <Checkbox :model-value="true" disabled aria-label="状态记录" />
+              <Checkbox :model-value="true" disabled label="状态记录" />
               <span class="text-sm">状态记录</span>
             </label>
           </div>
@@ -78,11 +78,11 @@ onMounted(() => {
           </div>
           <div class="mt-2 flex flex-col gap-2 pl-7">
             <label class="flex cursor-pointer items-center gap-3">
-              <Checkbox v-model="statistics.umami" aria-label="自建 Umami" />
+              <Checkbox v-model="statistics.umami" label="自建 Umami" />
               <span class="text-sm">自建 Umami</span>
             </label>
             <label class="flex cursor-pointer items-center gap-3">
-              <Checkbox v-model="statistics.clarity" aria-label="Microsoft Clarity" />
+              <Checkbox v-model="statistics.clarity" label="Microsoft Clarity" />
               <span class="text-sm">Microsoft Clarity</span>
             </label>
           </div>

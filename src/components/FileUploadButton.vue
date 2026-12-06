@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
+import LiquidGlassSurface from "@/components/liquid-glass-bridge/LiquidGlassSurface.vue";
+import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 import { Upload } from "@lucide/vue";
 
 /**
@@ -19,6 +23,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   loaded: [text: string];
 }>();
+const { preset } = useThemePreset();
+const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 
 async function onFileChange(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -35,7 +41,15 @@ async function onFileChange(event: Event) {
 <template>
   <label
     class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-card-foreground transition-colors hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
+    :class="
+      useLiquidGlass &&
+      'relative isolate rounded-full !border-transparent !bg-transparent !shadow-none'
+    "
   >
+    <LiquidGlassSurface
+      v-if="useLiquidGlass"
+      glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+    />
     <Upload class="size-4" />
     {{ props.label }}
     <input

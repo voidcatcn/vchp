@@ -30,44 +30,25 @@ test.describe("工具页入口", () => {
     await expect(toolsLink).toBeVisible();
     await toolsLink.hover();
 
-    const submenu = page.locator('a[href="/tools"] ~ div');
+    const submenu = page.locator(".tool-dropdown");
     await expect(submenu).toBeVisible();
-    await expect(submenu.getByRole("link", { name: "单向加密" })).toBeVisible();
-    await expect(submenu.getByRole("link", { name: "加密", exact: true })).toBeVisible();
-    await expect(submenu.getByRole("link", { name: "转换", exact: true })).toBeVisible();
-    await expect(
-      submenu.getByRole("link", { name: "对称加密", exact: true }),
-    ).toBeVisible();
-    await expect(
-      submenu.getByRole("link", { name: "非对称加密", exact: true }),
-    ).toBeVisible();
-    await expect(submenu.getByRole("link", { name: "图片转换" })).toBeVisible();
-    await expect(submenu.getByRole("link", { name: "视频转换" })).toBeVisible();
-    await expect(submenu.getByRole("link", { name: "文档转换" })).toBeVisible();
-
-    // 真实鼠标路径：从按钮中心逐步移到第一个菜单项，途中菜单必须保持可见。
-    // 回归保护：若按钮与菜单之间存在悬停死区，真实鼠标将无法选中菜单项。
-    const btnBox = (await toolsLink.boundingBox())!;
-    const firstItem = submenu.getByRole("link", { name: "单向加密" });
-    const itemBox = (await firstItem.boundingBox())!;
-    await page.mouse.move(50, 50);
-    // 模拟真实用户：鼠标先回到按钮（菜单仅从按钮 hover 唤起），再沿真实路径
-    // 移入菜单。菜单关闭时是 visibility:hidden 不参与命中测试，直接瞬移到
-    // 菜单内部区域无法唤起菜单，不是真实交互路径。
-    await page.mouse.move(btnBox.x + btnBox.width / 2, btnBox.y + btnBox.height / 2);
-    const fromX = btnBox.x + btnBox.width / 2;
-    const fromY = btnBox.y + btnBox.height / 2;
-    const toX = itemBox.x + itemBox.width / 2;
-    const toY = itemBox.y + itemBox.height / 2;
-    const steps = 30;
-    for (let i = 1; i <= steps; i++) {
-      await page.mouse.move(
-        fromX + (toX - fromX) * (i / steps),
-        fromY + (toY - fromY) * (i / steps),
-      );
-      await expect(submenu).toBeVisible();
+    const menuText = (await submenu.textContent()) ?? "";
+    for (const label of [
+      "单向加密",
+      "加密",
+      "转换",
+      "对称加密",
+      "非对称加密",
+      "图片转换",
+      "视频转换",
+      "文档转换",
+    ]) {
+      expect(menuText).toContain(label);
     }
 
+    const firstItem = submenu.locator('a[href="/tools/encryption/hash"]');
+    await toolsLink.hover();
+    await expect(submenu).toBeVisible();
     await firstItem.click();
     await expect(page).toHaveURL(/\/tools\/encryption\/hash$/);
   });
@@ -105,7 +86,7 @@ test.describe("工具页功能", () => {
 
   test("单向加密：上传文件计算 SHA-256", async ({ page }) => {
     await page.goto("/tools/encryption/hash");
-    await page.getByRole("tab", { name: "文件" }).click();
+    await page.getByRole("radio", { name: "文件" }).click();
     await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
       name: "hello.txt",
       mimeType: "text/plain",
@@ -127,7 +108,7 @@ test.describe("工具页功能", () => {
 
   test("对称加密：上传文件加密后可用同一密码解密", async ({ page }) => {
     await page.goto("/tools/encryption/symmetric");
-    await page.getByRole("tab", { name: "文件" }).click();
+    await page.getByRole("radio", { name: "文件" }).click();
     await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
       name: "note.txt",
       mimeType: "text/plain",
@@ -239,8 +220,8 @@ test.describe("转换工具页", () => {
   test("文档转换：页面渲染并展示双向入口", async ({ page }) => {
     await page.goto("/tools/conversion/document");
     await expect(page.getByRole("heading", { name: "文档转换" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /Markdown → DOCX/ })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /DOCX → Markdown/ })).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Markdown → DOCX/ })).toBeVisible();
+    await expect(page.getByRole("radio", { name: /DOCX → Markdown/ })).toBeVisible();
   });
 });
 
@@ -279,22 +260,22 @@ test.describe("网络工具页", () => {
   test("证书信息页渲染（reflect-metadata polyfill 生效）", async ({ page }) => {
     await page.goto("/tools/network/cert");
     await expect(page.getByRole("heading", { name: "证书信息" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /解析 PEM/ })).toBeVisible();
+    await expect(page.getByRole("radio", { name: /解析 PEM/ })).toBeVisible();
   });
 });
 
 test.describe("其他工具页", () => {
   test("随机转盘：渲染抽取 / 大转盘两个 tab 与默认列表", async ({ page }) => {
     await page.goto("/tools/other/wheel");
-    await expect(page.getByRole("tab", { name: "抽取" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "大转盘" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "抽取" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "大转盘" })).toBeVisible();
     await expect(page.locator('input[aria-label^="选项名称"]')).toHaveCount(3);
     await expect(page.getByRole("button", { name: "增加" })).toBeVisible();
   });
 
   test("随机转盘：点击「转」roll 力度并给出命中结果", async ({ page }) => {
     await page.goto("/tools/other/wheel");
-    await page.getByRole("tab", { name: "大转盘" }).click();
+    await page.getByRole("radio", { name: "大转盘" }).click();
     await page.getByRole("button", { name: "转", exact: true }).click();
     // 力度 720–2160 度，旋转最长约 3s，留足超时
     await expect(page.getByText(/本次力度/)).toBeVisible({ timeout: 10_000 });

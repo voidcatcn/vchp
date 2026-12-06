@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import {
@@ -214,7 +215,7 @@ function formatSize(bytes: number): string {
       <!-- 链接拼接（URL 模式） -->
       <div v-if="urlValid" class="flex flex-col gap-2">
         <span class="text-sm font-medium">加速链接</span>
-        <textarea
+        <Textarea
           :value="accelerated"
           rows="3"
           readonly

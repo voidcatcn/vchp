@@ -472,13 +472,13 @@ onBeforeUnmount(() => {
           >
             <Boxes class="size-6 text-white/30" aria-hidden="true" />
             <p class="text-sm text-white/60">版本信息暂时不可用</p>
-            <button
+            <Button
               type="button"
               class="text-xs text-emerald-300 underline-offset-4 hover:underline"
               @click="refresh"
             >
               重新获取
-            </button>
+            </Button>
           </div>
         </div>
       </section>

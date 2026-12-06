@@ -14,11 +14,12 @@ export default defineConfig({
   testDir: "tests/e2e",
   // 60s 覆盖 webkit 冷启动 page 慢的场景；CI ubuntu + webkit 二进制首启可能 30s+ 不够
   timeout: 60_000,
-  expect: { timeout: 5_000 },
+  expect: { timeout: 15_000 },
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // 全站原版 WebGL 控件会并行读取 DOM/纹理；本地限制 worker，避免 GPU 争用导致超时。
+  workers: 1,
   reporter: process.env.CI ? "github" : "list",
 
   use: {

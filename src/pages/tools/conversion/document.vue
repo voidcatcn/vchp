@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -88,7 +90,7 @@ async function handleConvert() {
     title="文档转换"
     description="Markdown 与 DOCX 双向转换，pandoc-wasm 本地驱动喵～"
     back-to="/tools/conversion"
-    back-label="返回转换工具"
+    back-aria-label="返回转换工具"
   >
     <div class="flex w-full max-w-2xl flex-col gap-4">
       <!-- 转换方向 -->
@@ -99,42 +101,17 @@ async function handleConvert() {
           <ArrowLeftRight class="size-4" />
           <h2 class="text-sm font-medium">转换方向</h2>
         </div>
-        <div
-          class="flex gap-1 rounded-xl border border-border bg-muted/60 p-1"
-          role="tablist"
-          aria-label="转换方向"
-        >
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="direction === 'md2docx'"
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-            :class="
-              direction === 'md2docx'
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            "
-            @click="setDirection('md2docx')"
-          >
-            <FileCode class="size-4" />
-            Markdown → DOCX
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="direction === 'docx2md'"
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-            :class="
-              direction === 'docx2md'
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            "
-            @click="setDirection('docx2md')"
-          >
-            <FileCode class="size-4" />
-            DOCX → Markdown
-          </button>
-        </div>
+        <LiquidGlassSegmented
+          :model-value="direction"
+          label="转换方向"
+          :options="[
+            { value: 'md2docx', label: 'Markdown → DOCX' },
+            { value: 'docx2md', label: 'DOCX → Markdown' },
+          ]"
+          @update:model-value="
+            (value) => setDirection(value as 'md2docx' | 'docx2md')
+          "
+        />
       </section>
 
       <!-- 输入 -->
@@ -150,7 +127,7 @@ async function handleConvert() {
               @loaded="onMarkdownLoaded"
             />
           </div>
-          <textarea
+          <Textarea
             v-model="markdown"
             rows="8"
             placeholder="# 标题&#10;&#10;输入或粘贴 Markdown 内容，转换为 DOCX 文档…"
@@ -226,7 +203,7 @@ async function handleConvert() {
             <DownloadButton :filename="resultName" :data="resultMarkdown" />
           </div>
         </div>
-        <textarea
+        <Textarea
           :value="resultMarkdown"
           rows="10"
           readonly

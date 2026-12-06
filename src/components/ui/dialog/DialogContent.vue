@@ -11,6 +11,10 @@ import {
 } from "reka-ui";
 import { X } from "@lucide/vue";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import LiquidGlassSurface from "@/components/liquid-glass-bridge/LiquidGlassSurface.vue";
+import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 
 const props = defineProps<DialogContentProps & { class?: HTMLAttributes["class"] }>();
 const emits = defineEmits<DialogContentEmits>();
@@ -21,6 +25,8 @@ const delegatedProps = computed(() => {
 });
 
 const forwarded = useForwardPropsEmits(delegatedProps, emits);
+const { preset } = useThemePreset();
+const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 </script>
 
 <template>
@@ -35,15 +41,27 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
         cn(
           'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border border-border bg-card p-6 shadow-lg shadow-black/30 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:max-w-md',
           props.class,
+          useLiquidGlass &&
+            'isolate rounded-[28px] !border-transparent !bg-transparent !shadow-none',
         )
       "
     >
+      <LiquidGlassSurface
+        v-if="useLiquidGlass"
+        glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+        :blur="10.25"
+        :tint="0.6"
+      />
       <slot />
-      <DialogClose
-        class="absolute top-4 right-4 rounded-md p-0.5 text-muted-foreground opacity-70 transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <X class="size-4" />
-        <span class="sr-only">关闭</span>
+      <DialogClose as-child>
+        <Button
+          variant="outline"
+          size="icon-xs"
+          class="absolute top-4 right-4 p-0.5"
+          aria-label="关闭"
+        >
+          <X class="size-4" />
+        </Button>
       </DialogClose>
     </DialogContent>
   </DialogPortal>

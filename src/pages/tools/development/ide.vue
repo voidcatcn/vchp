@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Input } from "@/components/ui/input";
 import {
   computed,
   nextTick,
@@ -484,7 +485,7 @@ onBeforeUnmount(() => {
                 class="mb-2 flex flex-col gap-1 rounded-lg border border-border bg-background p-1.5"
               >
                 <div class="flex items-center gap-1">
-                  <input
+                  <Input
                     ref="createInput"
                     v-model="newFilePath"
                     class="h-7 min-w-0 flex-1 rounded-md border border-input bg-background px-2 font-mono text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -519,7 +520,7 @@ onBeforeUnmount(() => {
                     <FolderOpen class="size-3.5 shrink-0" />
                     <span class="truncate">{{ row.name }}</span>
                   </div>
-                  <button
+                  <Button
                     v-else
                     type="button"
                     class="flex h-7 w-full items-center gap-1.5 rounded-md pr-1.5 text-left text-xs transition-colors hover:bg-muted"
@@ -534,7 +535,7 @@ onBeforeUnmount(() => {
                   >
                     <FileCode2 class="size-3.5 shrink-0" />
                     <span class="truncate">{{ row.name }}</span>
-                  </button>
+                  </Button>
                 </template>
               </div>
 

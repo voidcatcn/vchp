@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -176,61 +178,22 @@ function sourceLabel(source: LiveCert["source"]): string {
     title="证书信息"
     description="本地解析证书 PEM，实时查询网站当前生效的 TLS 证书，或查历史透明度记录喵～"
     back-to="/tools/network"
-    back-label="返回网络工具"
+    back-aria-label="返回网络工具"
   >
     <div class="flex w-full max-w-2xl flex-col gap-4">
       <!-- 模式切换 -->
-      <div
-        class="grid gap-1 rounded-xl border border-border bg-muted/60 p-1 sm:grid-cols-3"
-        role="tablist"
-        aria-label="证书查询方式"
-      >
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="mode === 'parse'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            mode === 'parse'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="switchMode('parse')"
-        >
-          <ScrollText class="size-4" />
-          解析 PEM
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="mode === 'live'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            mode === 'live'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="switchMode('live')"
-        >
-          <Globe class="size-4" />
-          实时证书
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="mode === 'history'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            mode === 'history'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="switchMode('history')"
-        >
-          <History class="size-4" />
-          历史证书
-        </button>
-      </div>
+      <LiquidGlassSegmented
+        :model-value="mode"
+        label="证书查询方式"
+        :options="[
+          { value: 'parse', label: '解析 PEM' },
+          { value: 'live', label: '实时证书' },
+          { value: 'history', label: '历史证书' },
+        ]"
+        @update:model-value="
+          (value) => switchMode(value as 'parse' | 'live' | 'history')
+        "
+      />
 
       <!-- 本地解析 -->
       <section
@@ -241,7 +204,7 @@ function sourceLabel(source: LiveCert["source"]): string {
           <FileBadge class="size-4" />
           <h2 class="text-sm font-medium">证书 PEM 内容</h2>
         </div>
-        <textarea
+        <Textarea
           v-model="pemInput"
           rows="7"
           placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"
@@ -328,7 +291,7 @@ function sourceLabel(source: LiveCert["source"]): string {
           <Globe class="size-4" />
           <h2 class="text-sm font-medium">域名（每行一个，支持批处理）</h2>
         </div>
-        <textarea
+        <Textarea
           v-model="liveInput"
           rows="3"
           placeholder="例如：&#10;example.com&#10;github.com"
@@ -420,7 +383,7 @@ function sourceLabel(source: LiveCert["source"]): string {
           <History class="size-4" />
           <h2 class="text-sm font-medium">域名（每行一个，支持批处理）</h2>
         </div>
-        <textarea
+        <Textarea
           v-model="historyInput"
           rows="3"
           placeholder="例如：&#10;example.com&#10;github.com"

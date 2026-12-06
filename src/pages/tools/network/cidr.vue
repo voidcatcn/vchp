@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Textarea } from "@/components/ui/textarea";
 import { ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -77,7 +78,7 @@ async function handleExpand() {
             填入示例
           </Button>
         </div>
-        <textarea
+        <Textarea
           v-model="input"
           rows="6"
           placeholder="例如：&#10;192.168.1.0/30&#10;10.0.0.0/24"
@@ -127,7 +128,7 @@ async function handleExpand() {
         <p class="text-xs text-muted-foreground">
           {{ result.lineCount }} 个 CIDR，共 {{ result.count.toLocaleString() }} 个 IP
         </p>
-        <textarea
+        <Textarea
           :value="result.text"
           rows="8"
           readonly

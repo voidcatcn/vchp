@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import CopyButton from "@/components/CopyButton.vue";
@@ -42,7 +43,7 @@ const valid = computed(() => input.value.trim() !== "" && accelerated.value !== 
 
       <div v-if="valid" class="flex flex-col gap-2">
         <span class="text-sm font-medium">加速链接</span>
-        <textarea
+        <Textarea
           :value="accelerated"
           rows="3"
           readonly

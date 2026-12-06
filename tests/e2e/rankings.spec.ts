@@ -73,7 +73,7 @@ test("排名详情页：行列表按分数降序，可切换分数 / 等级", as
   await expect(lastRow).toContainText(sorted[sorted.length - 1].name);
 
   // 切到等级：最高分条目显示对应等级文案，原始分数消失
-  await page.getByRole("tab", { name: /等级/ }).click();
+  await page.getByRole("radio", { name: /等级/ }).click();
   const topTier = tierOf(sorted[0].score).label;
   await expect(firstRow).toContainText(topTier);
   await expect(firstRow).not.toContainText(topScore);
@@ -84,7 +84,7 @@ test("排名详情页：行列表按分数降序，可切换分数 / 等级", as
   }
 
   // 切回分数
-  await page.getByRole("tab", { name: /^分数/ }).click();
+  await page.getByRole("radio", { name: /^分数/ }).click();
   await expect(firstRow).toContainText(topScore);
 });
 
@@ -96,7 +96,7 @@ test("排名生成工具：编辑、导出并导入回读", async ({ page }) => 
   await expect(page.getByRole("button", { name: "美食" })).toBeVisible();
 
   // 导出 tab：生成的 TOML 包含 [[categories]]
-  await page.getByRole("tab", { name: /导入导出/ }).click();
+  await page.getByRole("radio", { name: /导入导出/ }).click();
   const exportBox = page.locator('textarea[aria-label="生成的 TOML"]');
   await expect(exportBox).toBeVisible();
   const toml = (await exportBox.inputValue()) ?? "";
@@ -121,7 +121,7 @@ test("排名生成工具：编辑、导出并导入回读", async ({ page }) => 
   await expect(page.getByText(/导入成功：1 个分类/)).toBeVisible();
 
   // 回到编辑：只剩电影分类
-  await page.getByRole("tab", { name: /^编辑/ }).click();
+  await page.getByRole("radio", { name: /^编辑/ }).click();
   await expect(page.getByRole("button", { name: "电影" })).toBeVisible();
   await expect(page.getByRole("button", { name: "美食" })).toHaveCount(0);
 });

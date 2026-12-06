@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
+import { computed } from "vue";
 import { X } from "@lucide/vue";
+import { Button } from "@/components/ui/button";
+import LiquidGlassSurface from "@/components/liquid-glass-bridge/LiquidGlassSurface.vue";
+import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 import { useHintSettings } from "@/composables/useHintSettings";
 import { cn } from "@/lib/utils";
 import type { AlertVariants } from ".";
@@ -18,6 +23,8 @@ const props = defineProps<{
 }>();
 
 const { isHintVisible, dismissHint } = useHintSettings();
+const { preset } = useThemePreset();
+const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 </script>
 
 <!--
@@ -37,15 +44,21 @@ const { isHintVisible, dismissHint } = useHintSettings();
     "
     role="alert"
   >
+    <LiquidGlassSurface
+      v-if="useLiquidGlass"
+      glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+    />
     <slot />
-    <button
+    <Button
       v-if="hintId"
       type="button"
-      class="absolute top-1.5 right-1.5 rounded-md p-0.5 text-muted-foreground/60 opacity-70 transition-[opacity,background-color] hover:bg-muted hover:text-foreground hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      variant="outline"
+      size="icon-xs"
+      class="absolute top-1.5 right-1.5 p-0.5"
       :aria-label="'关闭提示'"
       @click="dismissHint(hintId)"
     >
       <X class="size-3.5" aria-hidden="true" />
-    </button>
+    </Button>
   </div>
 </template>

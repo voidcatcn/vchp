@@ -110,6 +110,13 @@ test("Apple 设备首次访问默认液态玻璃", async ({ page }, testInfo) =>
       glassBoxShadow: glass ? getComputedStyle(glass).boxShadow : "",
       originalGlassHosts: document.querySelectorAll("[data-glass-host]").length,
       originalGlassCanvases: document.querySelectorAll("canvas").length,
+      uncoveredButtons: [...document.querySelectorAll<HTMLElement>("button")].filter(
+        (button) =>
+          button.getClientRects().length > 0 &&
+          !button.closest(
+            "[data-glass-host], [data-liquid-glass-control]",
+          ),
+      ).length,
     };
   });
 
@@ -120,6 +127,7 @@ test("Apple 设备首次访问默认液态玻璃", async ({ page }, testInfo) =>
   expect(info.glassBackdropFilter).not.toBe("none");
   expect(info.originalGlassHosts).toBeGreaterThan(0);
   expect(info.originalGlassCanvases).toBeGreaterThan(0);
+  expect(info.uncoveredButtons).toBe(0);
   await page.screenshot({
     path: "test-results/theme-liquid-glass.png",
     fullPage: true,

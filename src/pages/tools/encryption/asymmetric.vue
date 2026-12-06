@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref, watch } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -275,7 +276,7 @@ async function onCiphertextLoaded(text: string) {
               <CopyButton :text="publicKeyText" :disabled="!publicKeyText" />
             </div>
           </div>
-          <textarea
+          <Textarea
             v-model="publicKeyText"
             rows="7"
             :placeholder="
@@ -304,7 +305,7 @@ async function onCiphertextLoaded(text: string) {
               <CopyButton :text="privateKeyText" :disabled="!privateKeyText" />
             </div>
           </div>
-          <textarea
+          <Textarea
             v-model="privateKeyText"
             rows="7"
             :placeholder="
@@ -364,7 +365,7 @@ async function onCiphertextLoaded(text: string) {
         </div>
         <ModeToggle v-model="mode" />
         <Transition name="tool-mode" mode="out-in">
-          <textarea
+          <Textarea
             v-if="mode === 'text'"
             key="text"
             v-model="plaintext"
@@ -396,7 +397,7 @@ async function onCiphertextLoaded(text: string) {
               <CopyButton :text="ciphertext" />
             </div>
           </div>
-          <textarea
+          <Textarea
             :value="ciphertext"
             rows="3"
             readonly
@@ -422,7 +423,7 @@ async function onCiphertextLoaded(text: string) {
             @loaded="onCiphertextLoaded"
           />
         </div>
-        <textarea
+        <Textarea
           v-model="decryptInput"
           rows="3"
           placeholder="粘贴本工具生成的密文，或点击上方上传文件…"
@@ -447,7 +448,7 @@ async function onCiphertextLoaded(text: string) {
               <CopyButton v-if="decryptedText" :text="decryptedText" />
             </div>
           </div>
-          <textarea
+          <Textarea
             v-if="decryptedText"
             :value="decryptedText"
             rows="3"

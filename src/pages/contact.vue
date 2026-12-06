@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Input } from "@/components/ui/input";
 import type { Component } from "vue";
 import { h, ref } from "vue";
 import { Button } from "@/components/ui/button";
@@ -297,7 +298,7 @@ function resetDialog() {
             <label class="text-center text-lg font-medium">
               {{ contactSecret.question }}
             </label>
-            <input
+            <Input
               v-model="userInput"
               type="text"
               inputmode="numeric"

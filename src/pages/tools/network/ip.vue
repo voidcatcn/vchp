@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Textarea } from "@/components/ui/textarea";
 import { ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -81,7 +82,7 @@ function sourceLabel(source: IpLocation["source"]): string {
             填入示例
           </Button>
         </div>
-        <textarea
+        <Textarea
           v-model="input"
           rows="5"
           placeholder="每行一个 IPv4，例如：&#10;8.8.8.8&#10;114.114.114.114"

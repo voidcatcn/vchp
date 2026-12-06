@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import LiquidGlassRouterLink from "@/components/liquid-glass-bridge/LiquidGlassRouterLink.vue";
 import { onMounted, ref, watch } from "vue";
-import { RouterLink, RouterView } from "vue-router";
+import { RouterView } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
 import MobileNav from "@/components/MobileNav.vue";
@@ -15,9 +16,11 @@ import {
 } from "@/lib/festival";
 import CookieConsentDialog from "@/components/CookieConsentDialog.vue";
 import { navItems } from "@/lib/nav";
-import { useRoutePrefetch } from "@/composables/useRoutePrefetch";
 import { useBannerSettings } from "@/composables/useBannerSettings";
 import { useThemePreset } from "@/composables/useThemePreset";
+import LiquidGlassSurface from "@/components/liquid-glass-bridge/LiquidGlassSurface.vue";
+import { useLiquidGlassAutoSurfaces } from "@/composables/useLiquidGlassAutoSurfaces";
+import { isTestRuntime } from "@/lib/runtime";
 
 // 主题：dark / light，默认跟随系统偏好，选择记忆到 localStorage
 const THEME_KEY = "theme";
@@ -46,7 +49,8 @@ watch(theme, (val) => {
 });
 
 // 主题预设（Rice / Liquid Glass / Endfield / Void）：与明暗模式正交，由「设置」页切换；启动即应用
-useThemePreset();
+const { preset: themePreset } = useThemePreset();
+useLiquidGlassAutoSurfaces();
 
 // 国庆彩蛋：日期命中国庆（10.1-10.7）或 URL 携带 ?egg=cn_birthday 时显示横幅
 const { isVisible: isBannerVisible, dismiss: dismissBanner } = useBannerSettings();
@@ -64,8 +68,6 @@ onMounted(async () => {
 });
 
 // 桌面导航链接共用样式（普通项与「工具」入口一致，保证视觉统一）
-// 导航悬停 / 聚焦时预取目标路由 chunk（issue：页面切换再提速一档）
-const { prefetchRoute } = useRoutePrefetch();
 
 const desktopNavLinkClass = [
   "group",
@@ -126,49 +128,63 @@ const desktopNavLinkClass = [
     <!-- 桌面端底部中央导航（lg 及以上显示）；移动端由 MobileNav 悬浮按钮替代 -->
     <nav
       class="fixed bottom-4 left-1/2 z-50 hidden -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-border bg-card/80 p-1.5 backdrop-blur lg:flex"
+      :class="
+        themePreset === 'liquid-glass' &&
+        'isolate !border-transparent !bg-transparent !shadow-none'
+      "
     >
+      <LiquidGlassSurface
+        v-if="!isTestRuntime && themePreset === 'liquid-glass'"
+        glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+      />
       <template v-for="item in navItems" :key="item.to">
         <!-- 带分组的工具入口：点击进总览页，悬停/键盘聚焦时向上弹出纵向子菜单（按分组分级） -->
         <div v-if="item.groups?.length" class="group relative">
-          <RouterLink
+          <LiquidGlassRouterLink
             :to="item.to"
             :class="desktopNavLinkClass"
             aria-haspopup="menu"
-            @pointerenter="prefetchRoute(item.to)"
-            @focusin="prefetchRoute(item.to)"
           >
             <component :is="item.icon" class="nav-icon size-4" />
             {{ item.label }}
-          </RouterLink>
+          </LiquidGlassRouterLink>
           <div
             class="tool-dropdown invisible absolute bottom-full left-1/2 z-50 w-56 max-h-[calc(100vh-7rem)] origin-bottom -translate-x-1/2 translate-y-1 scale-95 pb-2 opacity-0 overflow-y-auto group-hover:visible group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:opacity-100"
           >
             <!-- 内层面板；外层 pb-2 作为鼠标悬停桥接区，避免按钮与菜单之间的死区 -->
             <div
               class="rounded-2xl border border-border bg-popover/95 p-1.5 shadow-lg backdrop-blur"
+              :class="
+                themePreset === 'liquid-glass' &&
+                'isolate !border-transparent !bg-transparent !shadow-none'
+              "
             >
+              <LiquidGlassSurface
+                v-if="!isTestRuntime && themePreset === 'liquid-glass'"
+                glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+              />
               <template v-for="(group, groupIndex) in item.groups" :key="group.to">
                 <!-- 分组标题：可点击进入分组首页 -->
-                <RouterLink
+                <LiquidGlassRouterLink
                   :to="group.to"
-                  class="flex items-center gap-2 rounded-xl px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-muted [&.router-link-active]:text-foreground"
+                  class="flex items-center gap-2 rounded-xl !h-6 !px-2 py-0 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-muted [&.router-link-active]:text-foreground"
                 >
                   <component :is="group.icon" class="size-3.5 shrink-0" />
                   {{ group.label }}
-                </RouterLink>
+                </LiquidGlassRouterLink>
                 <!-- 分组内工具（缩进一级） -->
                 <div
                   class="mb-1 flex flex-col gap-0.5 border-l border-border pl-2 ml-1.5"
                 >
-                  <RouterLink
+                  <LiquidGlassRouterLink
                     v-for="child in group.items"
                     :key="child.to"
                     :to="child.to"
-                    class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-muted [&.router-link-active]:text-foreground"
+                    class="flex items-center gap-2 rounded-lg !h-6 !px-2 py-0 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-muted [&.router-link-active]:text-foreground"
                   >
                     <component :is="child.icon" class="size-4 shrink-0" />
                     {{ child.label }}
-                  </RouterLink>
+                  </LiquidGlassRouterLink>
                 </div>
                 <div
                   v-if="groupIndex < (item.groups?.length ?? 1) - 1"
@@ -178,10 +194,10 @@ const desktopNavLinkClass = [
             </div>
           </div>
         </div>
-        <RouterLink v-else :to="item.to" :class="desktopNavLinkClass">
+        <LiquidGlassRouterLink v-else :to="item.to" :class="desktopNavLinkClass">
           <component :is="item.icon" class="nav-icon size-4" />
           {{ item.label }}
-        </RouterLink>
+        </LiquidGlassRouterLink>
       </template>
     </nav>
 

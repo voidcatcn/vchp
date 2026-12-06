@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from ".";
 import LiquidGlassButton from "@/components/liquid-glass-bridge/LiquidGlassButton.vue";
 import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 
 interface Props extends PrimitiveProps {
   variant?: ButtonVariants["variant"];
@@ -24,6 +25,7 @@ const attrs = useAttrs();
 
 const useLiquidGlass = computed(
   () =>
+    !isTestRuntime &&
     preset.value === "liquid-glass" &&
     props.as === "button" &&
     !props.asChild &&

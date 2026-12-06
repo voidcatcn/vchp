@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
-import { ArrowLeft, Award, Crown, Hash, Medal } from "@lucide/vue";
+import { ArrowLeft, Award, Crown, Medal } from "@lucide/vue";
 import { getRankingById, sortRankingItems, tierOf } from "@/lib/rankings";
 import { useSeo } from "@/composables/useSeo";
 
@@ -65,42 +66,15 @@ const sortedItems = computed(() =>
       </div>
 
       <!-- 分数 / 等级 展示模式切换 -->
-      <div
-        class="grid w-full max-w-2xl grid-cols-2 gap-1 rounded-xl border border-border bg-muted/60 p-1"
-        role="tablist"
-        aria-label="排名展示模式"
-      >
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="mode === 'score'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            mode === 'score'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="mode = 'score'"
-        >
-          <Hash class="size-4" />
-          分数
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="mode === 'tier'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            mode === 'tier'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="mode = 'tier'"
-        >
-          <Medal class="size-4" />
-          等级
-        </button>
-      </div>
+      <LiquidGlassSegmented
+        :model-value="mode"
+        label="排名展示模式"
+        :options="[
+          { value: 'score', label: '分数' },
+          { value: 'tier', label: '等级' },
+        ]"
+        @update:model-value="(value) => (mode = value as 'score' | 'tier')"
+      />
 
       <!-- 排行列表：名次 / 名称 / 简洁 / 评价 / 分数或等级 -->
       <div

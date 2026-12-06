@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -163,7 +165,7 @@ async function onCiphertextLoaded(text: string) {
       <!-- 密码 -->
       <label class="flex flex-col gap-1.5">
         <span class="text-sm font-medium">密码</span>
-        <input
+        <Input
           v-model="password"
           type="password"
           autocomplete="off"
@@ -195,7 +197,7 @@ async function onCiphertextLoaded(text: string) {
         </div>
         <ModeToggle v-model="mode" />
         <Transition name="tool-mode" mode="out-in">
-          <textarea
+          <Textarea
             v-if="mode === 'text'"
             key="text"
             v-model="plaintext"
@@ -228,7 +230,7 @@ async function onCiphertextLoaded(text: string) {
               <CopyButton :text="ciphertext" />
             </div>
           </div>
-          <textarea
+          <Textarea
             :value="ciphertext"
             rows="3"
             readonly
@@ -254,7 +256,7 @@ async function onCiphertextLoaded(text: string) {
             @loaded="onCiphertextLoaded"
           />
         </div>
-        <textarea
+        <Textarea
           v-model="decryptInput"
           rows="3"
           placeholder="粘贴本工具生成的密文，或点击上方上传文件…"
@@ -286,7 +288,7 @@ async function onCiphertextLoaded(text: string) {
               <CopyButton v-if="decryptedText" :text="decryptedText" />
             </div>
           </div>
-          <textarea
+          <Textarea
             v-if="decryptedText"
             :value="decryptedText"
             rows="3"

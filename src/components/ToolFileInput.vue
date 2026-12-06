@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { Button } from "@/components/ui/button";
+import LiquidGlassSurface from "@/components/liquid-glass-bridge/LiquidGlassSurface.vue";
+import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 import { FileUp, X } from "@lucide/vue";
 
 /**
@@ -18,6 +22,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   "update:modelValue": [value: File | null];
 }>();
+const { preset } = useThemePreset();
+const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 
 /** 文件大小展示：B / KB / MB */
 function formatSize(bytes: number): string {
@@ -43,7 +49,15 @@ function removeFile() {
   <label
     v-if="!props.modelValue"
     class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border bg-card px-4 py-10 text-center transition-colors hover:bg-card/80 dark:bg-input/30 dark:hover:bg-input/50"
+    :class="
+      useLiquidGlass &&
+      'isolate !border-transparent !bg-transparent !shadow-none'
+    "
   >
+    <LiquidGlassSurface
+      v-if="useLiquidGlass"
+      glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+    />
     <FileUp class="size-8 text-muted-foreground" />
     <span class="text-sm font-medium">点击选择文件</span>
     <span v-if="props.hint" class="text-xs text-muted-foreground">
@@ -60,7 +74,15 @@ function removeFile() {
   <div
     v-else
     class="flex items-center gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
+    :class="
+      useLiquidGlass &&
+      'isolate !border-transparent !bg-transparent !shadow-none'
+    "
   >
+    <LiquidGlassSurface
+      v-if="useLiquidGlass"
+      glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+    />
     <FileUp class="size-5 shrink-0 text-muted-foreground" />
     <div class="flex min-w-0 flex-1 flex-col gap-0.5">
       <span class="truncate text-sm font-medium">{{ props.modelValue.name }}</span>

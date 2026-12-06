@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import { Input } from "@/components/ui/input";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Gauge, Info, Loader2, Zap } from "@lucide/vue";
+import { Gauge, Info, Loader2 } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import {
   DEFAULT_DOWNLOAD_URLS,
@@ -112,48 +114,23 @@ function fmtBytes(bytes: number): string {
       <section
         class="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
       >
-        <div
-          class="flex gap-1 rounded-xl border border-border bg-muted/60 p-1"
-          role="tablist"
-          aria-label="测速方向"
-        >
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="mode === 'download'"
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-            :class="
-              mode === 'download'
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            "
-            @click="switchMode('download')"
-          >
-            <Gauge class="size-4" />
-            下载测速
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="mode === 'upload'"
-            class="flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-            :class="
-              mode === 'upload'
-                ? 'bg-card text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground'
-            "
-            @click="switchMode('upload')"
-          >
-            <Zap class="size-4" />
-            上传测速
-          </button>
-        </div>
+        <LiquidGlassSegmented
+          :model-value="mode"
+          label="测速方向"
+          :options="[
+            { value: 'download', label: '下载测速' },
+            { value: 'upload', label: '上传测速' },
+          ]"
+          @update:model-value="
+            (value) => switchMode(value as 'download' | 'upload')
+          "
+        />
 
         <div class="flex flex-col gap-2">
           <span class="text-sm font-medium">{{
             isDownload ? "下载测速 URL" : "上传测速 URL"
           }}</span>
-          <input
+          <Input
             v-model="url"
             type="url"
             spellcheck="false"

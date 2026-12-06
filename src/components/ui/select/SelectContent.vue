@@ -9,6 +9,9 @@ import {
   useForwardPropsEmits,
 } from "reka-ui";
 import { cn } from "@/lib/utils";
+import LiquidGlassSurface from "@/components/liquid-glass-bridge/LiquidGlassSurface.vue";
+import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 import SelectScrollDownButton from "./SelectScrollDownButton.vue";
 import SelectScrollUpButton from "./SelectScrollUpButton.vue";
 
@@ -30,6 +33,8 @@ const delegatedProps = computed(() => {
 });
 
 const forwarded = useForwardPropsEmits(delegatedProps.value, emits);
+const { preset } = useThemePreset();
+const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 </script>
 
 <template>
@@ -43,9 +48,15 @@ const forwarded = useForwardPropsEmits(delegatedProps.value, emits);
           position === 'popper' &&
             'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
           props.class,
+          useLiquidGlass &&
+            'isolate overflow-hidden !border-transparent !bg-transparent !shadow-none',
         )
       "
     >
+      <LiquidGlassSurface
+        v-if="useLiquidGlass"
+        glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
+      />
       <SelectScrollUpButton />
       <SelectViewport
         :class="

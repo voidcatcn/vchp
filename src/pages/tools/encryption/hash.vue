@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { computed, ref, watch } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -171,7 +173,7 @@ watch(
           <span class="text-sm font-medium">
             {{ currentAlgo.needsKey ? "消息" : "原文" }}
           </span>
-          <textarea
+          <Textarea
             v-model="input"
             rows="4"
             :placeholder="
@@ -198,7 +200,7 @@ watch(
         <span class="text-sm font-medium">
           {{ currentAlgo.needsKey ? "密钥" : "密码" }}
         </span>
-        <input
+        <Input
           v-model="secret"
           :type="currentAlgo.needsKey ? 'text' : 'password'"
           autocomplete="off"
@@ -224,7 +226,7 @@ watch(
             随机盐
           </Button>
         </div>
-        <input
+        <Input
           v-model="salt"
           type="text"
           autocomplete="off"
@@ -236,7 +238,7 @@ watch(
       <!-- PBKDF2 迭代次数 -->
       <label v-if="currentAlgo.needsIterations" class="flex flex-col gap-1.5">
         <span class="text-sm font-medium">迭代次数</span>
-        <input
+        <Input
           v-model.number="iterations"
           type="number"
           min="1"
@@ -263,7 +265,7 @@ watch(
         </label>
         <label class="flex flex-col gap-1.5">
           <span class="text-sm font-medium">块大小 r</span>
-          <input
+          <Input
             v-model.number="scryptR"
             type="number"
             min="1"
@@ -272,7 +274,7 @@ watch(
         </label>
         <label class="flex flex-col gap-1.5">
           <span class="text-sm font-medium">并行度 p</span>
-          <input
+          <Input
             v-model.number="scryptP"
             type="number"
             min="1"
@@ -292,7 +294,7 @@ watch(
         <p v-if="errorMessage" class="text-sm text-destructive" role="alert">
           {{ errorMessage }}
         </p>
-        <textarea
+        <Textarea
           :value="output"
           rows="3"
           readonly

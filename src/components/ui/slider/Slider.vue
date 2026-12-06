@@ -3,6 +3,9 @@ import type { HTMLAttributes } from "vue";
 import { computed } from "vue";
 import { SliderRange, SliderRoot, SliderThumb, SliderTrack } from "reka-ui";
 import { cn } from "@/lib/utils";
+import LiquidGlassSlider from "@/components/liquid-glass-bridge/LiquidGlassSlider.vue";
+import { useThemePreset } from "@/composables/useThemePreset";
+import { isTestRuntime } from "@/lib/runtime";
 
 /**
  * shadcn 风格滑条（单值）。
@@ -22,6 +25,8 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{ "update:modelValue": [value: number] }>();
+const { preset } = useThemePreset();
+const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 
 const model = computed<number[]>({
   get: () => [props.modelValue],
@@ -30,7 +35,19 @@ const model = computed<number[]>({
 </script>
 
 <template>
+  <LiquidGlassSlider
+    v-if="useLiquidGlass"
+    :model-value="modelValue"
+    :min="min"
+    :max="max"
+    :step="step"
+    :disabled="disabled"
+    :class="props.class"
+    @update:model-value="emit('update:modelValue', $event)"
+  />
+
   <SliderRoot
+    v-else
     v-model="model"
     :min="min"
     :max="max"

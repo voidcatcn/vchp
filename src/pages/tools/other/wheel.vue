@@ -1,11 +1,10 @@
 <script setup lang="ts">
+import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import Input from "@/components/ui/input/Input.vue";
 import {
-  Dices,
-  Disc3,
   Info,
   ListPlus,
   Plus,
@@ -159,46 +158,18 @@ function nameText(name: string): string {
     title="随机转盘"
     description="自定义列表与占比，按权重随机抽取或转动大转盘喵～"
     back-to="/tools/other"
-    back-label="返回其他工具"
+    back-aria-label="返回其他工具"
   >
     <div class="flex w-full max-w-2xl flex-col gap-4">
       <!-- 模式切换：抽取 / 大转盘 -->
-      <div
-        class="grid grid-cols-2 gap-1 rounded-xl border border-border bg-muted/60 p-1"
-        role="tablist"
-        aria-label="随机转盘模式"
-      >
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="tab === 'draw'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            tab === 'draw'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="tab = 'draw'"
-        >
-          <Dices class="size-4" />
-          抽取
-        </button>
-        <button
-          type="button"
-          role="tab"
-          :aria-selected="tab === 'wheel'"
-          class="flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
-          :class="
-            tab === 'wheel'
-              ? 'bg-card text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground'
-          "
-          @click="tab = 'wheel'"
-        >
-          <Disc3 class="size-4" />
-          大转盘
-        </button>
-      </div>
+      <LiquidGlassSegmented
+        v-model="tab"
+        label="随机转盘模式"
+        :options="[
+          { value: 'draw', label: '抽取' },
+          { value: 'wheel', label: '大转盘' },
+        ]"
+      />
 
       <!-- 抽取列表：名称 / 占比（默认平分）/ 删除 / 末尾增加 -->
       <section
@@ -242,7 +213,7 @@ function nameText(name: string): string {
               :model-value="item.name"
               :aria-label="`选项名称 ${item.id}`"
               placeholder="选项名称"
-              @update:model-value="(v) => setName(item, v ?? '')"
+              @update:model-value="(v) => setName(item, v == null ? '' : String(v))"
             />
             <div class="relative">
               <Input
@@ -252,7 +223,7 @@ function nameText(name: string): string {
                 :model-value="String(item.ratio)"
                 :aria-label="`选项占比 ${item.id}`"
                 class="pr-6 text-right"
-                @update:model-value="(v) => setRatio(item, v ?? '')"
+                @update:model-value="(v) => setRatio(item, v == null ? '' : String(v))"
               />
               <span
                 class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground"
