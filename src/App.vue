@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, RouterView } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
@@ -48,6 +48,21 @@ watch(theme, (val) => {
 
 // 主题预设（Rice / Liquid Glass / Endfield / Void）：与明暗模式正交，由「设置」页切换；启动即应用
 const { preset: themePreset } = useThemePreset();
+
+const DesktopNavSurface = computed(() =>
+  themePreset.value === "liquid-glass" ? LiquidGlassSurface : "div",
+);
+const desktopNavSurfaceProps = computed(() =>
+  themePreset.value === "liquid-glass"
+    ? {
+        glassClass:
+          "flex w-max flex-row items-center justify-center gap-2 rounded-full p-1.5",
+      }
+    : {
+        class:
+          "flex w-max flex-row items-center justify-center gap-2 rounded-full border border-border bg-card/80 p-1.5 backdrop-blur",
+      },
+);
 
 // 国庆彩蛋：日期命中国庆（10.1-10.7）或 URL 携带 ?egg=cn_birthday 时显示横幅
 const { isVisible: isBannerVisible, dismiss: dismissBanner } = useBannerSettings();
@@ -124,17 +139,11 @@ const desktopNavLinkClass = [
 
     <!-- 桌面端底部中央导航（lg 及以上显示）；移动端由 MobileNav 悬浮按钮替代 -->
     <nav
-      class="fixed bottom-4 left-1/2 z-50 hidden -translate-x-1/2 items-center justify-center gap-2 rounded-full border border-border bg-card/80 p-1.5 backdrop-blur lg:flex"
-      :class="
-        themePreset === 'liquid-glass' &&
-        'isolate !border-transparent !bg-transparent !shadow-none'
-      "
+      class="fixed bottom-4 left-1/2 z-50 hidden w-max -translate-x-1/2 lg:flex"
     >
-      <LiquidGlassSurface
-        v-if="!isTestRuntime && themePreset === 'liquid-glass'"
-        glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
-      />
-      <template v-for="item in navItems" :key="item.to">
+      <component :is="DesktopNavSurface" v-bind="desktopNavSurfaceProps">
+        <div class="flex w-max flex-row items-center justify-center gap-2">
+          <template v-for="item in navItems" :key="item.to">
         <!-- 带分组的工具入口：点击进总览页，悬停/键盘聚焦时向上弹出纵向子菜单（按分组分级） -->
         <div v-if="item.groups?.length" class="group relative">
           <RouterLink
@@ -195,7 +204,9 @@ const desktopNavLinkClass = [
           <component :is="item.icon" class="nav-icon size-4" />
           {{ item.label }}
         </RouterLink>
-      </template>
+          </template>
+        </div>
+      </component>
     </nav>
 
     <!-- 移动端左下角悬浮导航按钮 + 弹出菜单 -->
