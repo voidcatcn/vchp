@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <!-- @peculiar/x509 依赖 tsyringe 需要 reflect-metadata polyfill；用 script 标签在应用 JS 之前加载（绕过打包器 tree-shake） -->
     <script defer src="%BASE_URL%reflect-metadata.js"></script>
+    <script src="%BASE_URL%theme-init.js"></script>
     <link
       rel="icon"
       type="image/webp"
@@ -28,15 +29,7 @@
     <link rel="dns-prefetch" href="https://data.weather.gov.hk" />
     <link rel="preconnect" href="https://weavatar.com" crossorigin />
     <link rel="dns-prefetch" href="https://weavatar.com" />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fontsapi.zeoseven.com/66/main/result.css"
-      onload="this.rel = 'stylesheet'"
-    />
-    <noscript
-      ><link rel="stylesheet" href="https://fontsapi.zeoseven.com/66/main/result.css"
-    /></noscript>
+    <link rel="stylesheet" href="https://fontsapi.zeoseven.com/66/main/result.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>%SITE_TITLE%</title>
     <meta name="description" content="%SITE_DESCRIPTION%" />
@@ -83,93 +76,6 @@
         "image": "https://weavatar.com/avatar/e1cad362d957b3e7a66c699453f58d6c82ab49a4f286651aed582d45356446c5?s=160",
         "sameAs": ["https://github.com/voidcatcn"]
       }
-    </script>
-    <script>
-      // 首屏前同步设置主题，避免刷新闪烁（与 App.vue 的主题逻辑保持一致）
-      (function () {
-        try {
-          var saved = localStorage.getItem("theme");
-          var dark =
-            saved === "dark" ||
-            (saved !== "light" &&
-              window.matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.classList.toggle("dark", dark);
-        } catch (e) {}
-      })();
-    </script>
-    <script>
-      // 首屏前同步设置主题预设（rice / liquid-glass / endfield / void），避免刷新闪烁。
-      // 无保存选择时，Apple 系统默认液态玻璃，其余系统默认 Rice。
-      // 逻辑与 src/composables/useThemePreset.ts 保持一致。
-      (function () {
-        try {
-          var saved = localStorage.getItem("theme-preset");
-          var apple =
-            /iPad|iPhone|iPod|Macintosh|Mac OS X/.test(navigator.userAgent || "") ||
-            (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-          var preset =
-            saved === "rice" ||
-            saved === "liquid-glass" ||
-            saved === "endfield" ||
-            saved === "void"
-              ? saved
-              : apple
-                ? "liquid-glass"
-                : "rice";
-          document.documentElement.classList.toggle(
-            "theme-liquid-glass",
-            preset === "liquid-glass",
-          );
-          document.documentElement.classList.toggle(
-            "theme-endfield",
-            preset === "endfield",
-          );
-          document.documentElement.classList.toggle("theme-void", preset === "void");
-        } catch (e) {}
-      })();
-    </script>
-    <script>
-      // 首屏前同步设置劳动节彩蛋（日期命中或 ?egg=cn_labor_day），避免刷新闪烁。
-      // 日期命中或 ?egg=cn_labor_day 参数命中时启用劳动节主题。
-      // 用 toggle 而非 add：日期变化时主动移除，保证与访问日期一致。
-      // 逻辑与 src/lib/festival.ts 保持一致。
-      (function () {
-        try {
-          var now = new Date();
-          var active =
-            (now.getMonth() === 4 && now.getDate() >= 1 && now.getDate() <= 5) ||
-            new URLSearchParams(window.location.search).get("egg") === "cn_labor_day";
-          document.documentElement.classList.toggle("egg-labor-day", active);
-        } catch (e) {}
-      })();
-    </script>
-    <script>
-      // 中秋彩蛋：URL 参数 ?egg=cn_mid_autumn 首屏同步生效。
-      // 日期命中需异步调用香港天文台农历 API（数据来源：HKO），由 App.vue 处理。
-      (function () {
-        try {
-          if (
-            new URLSearchParams(window.location.search).get("egg") === "cn_mid_autumn"
-          ) {
-            document.documentElement.classList.add("egg-mid-autumn");
-          }
-        } catch (e) {}
-      })();
-    </script>
-    <script>
-      // 首屏前同步设置国庆彩蛋（日期命中或 ?egg=cn_birthday），避免刷新闪烁。
-      // 日期命中或 ?egg=cn_birthday 参数命中时启用国庆主题。
-      // 用 toggle 而非 add：日期变化时主动移除，保证与访问日期一致。
-      // 逻辑与 src/lib/festival.ts 保持一致。
-      (function () {
-        try {
-          var now = new Date();
-          var active =
-            (now.getMonth() === 9 && now.getDate() >= 1 && now.getDate() <= 7) ||
-            new URLSearchParams(window.location.search).get("egg") === "cn_birthday";
-          document.documentElement.classList.toggle("egg-cn-birthday", active);
-        } catch (e) {}
-      })();
     </script>
   </head>
   <body>

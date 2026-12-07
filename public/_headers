@@ -4,7 +4,7 @@
 
 # ----- 安全响应头（issue：安全审计） -----
 # CSP 说明：
-# - script-src 'unsafe-inline'：index.html 的首屏主题 / 节日内联脚本（无服务端 nonce 能力）
+# - 首屏主题 / 节日脚本已外置为 /theme-init.js，script-src 不再放行 'unsafe-inline'
 # - script-src 'wasm-unsafe-eval' blob:：cidr / ffmpeg / jsquash 等 WASM 编译，
 #   ffmpeg core 经 toBlobURL + importScripts(blob:) 加载
 # - script-src umi.meali.top / clarity.ms：统计（用户同意后加载）
@@ -15,7 +15,7 @@
 # - frame-src giscus.app：评论系统 iframe
 # - worker-src 'self' blob:：ffmpeg worker 与 core 脚本
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://umi.meali.top https://www.clarity.ms; style-src 'self' 'unsafe-inline' https://fontsapi.zeoseven.com; font-src 'self' https://fontsapi.zeoseven.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://data.weather.gov.hk https://api.ssllabs.com https://crt.sh https://api.allorigins.win https://api.codetabs.com https://ipwho.is https://opendata.baidu.com https://r.jina.ai https://piston-meta.mojang.com https://gh.meali.top https://v4.gh-proxy.org https://nodejs.org https://go.dev https://mirror.lzu.edu.cn https://mirrors.sdu.edu.cn https://registry.npmmirror.com https://speed.cloudflare.com https://cdn.jsdmirror.com https://umi.meali.top https://www.clarity.ms; frame-src https://giscus.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://umi.meali.top https://www.clarity.ms; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fontsapi.zeoseven.com; font-src 'self' https://fontsapi.zeoseven.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://data.weather.gov.hk https://api.ssllabs.com https://crt.sh https://api.allorigins.win https://api.codetabs.com https://ipwho.is https://opendata.baidu.com https://r.jina.ai https://piston-meta.mojang.com https://gh.meali.top https://v4.gh-proxy.org https://nodejs.org https://go.dev https://mirror.lzu.edu.cn https://mirrors.sdu.edu.cn https://registry.npmmirror.com https://speed.cloudflare.com https://cdn.jsdmirror.com https://umi.meali.top https://www.clarity.ms; frame-src https://giscus.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin
@@ -34,6 +34,8 @@
 /cidr.wasm
   Cache-Control: public, max-age=604800
 /reflect-metadata.js
+  Cache-Control: public, max-age=604800
+/theme-init.js
   Cache-Control: public, max-age=604800
 /site.webmanifest
   Cache-Control: public, max-age=604800
