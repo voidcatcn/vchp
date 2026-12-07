@@ -2,7 +2,7 @@
  * 友链 PR 可达性检测（配合 .github/workflows/friend-links.yml 使用）。
  *
  * 工作流由 pull_request_target 触发（标题以 [友链] 开头），本脚本：
- * 1. 读取 PR 分支上的 config/links.toml，全量解析并校验结构（防止 PR 破坏文件）
+ * 1. 读取受信任基分支的 config/links.toml，全量解析并校验结构（防止配置漂移）
  * 2. 通过 GitHub API 获取该文件的 diff，只提取「新增 / 修改」的友链条目
  * 3. 仅对改动条目的 url 做可达性检测（HEAD，失败回退 GET）
  * 4. 全部通过 → 评论 @voidcatcn 并告知贡献者等待人工审核
@@ -15,6 +15,10 @@
  * 与发起网络请求，适合在 pull_request_target 的仓库上下文中安全运行。
  */
 import { readFileSync } from "node:fs";
+import { lookup as dnsLookup } from "node:dns/promises";
+import http from "node:http";
+import https from "node:https";
+import { BlockList, isIP } from "node:net";
 import { pathToFileURL } from "node:url";
 
 /** 友链数据文件（与 vite-plugin-links.ts 保持一致） */
@@ -24,6 +28,135 @@ const PRIORITIES = new Set(["high", "default", "low"]);
 /** 浏览器风格 UA，降低被站点风控误伤的几率 */
 const UA =
   "Mozilla/5.0 (compatible; FriendLinksBot/1.0; +https://github.com/voidcatcn/vchp)";
+const MAX_REDIRECTS = 5;
+
+/** 私网、回环、链路本地和保留地址统一拒绝，防止 fork PR 触发 SSRF */
+const BLOCKED_ADDRESSES = new BlockList();
+for (const [subnet, prefix] of [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.0.2.0", 24],
+  ["192.88.99.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["198.51.100.0", 24],
+  ["203.0.113.0", 24],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4],
+]) {
+  BLOCKED_ADDRESSES.addSubnet(subnet, prefix, "ipv4");
+}
+for (const [subnet, prefix] of [
+  ["::", 128],
+  ["::1", 128],
+  ["64:ff9b::", 96],
+  ["100::", 64],
+  ["2001:db8::", 32],
+  ["fc00::", 7],
+  ["fe80::", 10],
+  ["ff00::", 8],
+]) {
+  BLOCKED_ADDRESSES.addSubnet(subnet, prefix, "ipv6");
+}
+
+/** 判断地址是否属于需要拒绝的非公网范围 */
+export function isBlockedAddress(address) {
+  const mappedIpv4 =
+    address.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i) ??
+    address.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i);
+  if (mappedIpv4) {
+    const ipv4 =
+      mappedIpv4.length === 2
+        ? mappedIpv4[1]
+        : (() => {
+            const high = Number.parseInt(mappedIpv4[1], 16);
+            const low = Number.parseInt(mappedIpv4[2], 16);
+            return `${high >> 8}.${high & 255}.${low >> 8}.${low & 255}`;
+          })();
+    return isBlockedAddress(ipv4);
+  }
+  const family = isIP(address);
+  if (family === 4) return BLOCKED_ADDRESSES.check(address, "ipv4");
+  if (family === 6) return BLOCKED_ADDRESSES.check(address, "ipv6");
+  return true;
+}
+
+/** 拒绝本机及常见内网域名后缀 */
+export function isBlockedHostname(hostname) {
+  const host = hostname.toLowerCase().replace(/\.$/, "");
+  return (
+    !host.includes(".") ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host === "local" ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal") ||
+    host.endsWith(".home.arpa")
+  );
+}
+
+/** 校验 URL 协议和所有解析地址，返回规范化 URL */
+export async function assertPublicHttpUrl(rawUrl) {
+  let url;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new Error("URL 不是合法链接");
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") {
+    throw new Error("URL 仅支持 http/https");
+  }
+  if (url.username || url.password) {
+    throw new Error("URL 不允许包含用户名或密码");
+  }
+
+  const rawHostname = url.hostname.toLowerCase();
+  const hostname =
+    rawHostname.startsWith("[") && rawHostname.endsWith("]")
+      ? rawHostname.slice(1, -1)
+      : rawHostname;
+  if (isIP(hostname)) {
+    if (isBlockedAddress(hostname)) {
+      throw new Error(`URL 指向非公网地址: ${hostname}`);
+    }
+    return url;
+  }
+  if (isBlockedHostname(hostname)) {
+    throw new Error(`URL 指向本机或内网域名: ${hostname}`);
+  }
+
+  let records;
+  try {
+    records = await dnsLookup(hostname, { all: true, verbatim: true });
+  } catch {
+    throw new Error(`无法解析域名: ${hostname}`);
+  }
+  if (!records.length || records.some((record) => isBlockedAddress(record.address))) {
+    throw new Error(`URL 解析到非公网地址: ${hostname}`);
+  }
+  return url;
+}
+
+/** Node HTTP(S) 客户端使用的安全 DNS 回调，连接时再次阻止 DNS rebinding */
+function safeLookup(hostname, options, callback) {
+  dnsLookup(hostname, { all: true, verbatim: true })
+    .then((addresses) => {
+      if (
+        !addresses.length ||
+        addresses.some((record) => isBlockedAddress(record.address))
+      ) {
+        throw new Error(`域名解析到非公网地址: ${hostname}`);
+      }
+      if (options?.all) callback(null, addresses);
+      else callback(null, addresses[0].address, addresses[0].family);
+    })
+    .catch((error) => callback(error));
+}
 
 /**
  * 解析本仓库友链 TOML 的受约束子集：
@@ -85,8 +218,19 @@ export function validateLinks(links) {
     if (link.priority !== undefined && !PRIORITIES.has(link.priority)) {
       errors.push(`${label} priority 必须是 high/default/low，收到: ${link.priority}`);
     }
-    if (link.cover !== undefined && typeof link.cover !== "string") {
-      errors.push(`${label} cover 必须是字符串 URL（可缺省）`);
+    if (link.cover !== undefined) {
+      if (typeof link.cover !== "string" || !link.cover.trim()) {
+        errors.push(`${label} cover 必须是非空字符串 URL（可缺省）`);
+      } else {
+        try {
+          const cover = new URL(link.cover);
+          if (cover.protocol !== "http:" && cover.protocol !== "https:") {
+            errors.push(`${label} cover 仅支持 http/https: ${link.cover}`);
+          }
+        } catch {
+          errors.push(`${label} cover 不是合法链接: ${link.cover}`);
+        }
+      }
     }
   });
   return errors;
@@ -185,33 +329,56 @@ async function getDataTomlPatch() {
   }
 }
 
-/** 对单个 URL 发起一次请求，返回状态码；失败抛错 */
-async function fetchStatus(url, method) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12_000);
-  try {
-    const res = await fetch(url, {
-      method,
-      redirect: "follow",
-      signal: controller.signal,
-      headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml,*/*" },
-    });
-    return res.status;
-  } finally {
-    clearTimeout(timer);
-  }
+/** 对单个 URL 发起一次请求，返回状态码和重定向位置 */
+function requestStatus(url, method) {
+  return new Promise((resolve, reject) => {
+    const client = url.protocol === "https:" ? https : http;
+    const req = client.request(
+      url,
+      {
+        method,
+        timeout: 12_000,
+        lookup: safeLookup,
+        headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml,*/*" },
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        const location = res.headers.location;
+        res.on("error", () => {});
+        res.destroy();
+        resolve({ status, location });
+      },
+    );
+    req.on("timeout", () => req.destroy(new Error("请求超时")));
+    req.on("error", reject);
+    req.end();
+  });
 }
 
-/** 可达性：HEAD 优先，部分站点不支持 HEAD 时回退 GET（只读响应头即断开） */
+/** 手动跟随重定向，每一跳都重新校验目标地址 */
+async function fetchStatus(input, method, redirectCount = 0) {
+  const url = await assertPublicHttpUrl(input);
+  const { status, location } = await requestStatus(url, method);
+  if (status >= 300 && status < 400 && location) {
+    if (redirectCount >= MAX_REDIRECTS) throw new Error("重定向次数过多");
+    const next = new URL(location, url).href;
+    await assertPublicHttpUrl(next);
+    return fetchStatus(next, method, redirectCount + 1);
+  }
+  return status;
+}
+
+/** 可达性：HEAD 优先，部分站点拒绝 HEAD 时回退 GET（只读响应头即断开） */
 export async function isReachable(url) {
   try {
-    return (await fetchStatus(url, "HEAD")) < 400;
+    if ((await fetchStatus(url, "HEAD")) < 400) return true;
   } catch {
-    try {
-      return (await fetchStatus(url, "GET")) < 400;
-    } catch {
-      return false;
-    }
+    // HEAD 在部分站点会被直接拒绝，继续尝试 GET。
+  }
+  try {
+    return (await fetchStatus(url, "GET")) < 400;
+  } catch {
+    return false;
   }
 }
 

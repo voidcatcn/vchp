@@ -4,7 +4,13 @@
  * 核心保证：只检测 PR 中新增/修改的友链，不检测存量条目。
  */
 import { describe, expect, it } from "vitest";
-import { extractChangedLinks } from "../../scripts/check-friend-links.mjs";
+import {
+  assertPublicHttpUrl,
+  extractChangedLinks,
+  isBlockedAddress,
+  isBlockedHostname,
+  validateLinks,
+} from "../../scripts/check-friend-links.mjs";
 
 describe("extractChangedLinks（只提取新增/修改的友链）", () => {
   it("纯新增块：完整解析 name/url/priority/cover", () => {
@@ -94,5 +100,47 @@ describe("extractChangedLinks（只提取新增/修改的友链）", () => {
   it("无 patch 或空内容返回空数组", () => {
     expect(extractChangedLinks("")).toEqual([]);
     expect(extractChangedLinks("diff --git a/x b/x\n@@ -1 +1 @@\n")).toEqual([]);
+  });
+});
+
+describe("SSRF 防护", () => {
+  it("识别私网、回环、链路本地与 IPv6 保留地址", () => {
+    expect(isBlockedAddress("127.0.0.1")).toBe(true);
+    expect(isBlockedAddress("10.0.0.1")).toBe(true);
+    expect(isBlockedAddress("169.254.169.254")).toBe(true);
+    expect(isBlockedAddress("::1")).toBe(true);
+    expect(isBlockedAddress("fc00::1")).toBe(true);
+    expect(isBlockedAddress("8.8.8.8")).toBe(false);
+  });
+
+  it("拒绝本机与内网域名后缀", () => {
+    expect(isBlockedHostname("localhost")).toBe(true);
+    expect(isBlockedHostname("printer.local")).toBe(true);
+    expect(isBlockedHostname("service.internal")).toBe(true);
+    expect(isBlockedHostname("example.com")).toBe(false);
+  });
+
+  it("拒绝非 http(s)、私网 IP 与 URL 凭据", async () => {
+    await expect(assertPublicHttpUrl("file:///etc/passwd")).rejects.toThrow(
+      /http\/https/,
+    );
+    await expect(assertPublicHttpUrl("http://127.0.0.1/admin")).rejects.toThrow(/非公网/);
+    await expect(assertPublicHttpUrl("https://user:pass@8.8.8.8/")).rejects.toThrow(
+      /用户名或密码/,
+    );
+  });
+});
+
+describe("友链字段校验", () => {
+  it("拒绝非 http(s) 封面地址", () => {
+    expect(
+      validateLinks([
+        {
+          name: "Example",
+          url: "https://example.com",
+          cover: "data:image/svg+xml,<svg/>",
+        },
+      ]),
+    ).toContain("第 1 个友链 cover 仅支持 http/https: data:image/svg+xml,<svg/>");
   });
 });

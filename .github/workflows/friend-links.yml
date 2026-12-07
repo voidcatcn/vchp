@@ -18,8 +18,10 @@ jobs:
     if: startsWith(github.event.pull_request.title, '[友链]')
     timeout-minutes: 10
     steps:
-      # 显式检出 PR 分支代码（pull_request_target 默认检出基分支）
-      - uses: actions/checkout@v7
+      # 只检出受信任的基分支；PR 内容通过 GitHub API 读取，绝不执行 PR 代码。
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: 检测友链可达性并评论
         env:
