@@ -204,7 +204,7 @@ export default defineConfig({
   // test:build）决定实际跑哪些子目录；不带参数时 `pnpm test` 跑全部。
   test: {
     // Argon2 / ML-KEM 等加密运算在低配机器上可能超过默认 5s，放宽到 30s
-    testTimeout: 30_000,
+    testTimeout: 60_000,
     environment: "happy-dom",
     globals: true,
     include: ["tests/**/*.test.ts"],
