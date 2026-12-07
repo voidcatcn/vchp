@@ -42,13 +42,28 @@ function toPriority(raw: unknown, index: number): LinkPriority {
   return raw as LinkPriority;
 }
 
-/** 校验封面：缺省为 null，非空字符串才合法（构建期快速失败） */
+/** 校验并返回 http(s) URL，拒绝 javascript:、data: 等危险协议 */
+function toHttpUrl(raw: string, label: string): string {
+  const value = raw.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    throw new Error(`${label} 不是合法 URL: ${value}`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`${label} 仅支持 http/https: ${value}`);
+  }
+  return value;
+}
+
+/** 校验封面：缺省为 null，非空时必须是 http(s) URL */
 function toCover(raw: unknown, index: number): string | null {
   if (raw === undefined || raw === null) return null;
   if (typeof raw !== "string" || raw.trim() === "") {
     throw new Error(`links[${index}].cover 必须是字符串 URL（可缺省）`);
   }
-  return raw.trim();
+  return toHttpUrl(raw, `links[${index}].cover`);
 }
 
 /** 解析并校验友链 TOML → 友链列表（保持 TOML 原始顺序，排序在客户端） */
@@ -72,7 +87,7 @@ export function parseLinksToml(raw: string): FriendLink[] {
     }
     return {
       name: name.trim(),
-      url: url.trim(),
+      url: toHttpUrl(url, `links[${index}].url`),
       priority: toPriority((item as Record<string, unknown>).priority, index),
       cover: toCover((item as Record<string, unknown>).cover, index),
     };

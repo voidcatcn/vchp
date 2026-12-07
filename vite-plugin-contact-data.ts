@@ -14,7 +14,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parse as parseToml } from "smol-toml";
-import { CONTACT_PRESETS } from "./src/lib/contact-presets";
+import { CONTACT_PRESETS } from "./src/lib/contact-presets.ts";
 import type { Plugin } from "vite";
 
 /** 联系方式配置文件（单一数据源） */

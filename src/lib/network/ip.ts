@@ -2,12 +2,10 @@
  * IP 归属查询（联网）。
  *
  * 数据源：
- * - 主：百度 opendata（JSONP，不受 CORS 限制，返回国内省市 + ISP）
+ * - 主：百度 opendata（经只读 CORS 代理取 JSON，返回国内省市 + ISP）
  * - 备：ipwho.is（HTTPS + CORS，返回国家/地区/城市）
- * 两个都失败时返回空结果并带错误说明。
- * 支持批量查询（并发）。
+ * 两个都失败时返回空结果并带错误说明。支持批量查询（并发）。
  */
-
 export interface IpLocation {
   ip: string;
   /** 归属文本（如「广东省深圳市 电信」）；查询失败为空 */
@@ -25,52 +23,33 @@ export function isValidIp(ip: string): boolean {
   );
 }
 
-/**
- * JSONP 请求：动态插入 script 跨域取数（不受 CORS 限制）。
- * 仅浏览器环境可用；超时 / 加载失败 reject。
- */
-function jsonp(url: string, timeoutMs = 8000): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    const cbName = `__ipjsonp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-    const script = document.createElement("script");
-    let settled = false;
-    const timer = window.setTimeout(() => {
-      cleanup();
-      reject(new Error("查询超时"));
-    }, timeoutMs);
-    (window as unknown as Record<string, unknown>)[cbName] = (data: unknown) => {
-      if (settled) return;
-      cleanup();
-      resolve(data as Record<string, unknown>);
-    };
-    function cleanup() {
-      settled = true;
-      window.clearTimeout(timer);
-      // 保留 noop 回调：脚本可能仍会在超时后执行，直接 delete 会抛 TypeError
-      (window as unknown as Record<string, unknown>)[cbName] = () => {};
-      script.remove();
-    }
-    script.src = `${url}${url.includes("?") ? "&" : "?"}cb=${cbName}`;
-    script.onerror = () => {
-      cleanup();
-      reject(new Error("请求失败"));
-    };
-    document.head.appendChild(script);
-  });
-}
+const BAIDU_API =
+  "https://opendata.baidu.com/api.php?query={ip}&co=&resource_id=6006&oe=utf8";
+const BAIDU_PROXIES: Array<(target: string) => string> = [
+  (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+  (target) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(target)}`,
+];
 
-/** 百度 opendata：返回省市 + ISP 文本 */
+/** 百度 opendata：通过只读代理取 JSON，避免执行第三方 JSONP 脚本 */
 async function queryBaidu(ip: string): Promise<string | null> {
-  try {
-    const data = await jsonp(
-      `https://opendata.baidu.com/api.php?query=${encodeURIComponent(ip)}&co=&resource_id=6006&oe=utf8`,
-    );
-    const list = (data as { data?: Array<{ location?: unknown }> }).data;
-    const location = list?.[0]?.location;
-    return typeof location === "string" && location.trim() ? location.trim() : null;
-  } catch {
-    return null;
+  const target = BAIDU_API.replace("{ip}", encodeURIComponent(ip));
+  for (const wrap of BAIDU_PROXIES) {
+    try {
+      const res = await fetch(wrap(target), {
+        signal: AbortSignal.timeout(8000),
+        headers: { Accept: "application/json" },
+      });
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        data?: Array<{ location?: unknown }>;
+      };
+      const location = data.data?.[0]?.location;
+      if (typeof location === "string" && location.trim()) return location.trim();
+    } catch {
+      // 继续尝试下一个只读代理
+    }
   }
+  return null;
 }
 
 /** ipwho.is：返回国家 / 地区 / 城市 */
@@ -99,6 +78,14 @@ async function queryIpwho(ip: string): Promise<string | null> {
 /** 查询单个 IP 归属 */
 export async function lookupIp(ip: string): Promise<IpLocation> {
   const normalized = ip.trim();
+  if (!isValidIp(normalized)) {
+    return {
+      ip: normalized,
+      location: "",
+      source: null,
+      error: "IP 格式不正确",
+    };
+  }
   const baidu = await queryBaidu(normalized);
   if (baidu) return { ip: normalized, location: baidu, source: "baidu" };
   const ipwho = await queryIpwho(normalized);
@@ -113,8 +100,7 @@ export async function lookupIp(ip: string): Promise<IpLocation> {
 
 /**
  * 批量查询（批处理）。
- * JSONP 走 script 标签、不受浏览器连接数限流，因此用固定并发池（默认 5）
- * 控制请求量，避免一次输入上百 IP 时狂发请求被接口限流。
+ * 使用固定并发池限制并行请求数，避免一次输入上百 IP 时触发接口限流。
  */
 export async function lookupIps(ips: string[], concurrency = 5): Promise<IpLocation[]> {
   const valid = ips.map((s) => s.trim()).filter(Boolean);

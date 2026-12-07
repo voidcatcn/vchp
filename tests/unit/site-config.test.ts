@@ -39,4 +39,21 @@ repoUrl = "https://github.com/owner/repo"
   it("url 非 http(s) 抛错", () => {
     expect(() => parseSiteToml('name = "X"\nurl = "ftp://x"')).toThrow(/url/);
   });
+
+  it("ogImage 与 repoUrl 仅允许 http(s)", () => {
+    expect(() =>
+      parseSiteToml(`
+name = "X"
+url = "https://x.example"
+ogImage = "javascript:alert(1)"
+`),
+    ).toThrow(/ogImage/);
+    expect(() =>
+      parseSiteToml(`
+name = "X"
+url = "https://x.example"
+repoUrl = "data:text/html,<script>alert(1)</script>"
+`),
+    ).toThrow(/repoUrl/);
+  });
 });

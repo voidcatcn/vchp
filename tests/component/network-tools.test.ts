@@ -20,7 +20,7 @@ import SpeedtestPage from "@/pages/tools/network/speedtest.vue";
 import CertPage from "@/pages/tools/network/cert.vue";
 import { parseCidr, parseCidrList } from "@/lib/network/cidr";
 import { normalizeUrl } from "@/lib/network/ping";
-import { isValidIp } from "@/lib/network/ip";
+import { isValidIp, lookupIp } from "@/lib/network/ip";
 import {
   DEFAULT_DOWNLOAD_URLS,
   downloadSpeed,
@@ -119,6 +119,15 @@ describe("网络工具纯逻辑", () => {
     expect(isValidIp("8.8.8.8")).toBe(true);
     expect(isValidIp("999.1.1.1")).toBe(false);
     expect(isValidIp("1.2.3")).toBe(false);
+  });
+
+  it("lookupIp：非法 IP 直接返回错误，不发起网络请求", async () => {
+    await expect(lookupIp("not-an-ip")).resolves.toMatchObject({
+      ip: "not-an-ip",
+      location: "",
+      source: null,
+      error: "IP 格式不正确",
+    });
   });
 });
 

@@ -1,0 +1,38 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const headers = readFileSync(resolve("public/_headers"), "utf-8");
+const cspMatch = headers.match(/Content-Security-Policy:\s*([^\n]+)/);
+const csp = cspMatch?.[1] ?? "";
+
+function directive(name: string): string {
+  return (
+    csp
+      .split(";")
+      .map((part) => part.trim())
+      .find((part) => part.startsWith(`${name} `)) ?? ""
+  );
+}
+
+describe("生产 CSP", () => {
+  it.each([
+    "https://r.jina.ai",
+    "https://piston-meta.mojang.com",
+    "https://gh.meali.top",
+    "https://v4.gh-proxy.org",
+    "https://nodejs.org",
+    "https://go.dev",
+    "https://mirror.lzu.edu.cn",
+    "https://mirrors.sdu.edu.cn",
+    "https://registry.npmmirror.com",
+    "https://speed.cloudflare.com",
+    "https://cdn.jsdmirror.com",
+  ])("connect-src 放行 %s", (origin) => {
+    expect(directive("connect-src")).toContain(origin);
+  });
+
+  it("不再允许百度 JSONP 作为可执行脚本源", () => {
+    expect(directive("script-src")).not.toContain("https://opendata.baidu.com");
+  });
+});

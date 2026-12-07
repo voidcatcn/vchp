@@ -8,14 +8,14 @@
 # - script-src 'wasm-unsafe-eval' blob:：cidr / ffmpeg / jsquash 等 WASM 编译，
 #   ffmpeg core 经 toBlobURL + importScripts(blob:) 加载
 # - script-src umi.meali.top / clarity.ms：统计（用户同意后加载）
-# - script-src opendata.baidu.com：IP 归属查询的 JSONP
+# - IP 归属查询经 CORS 代理读取数据，不再允许第三方 JSONP 脚本执行
 # - img-src https:：博客与友链封面为任意外链图片（图片不可执行，放宽可维护）
-# - connect-src：天气 API / SSL Labs / crt.sh / CORS 代理 / ipwho.is /
-#   百度 opendata / Cloudflare 测速 / umami + clarity 上报
+# - connect-src：天气 / 证书 / IP / 游戏资讯 / 加速与镜像 / 测速 / WASM /
+#   umami + clarity 上报等实际请求域名
 # - frame-src giscus.app：评论系统 iframe
 # - worker-src 'self' blob:：ffmpeg worker 与 core 脚本
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://umi.meali.top https://www.clarity.ms https://opendata.baidu.com; style-src 'self' 'unsafe-inline' https://fontsapi.zeoseven.com; font-src 'self' https://fontsapi.zeoseven.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://data.weather.gov.hk https://api.ssllabs.com https://crt.sh https://api.allorigins.win https://api.codetabs.com https://ipwho.is https://opendata.baidu.com https://speed.cloudflare.com https://umi.meali.top https://www.clarity.ms https://cdn.jsdmirror.com; frame-src https://giscus.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://umi.meali.top https://www.clarity.ms; style-src 'self' 'unsafe-inline' https://fontsapi.zeoseven.com; font-src 'self' https://fontsapi.zeoseven.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://data.weather.gov.hk https://api.ssllabs.com https://crt.sh https://api.allorigins.win https://api.codetabs.com https://ipwho.is https://opendata.baidu.com https://r.jina.ai https://piston-meta.mojang.com https://gh.meali.top https://v4.gh-proxy.org https://nodejs.org https://go.dev https://mirror.lzu.edu.cn https://mirrors.sdu.edu.cn https://registry.npmmirror.com https://speed.cloudflare.com https://cdn.jsdmirror.com https://umi.meali.top https://www.clarity.ms; frame-src https://giscus.app; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Referrer-Policy: strict-origin-when-cross-origin

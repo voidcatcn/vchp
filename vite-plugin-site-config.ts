@@ -30,6 +30,31 @@ export interface SiteConfig {
   repoUrl: string;
 }
 
+/** 校验 http(s) URL；optional=true 时缺省或空字符串返回空串 */
+function toHttpUrl(value: unknown, field: string, optional = false): string {
+  if (
+    optional &&
+    (value === undefined ||
+      value === null ||
+      (typeof value === "string" && value.trim() === ""))
+  )
+    return "";
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new Error(`site.toml 的 ${field} 必须是 http(s) 地址`);
+  }
+  const trimmed = value.trim();
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error(`site.toml 的 ${field} 不是合法 URL`);
+  }
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`site.toml 的 ${field} 必须是 http(s) 地址`);
+  }
+  return trimmed;
+}
+
 /** 解析并校验 site.toml（构建期快速失败，不静默吞格式问题） */
 export function parseSiteToml(raw: string): SiteConfig {
   const doc = parseToml(raw) as Record<string, unknown>;
@@ -37,17 +62,12 @@ export function parseSiteToml(raw: string): SiteConfig {
   if (typeof name !== "string" || name.trim() === "") {
     throw new Error("site.toml 的 name 必填且不能为空");
   }
-  const url = doc.url;
-  if (typeof url !== "string" || !/^https?:\/\//.test(url)) {
-    throw new Error("site.toml 的 url 必须是 http(s) 地址");
-  }
+  const url = toHttpUrl(doc.url, "url");
   const title = typeof doc.title === "string" && doc.title.trim() ? doc.title : name;
   const description =
     typeof doc.description === "string" && doc.description.trim() ? doc.description : "";
-  const ogImage =
-    typeof doc.ogImage === "string" && doc.ogImage.trim() ? doc.ogImage : "";
-  const repoUrl =
-    typeof doc.repoUrl === "string" && doc.repoUrl.trim() ? doc.repoUrl : "";
+  const ogImage = toHttpUrl(doc.ogImage, "ogImage", true);
+  const repoUrl = toHttpUrl(doc.repoUrl, "repoUrl", true);
   return { name, title, description, url, ogImage, repoUrl };
 }
 

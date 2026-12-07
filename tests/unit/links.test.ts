@@ -105,6 +105,27 @@ name = "A"
   it("顶层非数组表抛错", () => {
     expect(() => parseLinksToml("links = 1")).toThrow(/\[\[links\]\]/);
   });
+
+  it("拒绝 javascript: 等非 http(s) 跳转地址", () => {
+    expect(() =>
+      parseLinksToml(`
+[[links]]
+name = "X"
+url = "javascript:alert(1)"
+`),
+    ).toThrow(/http\/https/);
+  });
+
+  it("拒绝非 http(s) 封面地址", () => {
+    expect(() =>
+      parseLinksToml(`
+[[links]]
+name = "X"
+url = "https://x.example"
+cover = "data:image/svg+xml,<svg/>"
+`),
+    ).toThrow(/http\/https/);
+  });
 });
 
 describe("sortLinks（优先级 + 首字母）", () => {

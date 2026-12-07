@@ -291,7 +291,8 @@ export async function fetchLiveCertificate(
       await new Promise((r) => setTimeout(r, 5000));
     }
     throw new Error("SSL Labs 分析超时，请稍后重试或使用「历史证书查询」");
-  } catch {
+  } catch (error) {
+    sslLabsError = error;
     // SSL Labs 全线不可达（CORS / 网络 / 超时）→ 回退 crt.sh 取最新记录（近似当前）
     onStatus?.("SSL Labs 不可达，改用 crt.sh 最新记录（近似当前证书）…");
   }
