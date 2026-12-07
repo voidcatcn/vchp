@@ -1,9 +1,9 @@
 /**
- * 联系方式密文配置（由 scripts/encrypt-contacts.mjs 生成）
+ * 联系方式混淆数据（由 scripts/encrypt-contacts.mjs 生成）
  *
- * 安全说明：此处仅含 AES-GCM 密文与 nonce，不含明文联系方式、不含明文密钥。
- * 解密密钥由用户在 Dialog 中输入的"人机验证答案"按固定规则补齐到 16 字节得到。
- * bot 扫描源码只能拿到无法还原的密文。
+ * 重要：该机制只提高简单爬虫的抓取成本，不提供真正的保密性。
+ * 验证题目会直接展示给访问者，答案也必然能从前端逻辑或交互中被推断出来。
+ * 请勿在此放置必须保密的凭据或敏感身份信息。
  */
 import { contactData } from "virtual:contact-data";
 // 注意：子路径须带 .js 后缀（@noble/ciphers 的 exports 字段如此定义）
@@ -23,7 +23,7 @@ const KEY_LENGTH = 16;
 
 /**
  * 将用户答案转为 AES-128 密钥：UTF-8 编码后右侧补 0 到 16 字节。
- * padding 规则公开，安全性依赖"答案本身是秘密"。
+ * 该转换用于混淆，不具备口令拉伸能力，不应被当作保密存储方案。
  */
 export function deriveKeyFromAnswer(answer: string): Uint8Array {
   const answerBytes = new TextEncoder().encode(answer);

@@ -1,14 +1,14 @@
 # ============================================================
-# 联系方式配置（密文由 scripts/encrypt-contacts.mjs 生成）
+# 联系方式配置（混淆数据由 scripts/encrypt-contacts.mjs 生成；仅提高抓取成本）
 # ------------------------------------------------------------
-# 用法：node scripts/encrypt-contacts.mjs <人机验证答案>
+# 用法：设置 CONTACT_QUESTION / CONTACT_ANSWER / CONTACT_EMAIL / CONTACT_WECHAT 后运行脚本
 #
-# [[public]]  非加密联系：type（预设）+ value（复制）/ url（跳转）
-# [[secrets]] 加密联系：name + type（预设）+ ciphertext + nonce
+# [[public]]  公开联系：type（预设）+ value（复制）/ url（跳转）
+# [[secrets]] 验证后查看的联系：name + type（预设）+ ciphertext + nonce
 # label/icon 预设解析见 vite-plugin-contact-data（contact-presets）
 # ============================================================
 
-# 人机验证题目（展示给访客，用于解密加密联系）
+# 验证题目（展示给访客，用于解开受保护的联系方式）
 question = "1 + 1 等于几？"
 
 [[public]]

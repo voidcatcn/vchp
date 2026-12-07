@@ -47,8 +47,9 @@ function readConsent(): CookieConsent | null {
       typeof raw.statistics === "boolean"
         ? { umami: raw.statistics, clarity: raw.statistics }
         : {
-            umami: raw.statistics?.umami !== false,
-            clarity: raw.statistics?.clarity !== false,
+            // 缺失字段必须按拒绝处理，避免损坏或旧 Cookie 被解释为同意。
+            umami: raw.statistics?.umami === true,
+            clarity: raw.statistics?.clarity === true,
           };
     return { necessary: true, statistics: stats };
   } catch {
@@ -59,7 +60,8 @@ function readConsent(): CookieConsent | null {
 /** 写入同意状态到 cookie */
 function writeConsent(consent: CookieConsent) {
   const value = encodeURIComponent(JSON.stringify(consent));
-  document.cookie = `${CONSENT_COOKIE}=${value}; max-age=${CONSENT_MAX_AGE}; path=/; SameSite=Lax`;
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  document.cookie = `${CONSENT_COOKIE}=${value}; max-age=${CONSENT_MAX_AGE}; path=/; SameSite=Lax${secure}`;
 }
 
 /** 动态加载脚本（已存在则跳过，幂等） */
@@ -90,7 +92,7 @@ function loadStatScripts(statistics: CookieConsent["statistics"]) {
  */
 // 模块级共享状态（单例）：弹窗组件与各页面入口（如关于页）共享同一份同意状态
 const open = ref(false);
-const statistics = ref<CookieConsent["statistics"]>({ umami: true, clarity: true });
+const statistics = ref<CookieConsent["statistics"]>({ umami: false, clarity: false });
 // 首次访问（无 cookie）标记：由弹窗组件在挂载后延迟弹出
 let needsPrompt = false;
 let initialized = false;

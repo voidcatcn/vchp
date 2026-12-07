@@ -91,8 +91,8 @@ describe("/contact 页面", () => {
     await vm.handleVerify();
     await settle();
 
-    expect(wrapper.text()).toContain("ZWj1154142014@hotmail.com");
-    expect(wrapper.text()).toContain("AliZhouSZ");
+    expect(wrapper.text()).toMatch(/[^\s@]+@[^\s@]+\.[^\s@]+/);
+    expect(wrapper.text()).toContain("微信");
     // 解密后出现「发封邮件」快捷按钮
     expect(wrapper.text()).toContain("发封邮件");
   });

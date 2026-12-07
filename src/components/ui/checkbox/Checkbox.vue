@@ -21,7 +21,7 @@ const model = defineModel<boolean | "indeterminate">();
 
 <template>
   <LiquidGlassCheckbox
-    v-if="useLiquidGlass"
+    v-if="useLiquidGlass && model !== 'indeterminate'"
     :checked="model === true"
     :disabled="props.disabled"
     :label="props.label ?? String($attrs['aria-label'] ?? '')"

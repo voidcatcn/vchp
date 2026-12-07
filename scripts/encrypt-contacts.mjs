@@ -1,32 +1,46 @@
 /**
- * 联系方式密文生成脚本（离线一次性工具）
+ * 联系方式混淆配置生成脚本（离线工具）
  *
- * 用途：用"人机验证答案"作为 AES 密钥，加密多个联系方式（邮箱、微信等），
- *       生成 config/contact.toml（前端构建期解析）。
- * 用法：node scripts/encrypt-contacts.mjs [答案]
- *   例：node scripts/encrypt-contacts.mjs 2
+ * 重要：该机制只提高简单爬虫的抓取成本，不提供真正的保密性。
+ * 验证题目与答案最终都会暴露给访问者，请勿把必须保密的信息放进 [[secrets]]。
  *
- * 密钥规则：答案字符串按 UTF-8 编码后右侧补 0 到 16 字节（AES-128）。
- * 安全性依赖"答案本身是秘密"，padding 规则公开不影响安全。
+ * 用法（PowerShell 示例）：
+ *   $env:CONTACT_QUESTION = "请输入站点暗号"
+ *   $env:CONTACT_ANSWER = "仅用于混淆的答案"
+ *   $env:CONTACT_EMAIL = "me@example.com"
+ *   $env:CONTACT_WECHAT = "your-wechat-id"
+ *   node scripts/encrypt-contacts.mjs
  *
- * 待加密的明文在下方 SECRETS 中配置，生成后请删除明文。
+ * 联系方式从环境变量读取，避免把邮箱、微信号等明文写入仓库。
+ * 生成后只提交 config/contact.toml 中的密文与公开字段。
  */
 import { gcm } from "@noble/ciphers/webcrypto.js";
 import { randomBytes } from "@noble/ciphers/utils.js";
 import { writeFileSync } from "node:fs";
 
-const answer = process.argv[2] ?? "2";
+const answer = process.env.CONTACT_ANSWER?.trim() ?? "";
+const question = process.env.CONTACT_QUESTION?.trim() ?? "";
 
-// 联系项清单：
-// - type 为预设（默认 label/icon 由 contact.vue 的 ICON_MAP 提供）
-// - secret 为明文 → 加密写入 [[secrets]]（构建期解析）
-// - value/url 为明文 → 直接写入 [[public]]（公开联系）
-// 脚本里的明文仅用于生成密文，TOML 中不含 secret 项的明文。
+if (!answer || !question) {
+  console.error("缺少 CONTACT_ANSWER / CONTACT_QUESTION 环境变量");
+  process.exit(1);
+}
+
+// 联系项清单：secret 会加密写入 [[secrets]]，value/url 会公开写入 [[public]]。
 const ITEMS = [
-  { type: "email", name: "email", secret: "ZWj1154142014@hotmail.com" },
-  { type: "wechat", name: "wechat", secret: "AliZhouSZ" },
-  { type: "github", value: "VoidCat", url: "https://github.com/voidcatcn" },
-];
+  { type: "email", name: "email", secret: process.env.CONTACT_EMAIL?.trim() ?? "" },
+  { type: "wechat", name: "wechat", secret: process.env.CONTACT_WECHAT?.trim() ?? "" },
+  {
+    type: "github",
+    value: process.env.CONTACT_GITHUB_HANDLE?.trim() || "VoidCat",
+    url: process.env.CONTACT_GITHUB_URL?.trim() || "https://github.com/voidcatcn",
+  },
+].filter((item) => item.secret || item.value || item.url);
+
+if (!ITEMS.some((item) => item.secret)) {
+  console.error("至少需要通过 CONTACT_EMAIL 或 CONTACT_WECHAT 提供一个联系方式");
+  process.exit(1);
+}
 
 // 答案字符串 → 16 字节 AES-128 密钥（右侧补 0）
 const answerBytes = Buffer.from(answer, "utf8");
@@ -48,30 +62,21 @@ for (const item of ITEMS) {
   };
 }
 
-const output = {
-  // 人机验证题目
-  question: "1 + 1 等于几？",
-  // 加密联系项（base64 密文 + label/icon）
-  secrets: encrypted,
-  // 期望答案（仅供此处记录，前端不应包含明文答案）
-  _answer: answer,
-};
-
-// 生成 config/contact.toml（TOML 字符串转义：双引号与反斜杠）
+// TOML 字符串转义：双引号与反斜杠
 const tomlStr = (v) => '"' + String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
 const toml =
   "# ============================================================\n" +
-  "# 联系方式配置（密文由 scripts/encrypt-contacts.mjs 生成）\n" +
+  "# 联系方式配置（由 scripts/encrypt-contacts.mjs 生成）\n" +
   "# ------------------------------------------------------------\n" +
-  "# 用法：node scripts/encrypt-contacts.mjs <人机验证答案>\n" +
+  "# 注意：这只用于提高简单爬虫的抓取成本，不是保密存储。\n" +
   "#\n" +
-  "# [[public]]  非加密联系：type（预设）+ value（复制）/ url（跳转）\n" +
-  "# [[secrets]] 加密联系：name + type（预设）+ ciphertext + nonce\n" +
+  "# [[public]]  公开联系：type（预设）+ value（复制）/ url（跳转）\n" +
+  "# [[secrets]] 混淆联系：name + type（预设）+ ciphertext + nonce\n" +
   "# label/icon 预设解析见 vite-plugin-contact-data（contact-presets）\n" +
   "# ============================================================\n\n" +
-  "# 人机验证题目（展示给访客，用于解密加密联系）\n" +
+  "# 验证题目（展示给访客，用于解开混淆联系）\n" +
   "question = " +
-  tomlStr(output.question) +
+  tomlStr(question) +
   "\n\n" +
   ITEMS.filter((item) => item.value || item.url)
     .map((item) => {

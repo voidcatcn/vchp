@@ -58,14 +58,14 @@ test.describe("联系页流程", () => {
     // 5. 正解 '2'，明文显示
     await input.fill("2");
     await page.locator("form").evaluate((f) => (f as HTMLFormElement).requestSubmit());
-    await expect(page.getByText("ZWj1154142014@hotmail.com")).toBeVisible();
-    await expect(page.getByText("AliZhouSZ")).toBeVisible();
+    await expect(page.getByText(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)).toBeVisible();
+    await expect(page.getByRole("button", { name: /微信/ })).toContainText(/\S/);
 
     // 6. 复制 Email
     await page.getByRole("button", { name: /Email/ }).click();
     await expect(page.getByText("已复制")).toBeVisible();
     const clip = await page.evaluate(() => navigator.clipboard.readText());
-    expect(clip).toBe("ZWj1154142014@hotmail.com");
+    expect(clip).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   });
 
   test("公开卡片（GitHub）无需验证：点击直接跳转 GitHub", async ({ page }) => {

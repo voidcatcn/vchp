@@ -100,7 +100,7 @@ const copyContacts = publicContacts.filter(
     item.value !== undefined && item.url === undefined,
 );
 
-// 加密联系（config/contact.toml）：验证答案后展示/复制
+// 验证后查看的联系（config/contact.toml）：验证答案后展示/复制
 const secretContacts = contactSecret.secrets.map((item) => ({
   name: item.name,
   label: item.label,
@@ -143,7 +143,7 @@ async function handleVerify() {
   decrypting.value = true;
   errorMessage.value = "";
   try {
-    // 一次验证通过，解密全部加密联系方式
+    // 一次验证通过，解开全部验证后查看的联系方式
     const result = await decryptAllContacts(answer);
     revealed.value = result;
     revealState.value = "revealed";
@@ -170,15 +170,15 @@ function resetDialog() {
       </p>
     </div>
 
-    <!-- 操作提示：明文联系点击直接复制/跳转，加密联系验证后复制 -->
+    <!-- 操作提示：公开联系点击直接复制/跳转，受保护联系验证后复制 -->
     <Alert class="w-full max-w-md">
       <Info class="size-4" />
       <AlertDescription>
-        明文联系点击直接复制或跳转；加密联系需要先通过验证，再点击复制喵～
+        公开联系点击直接复制或跳转；受保护联系需要先通过验证，再点击复制喵～
       </AlertDescription>
     </Alert>
 
-    <!-- 解密所有按钮：一次性验证解锁全部加密联系 -->
+    <!-- 解锁按钮：一次性验证解开全部受保护联系 -->
     <Button
       v-if="revealState === 'locked' && secretContacts.length > 0"
       size="lg"
@@ -284,7 +284,7 @@ function resetDialog() {
       发封邮件
     </Button>
 
-    <!-- 人机验证对话框（加密联系共用） -->
+    <!-- 验证对话框（受保护联系共用） -->
     <Dialog v-model:open="dialogOpen" @update:open="(o) => !o && resetDialog()">
       <DialogContent>
         <div class="flex flex-col gap-1.5 text-center">

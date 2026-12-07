@@ -25,7 +25,7 @@ function statScriptLoaded(page: import("@playwright/test").Page, prefix: string)
 }
 
 test.describe("Cookie 选择弹窗", () => {
-  test("首次访问弹出选择器：必要子项勾选且不可取消，统计子项默认勾选", async ({
+  test("首次访问弹出选择器：必要子项勾选且不可取消，统计子项默认关闭", async ({
     page,
   }) => {
     await page.goto(BASE + "/");
@@ -39,11 +39,12 @@ test.describe("Cookie 选择弹窗", () => {
     await expect(necessary).toBeDisabled();
     await expect(necessary).toBeChecked();
 
-    // 统计父级：子项默认全勾 → 父级自动点亮
-    await expect(page.getByRole("checkbox", { name: "统计 Cookies" })).toBeChecked();
-    // 统计子项：默认勾选
-    await expect(page.getByRole("checkbox", { name: "自建 Umami" })).toBeChecked();
-    await expect(page.getByRole("checkbox", { name: "Microsoft Clarity" })).toBeChecked();
+    // 统计父级与子项：非必要 Cookie 默认关闭
+    await expect(page.getByRole("checkbox", { name: "统计 Cookies" })).not.toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "自建 Umami" })).not.toBeChecked();
+    await expect(
+      page.getByRole("checkbox", { name: "Microsoft Clarity" }),
+    ).not.toBeChecked();
 
     // 三个按钮都在
     await expect(page.getByRole("button", { name: "接受所有 Cookies" })).toBeVisible();
@@ -87,8 +88,8 @@ test.describe("Cookie 选择弹窗", () => {
     await page.goto(BASE + "/");
     await expect(page.getByText("Cookie 设置")).toBeVisible();
 
-    // 取消 Microsoft Clarity，保留 Umami
-    await page.getByRole("checkbox", { name: "Microsoft Clarity" }).uncheck();
+    // 默认全部关闭，只手动开启 Umami
+    await page.getByRole("checkbox", { name: "自建 Umami" }).check();
     await page.getByRole("button", { name: "确认" }).click();
     await expect(page.getByText("Cookie 设置")).toBeHidden();
 
@@ -112,15 +113,22 @@ test.describe("Cookie 选择弹窗", () => {
     const umami = page.getByRole("checkbox", { name: "自建 Umami" });
     const clarity = page.getByRole("checkbox", { name: "Microsoft Clarity" });
 
-    // 默认子项全勾 → 父级点亮
-    await expect(statsParent).toBeChecked();
+    // 默认关闭 → 父级与子项都未选中
+    await expect(statsParent).not.toBeChecked();
+    await expect(umami).not.toBeChecked();
+    await expect(clarity).not.toBeChecked();
+
+    // 勾选父级 → 子项全部勾选
+    await statsParent.check();
+    await expect(umami).toBeChecked();
+    await expect(clarity).toBeChecked();
 
     // 取消父级 → 子项全部取消
     await statsParent.uncheck();
     await expect(umami).not.toBeChecked();
     await expect(clarity).not.toBeChecked();
 
-    // 再勾选父级 → 子项全部勾选
+    // 再勾选父级，准备验证半选状态
     await statsParent.check();
     await expect(umami).toBeChecked();
     await expect(clarity).toBeChecked();
