@@ -14,7 +14,6 @@ import {
 } from "@lucide/vue";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import ToolHint from "@/components/ToolHint.vue";
 import SteamGameCard from "@/components/games/SteamGameCard.vue";
 import { useSeo } from "@/composables/useSeo";
 import {
@@ -222,12 +221,6 @@ onBeforeUnmount(() => {
         </Button>
       </div>
     </header>
-
-    <ToolHint hint-id="games-data-source">
-      Steam、Epic 与 Mojang 数据均来自官方公开接口，不经过本站后端。Steam 与 Epic
-      接口缺少浏览器跨域响应，因此使用 Jina Reader 只读转发；Mojang
-      版本清单为浏览器直连。页面缓存 15 分钟，价格与领取状态请以商店结算页为准喵～
-    </ToolHint>
 
     <Alert v-if="hasLoadError" variant="destructive">
       <CircleAlert class="size-4" />

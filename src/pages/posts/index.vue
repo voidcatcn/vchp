@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
+import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
 
 useSeo({
   title: "博客",
@@ -73,12 +74,18 @@ const filteredPosts = computed<PostMeta[]>(() => {
       tag="div"
       class="grid grid-cols-1 gap-5 w-full max-w-5xl mx-auto"
     >
-      <RouterLink
+      <CardSpotlight
         v-for="post in filteredPosts"
         :key="post.id"
-        :to="`/posts/${post.id}`"
-        class="group flex flex-row overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-primary/50"
+        class="border-border/70 bg-card/75 text-foreground dark:bg-card/75"
+        slot-class="h-full w-full"
+        :gradient-color="'#f2a35b'"
+        :gradient-opacity="0.14"
       >
+        <RouterLink
+          :to="`/posts/${post.id}`"
+          class="group flex h-full flex-row overflow-hidden"
+        >
         <!-- 封面缩略图：固定尺寸，不随卡片宽度变高 -->
         <div class="relative w-28 h-36 shrink-0 overflow-hidden bg-muted sm:w-36 sm:h-40">
           <img
@@ -120,7 +127,8 @@ const filteredPosts = computed<PostMeta[]>(() => {
             <span>{{ post.wordCount }} 字</span>
           </div>
         </div>
-      </RouterLink>
+        </RouterLink>
+      </CardSpotlight>
     </TransitionGroup>
 
     <p v-else class="text-center text-muted-foreground">没有匹配的博客</p>

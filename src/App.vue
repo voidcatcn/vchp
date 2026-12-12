@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { RouterLink, RouterView } from "vue-router";
+import { RouterLink, RouterView, useRoute } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
 import MobileNav from "@/components/MobileNav.vue";
@@ -48,6 +48,8 @@ watch(theme, (val) => {
 
 // 主题预设（Rice / Liquid Glass / Endfield / Void）：与明暗模式正交，由「设置」页切换；启动即应用
 const { preset: themePreset } = useThemePreset();
+const route = useRoute();
+const isHome = computed(() => route.path === "/");
 
 const DesktopNavSurface = computed(() =>
   themePreset.value === "liquid-glass" ? LiquidGlassSurface : "div",
@@ -60,7 +62,7 @@ const desktopNavSurfaceProps = computed(() =>
       }
     : {
         class:
-          "flex w-max flex-row items-center justify-center gap-2 rounded-full border border-border bg-card/80 p-1.5 backdrop-blur",
+          "flex w-max flex-row items-center justify-center gap-1 rounded-full border border-border/70 bg-background/70 p-1.5 shadow-[0_18px_60px_-30px_var(--brand-violet)] backdrop-blur-xl",
       },
 );
 
@@ -87,20 +89,17 @@ const desktopNavLinkClass = [
   "items-center",
   "gap-1.5",
   "rounded-full",
-  "px-4",
+  "px-3.5",
   "py-1.5",
   "text-sm",
   "font-medium",
   "text-muted-foreground",
-  "transition-[background-color,border-color,box-shadow]",
+  "transition-[background-color,border-color,color,box-shadow]",
   "duration-150",
   "hover:text-foreground",
-  "[&.router-link-active]:bg-muted",
-  "[&.router-link-active]:text-foreground",
-  "[&.router-link-active]:ring-1",
-  "[&.router-link-active]:ring-border",
-  "dark:[&.router-link-active]:bg-primary",
-  "dark:[&.router-link-active]:text-primary-foreground",
+  "[&.router-link-active]:bg-[color-mix(in_srgb,var(--brand-cat)_13%,transparent)]",
+  "[&.router-link-active]:text-[var(--brand-cat-soft)]",
+  "[&.router-link-active]:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--brand-cat)_28%,transparent)]",
 ];
 </script>
 
@@ -110,12 +109,12 @@ const desktopNavLinkClass = [
     <Button
       variant="outline"
       size="icon"
-      class="fixed top-4 right-4 z-50 rounded-full bg-card/60 backdrop-blur"
+      class="fixed top-4 right-4 z-50 rounded-full border-border/70 bg-background/60 text-[var(--brand-cat)] shadow-[0_16px_50px_-30px_var(--brand-violet)] backdrop-blur-xl"
       :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到暗色模式'"
       @click="toggleTheme"
     >
-      <Sun v-if="theme === 'dark'" class="size-4" />
-      <Moon v-else class="size-4" />
+      <Sun v-if="theme === 'dark'" class="size-4 text-[var(--brand-cat)]" />
+      <Moon v-else class="size-4 text-[var(--brand-violet)]" />
     </Button>
 
     <NationalDayBanner
@@ -149,10 +148,11 @@ const desktopNavLinkClass = [
           <RouterLink
             :to="item.to"
             :class="desktopNavLinkClass"
+            :aria-label="isHome ? item.label : undefined"
             aria-haspopup="menu"
           >
             <component :is="item.icon" class="nav-icon size-4" />
-            {{ item.label }}
+            <span v-if="!isHome">{{ item.label }}</span>
           </RouterLink>
           <div
             class="tool-dropdown invisible absolute bottom-full left-1/2 z-50 w-56 max-h-[calc(100vh-7rem)] origin-bottom -translate-x-1/2 translate-y-1 scale-95 pb-2 opacity-0 overflow-y-auto group-hover:visible group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:opacity-100"
@@ -200,9 +200,14 @@ const desktopNavLinkClass = [
             </div>
           </div>
         </div>
-        <RouterLink v-else :to="item.to" :class="desktopNavLinkClass">
+        <RouterLink
+          v-else
+          :to="item.to"
+          :class="desktopNavLinkClass"
+          :aria-label="isHome ? item.label : undefined"
+        >
           <component :is="item.icon" class="nav-icon size-4" />
-          {{ item.label }}
+          <span v-if="!isHome">{{ item.label }}</span>
         </RouterLink>
           </template>
         </div>
@@ -230,9 +235,11 @@ const desktopNavLinkClass = [
 }
 .group:hover .nav-icon {
   transform: scale(1.1);
+  color: var(--brand-cat);
 }
 .router-link-active .nav-icon {
   transform: scale(1.1);
+  color: var(--brand-cat);
 }
 
 /*

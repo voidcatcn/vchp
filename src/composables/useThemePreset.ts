@@ -3,7 +3,7 @@
  *
  * - 与明暗模式（App.vue 的 theme: dark/light）正交：每套预设都支持明/暗
  * - 选择记忆到 localStorage（theme-preset），刷新后保持
- * - 未保存过选择时：Apple 系统默认液态玻璃，其余系统默认 Rice
+ * - 未保存过选择时：默认使用 VoidCat 的 Void 主题
  * - 预设通过 <html> 上的 theme-* class 呈现，由 index.css 定义
  * - 与 index.html 首屏内联脚本保持同步（后者负责首屏前防闪烁）
  */
@@ -54,9 +54,9 @@ export function isAppleSystem(
   );
 }
 
-/** 无保存选择时的默认预设：Apple 系统为液态玻璃，其余为 Rice */
+/** 无保存选择时的默认预设：VoidCat 品牌主题 */
 export function getDefaultThemePreset(): ThemePreset {
-  return isAppleSystem() ? "liquid-glass" : "rice";
+  return "void";
 }
 
 /** 读取已保存的预设；无保存或值非法时使用当前系统的默认预设 */

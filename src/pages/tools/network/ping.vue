@@ -2,8 +2,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Activity, Info, Loader2 } from "@lucide/vue";
+import { Activity, Loader2 } from "@lucide/vue";
 import {
   Select,
   SelectContent,
@@ -169,14 +168,6 @@ function fmt(ms: number, hasSamples: boolean): string {
           </div>
         </div>
       </section>
-
-      <Alert hint-id="ping-usage">
-        <Info class="size-4" />
-        <AlertDescription>
-          浏览器无法发送 ICMP，本工具以 HTTP 请求时延近似 Ping（no-cors
-          请求，无需目标支持跨域）； 结果受本地网络、DNS、目标服务端响应影响，仅供参考喵～
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

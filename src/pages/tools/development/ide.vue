@@ -23,7 +23,6 @@ import {
   X,
 } from "@lucide/vue";
 import { Button } from "@/components/ui/button";
-import ToolHint from "@/components/ToolHint.vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import {
   buildFileTreeRows,
@@ -393,11 +392,6 @@ onBeforeUnmount(() => {
     back-label="返回开发工具"
   >
     <div class="flex w-full max-w-4xl flex-col gap-4">
-      <ToolHint hint-id="development-online-ide">
-        编辑器内核来自 Monaco（VS Code / VSCodium 同源），文件只保存在当前浏览器的
-        localStorage，不会上传到服务器。导入文本文件请控制在 2 MB
-        内；清理浏览器站点数据会同时删除工作区。
-      </ToolHint>
 
       <section
         class="overflow-hidden rounded-2xl border border-border bg-card dark:bg-input/30"

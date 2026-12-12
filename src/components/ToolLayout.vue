@@ -34,12 +34,12 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
 </script>
 
 <template>
-  <main class="mt-6 flex w-full flex-col items-center gap-6">
+  <main class="mt-10 flex w-full flex-col items-center gap-8">
     <div class="flex w-full items-start gap-6" :class="wide ? 'max-w-6xl' : 'max-w-4xl'">
       <!-- 左侧工具栏：当前文件夹的全部工具（桌面端） -->
       <aside
         v-if="group"
-        class="sticky top-6 hidden w-44 shrink-0 flex-col gap-1 rounded-2xl border border-border bg-card p-3 lg:flex dark:bg-input/30"
+        class="sticky top-6 hidden w-44 shrink-0 flex-col gap-1 rounded-[1.4rem] border border-border/60 bg-card/60 p-3 shadow-[0_24px_80px_-48px_var(--brand-violet)] backdrop-blur-xl lg:flex"
       >
         <RouterLink
           :to="group.to"
@@ -53,7 +53,7 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
           v-for="tool in group.items"
           :key="tool.to"
           :to="tool.to"
-          class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-muted [&.router-link-active]:text-foreground"
+          class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-[color-mix(in_srgb,var(--brand-cat)_12%,transparent)] [&.router-link-active]:text-[var(--brand-cat-soft)]"
         >
           <component :is="tool.icon" class="size-4 shrink-0" />
           {{ tool.label }}
@@ -65,13 +65,22 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
         <div class="flex w-full max-w-2xl flex-col items-center gap-2 text-center">
           <RouterLink
             :to="backTo"
-            class="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            class="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/45 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-[var(--brand-cat)]/40 hover:text-[var(--brand-cat)]"
           >
             <ArrowLeft class="size-4" />
             {{ backLabel }}
           </RouterLink>
-          <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">{{ title }}</h1>
-          <p v-if="description" class="text-muted-foreground">{{ description }}</p>
+          <h1
+            class="text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-none tracking-[-0.055em]"
+          >
+            {{ title }}
+          </h1>
+          <p
+            v-if="description"
+            class="max-w-xl text-sm leading-7 text-muted-foreground text-wrap-pretty"
+          >
+            {{ description }}
+          </p>
 
           <!-- 移动端：当前文件夹工具横向滚动条 -->
           <nav
@@ -83,7 +92,7 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
               v-for="tool in group.items"
               :key="tool.to"
               :to="tool.to"
-              class="flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-muted [&.router-link-active]:text-foreground"
+              class="flex shrink-0 items-center gap-1.5 rounded-full border border-border/60 bg-card/60 px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:border-[var(--brand-cat)]/30 [&.router-link-active]:bg-[color-mix(in_srgb,var(--brand-cat)_12%,transparent)] [&.router-link-active]:text-[var(--brand-cat-soft)]"
             >
               <component :is="tool.icon" class="size-3.5 shrink-0" />
               {{ tool.label }}

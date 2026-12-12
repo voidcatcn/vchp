@@ -76,7 +76,7 @@ test("Endfield 主题切换：html 带 class，变量为终末地色板", async 
   await page.screenshot({ path: "theme-endfield.png", fullPage: true });
 });
 
-test("Apple 设备首次访问默认液态玻璃", async ({ page }, testInfo) => {
+test("首次访问默认 VoidCat 主题", async ({ page }, testInfo) => {
   await page.addInitScript((simulateApple) => {
     localStorage.removeItem("theme-preset");
     if (!simulateApple) return;
@@ -100,34 +100,21 @@ test("Apple 设备首次访问默认液态玻璃", async ({ page }, testInfo) =>
   const info = await page.evaluate(() => {
     const html = document.documentElement;
     const cs = getComputedStyle(html);
-    const glass = document.querySelector<HTMLElement>("nav");
     return {
       htmlClass: html.className,
       background: cs.getPropertyValue("--background").trim(),
       primary: cs.getPropertyValue("--primary").trim(),
       bodyImage: getComputedStyle(document.body).backgroundImage,
-      glassBackdropFilter: glass ? getComputedStyle(glass).backdropFilter : "",
-      glassBoxShadow: glass ? getComputedStyle(glass).boxShadow : "",
-      originalGlassHosts: document.querySelectorAll("[data-glass-host]").length,
-      originalGlassCanvases: document.querySelectorAll("canvas").length,
-      uncoveredButtons: [...document.querySelectorAll<HTMLElement>("button")].filter(
-        (button) =>
-          button.getClientRects().length > 0 &&
-          !button.closest(
-            "[data-glass-host], [data-liquid-glass-control]",
-          ),
-      ).length,
     };
   });
 
-  expect(info.htmlClass).toContain("theme-liquid-glass");
-  expect(info.background).toBe("#f3f4f6");
-  expect(info.primary).toBe("#3291ff");
+  expect(info.htmlClass).toContain("theme-void");
+  expect(info.htmlClass).not.toContain("theme-liquid-glass");
+  expect(info.background).toBe("#f5efe7");
+  expect(info.primary).toBe("#c96f2c");
   expect(info.bodyImage).not.toBe("none");
-  expect(info.originalGlassHosts).toBeGreaterThan(0);
-  expect(info.originalGlassCanvases).toBeGreaterThan(0);
   await page.screenshot({
-    path: "test-results/theme-liquid-glass.png",
+    path: "test-results/theme-void-default.png",
     fullPage: true,
   });
 });
@@ -156,8 +143,8 @@ test("Void 主题：虚空紫与多个微型耀斑生效", async ({ page }) => {
   });
 
   expect(info.htmlClass).toContain("theme-void");
-  expect(info.background).toBe("#f6f1ff");
-  expect(info.primary).toBe("#7c3aed");
+  expect(info.background).toBe("#f5efe7");
+  expect(info.primary).toBe("#c96f2c");
   expect(Number.parseFloat(info.radius)).toBe(0.875);
   expect(info.bodyImage).not.toBe("none");
   expect(info.dotLayers).toBeGreaterThanOrEqual(8);
@@ -212,8 +199,8 @@ test("新增主题的暗色模式：Liquid Glass 与 Void 色板正交生效", a
   });
   expect(voidTheme.htmlClass).toContain("dark");
   expect(voidTheme.htmlClass).toContain("theme-void");
-  expect(voidTheme.background).toBe("#090411");
-  expect(voidTheme.primary).toBe("#a78bfa");
+  expect(voidTheme.background).toBe("#08040e");
+  expect(voidTheme.primary).toBe("#f2a35b");
   await page.screenshot({
     path: "test-results/theme-void-dark.png",
     fullPage: true,

@@ -3,13 +3,13 @@
  *
  * - 各工具页的说明类 Alert 带唯一 hintId（Alert 组件的 hint-id 属性）
  * - 提示右上角有关闭按钮：关闭后永久记忆（设置页可一键恢复）
- * - 设置页「工具说明提示」开关：一键隐藏/显示全部提示
+ * - 设置页「安全提示」开关：一键隐藏/显示全部提示
  * - 状态持久化到 localStorage（ui:hint-prefs），单例共享
  */
 import { ref } from "vue";
 
 interface HintPrefs {
-  /** 设置页「工具说明提示」开关：关闭后所有说明提示隐藏 */
+  /** 设置页「安全提示」开关：关闭后所有说明提示隐藏 */
   enabled: boolean;
   /** 单条提示的关闭记忆：hintId → 已关闭 */
   dismissed: Record<string, boolean>;
@@ -56,7 +56,7 @@ export function useHintSettings() {
     save();
   }
 
-  /** 设置页「工具说明提示」开关 */
+  /** 设置页「安全提示」开关 */
   function setEnabled(value: boolean): void {
     prefs.value.enabled = value;
     save();

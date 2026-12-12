@@ -2,7 +2,7 @@
  * 主题预设（useThemePreset）单元测试。
  *
  * 关注：Apple 系统默认值、显式选择的持久化、<html> class 同步。
- * 注意：composable 是模块级单例，测试间通过 setPreset 重置回 Rice。
+ * 注意：composable 是模块级单例，测试间通过 setPreset 重置回 Void。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -19,7 +19,7 @@ const CLASSES = [LIQUID_GLASS_CLASS, ENDFIELD_CLASS, VOID_CLASS] as const;
 
 beforeEach(() => {
   const { setPreset } = useThemePreset();
-  setPreset("rice");
+  setPreset("void");
   localStorage.clear();
 });
 
@@ -29,10 +29,11 @@ afterEach(() => {
 });
 
 describe("useThemePreset", () => {
-  it("非 Apple 系统默认预设为 Rice，且 <html> 不带其它主题 class", () => {
+  it("未保存选择时默认预设为 Void，且 <html> 带主题 class", () => {
     const { preset } = useThemePreset();
-    expect(preset.value).toBe("rice");
-    for (const className of CLASSES) {
+    expect(preset.value).toBe("void");
+    expect(document.documentElement.classList.contains(VOID_CLASS)).toBe(true);
+    for (const className of CLASSES.filter((item) => item !== VOID_CLASS)) {
       expect(document.documentElement.classList.contains(className)).toBe(false);
     }
   });
@@ -114,14 +115,14 @@ describe("Apple 系统默认主题", () => {
     ).toBe(false);
   });
 
-  it("Apple 系统未保存选择时默认液态玻璃", () => {
+  it("Apple 系统未保存选择时也默认 Void", () => {
     vi.stubGlobal("navigator", {
       userAgent:
         "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15",
       platform: "iPhone",
       maxTouchPoints: 5,
     });
-    expect(getInitialThemePreset()).toBe("liquid-glass");
+    expect(getInitialThemePreset()).toBe("void");
   });
 
   it("Apple 系统显式选择 Rice 时不会被默认值覆盖", () => {
@@ -134,22 +135,22 @@ describe("Apple 系统默认主题", () => {
     expect(getInitialThemePreset()).toBe("rice");
   });
 
-  it("非 Apple 系统未保存选择时默认 Rice", () => {
+  it("非 Apple 系统未保存选择时默认 Void", () => {
     vi.stubGlobal("navigator", {
       userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
       platform: "Win32",
       maxTouchPoints: 0,
     });
-    expect(getInitialThemePreset()).toBe("rice");
+    expect(getInitialThemePreset()).toBe("void");
   });
 
-  it("非法 localStorage 值回退当前系统的默认预设", () => {
+  it("非法 localStorage 值回退 Void 默认预设", () => {
     vi.stubGlobal("navigator", {
       userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15",
       platform: "MacIntel",
       maxTouchPoints: 0,
     });
     localStorage.setItem(THEME_PRESET_KEY, "whatever");
-    expect(getInitialThemePreset()).toBe("liquid-glass");
+    expect(getInitialThemePreset()).toBe("void");
   });
 });

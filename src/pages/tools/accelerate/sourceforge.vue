@@ -7,7 +7,6 @@ import Input from "@/components/ui/input/Input.vue";
 import { Download, ExternalLink } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import { accelerateData } from "virtual:accelerate-data";
-import ToolHint from "@/components/ToolHint.vue";
 import { buildSourceforgeUrl } from "@/lib/tools/accelerate";
 import { useSeo } from "@/composables/useSeo";
 
@@ -66,10 +65,6 @@ const valid = computed(() => input.value.trim() !== "" && accelerated.value !== 
           </Button>
         </div>
       </div>
-
-      <ToolHint hint-id="sourceforge-accelerate">
-        仅支持 /projects/&lt;名&gt;/... 路径；完整 URL 与裸路径均可，粘贴后自动提取。
-      </ToolHint>
     </div>
   </ToolLayout>
 </template>

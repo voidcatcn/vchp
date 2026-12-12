@@ -2,16 +2,9 @@
 import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import Input from "@/components/ui/input/Input.vue";
 import {
-  Info,
-  ListPlus,
-  Plus,
-  RefreshCcw,
-  Sparkles,
-  Trash,
-} from "@lucide/vue";
+  ListPlus, Plus, RefreshCcw, Sparkles, Trash } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import {
   addItemBalanced,
@@ -418,15 +411,6 @@ function nameText(name: string): string {
           点击中间「转」roll 出 720–2160 的力度并转动喵～
         </p>
       </section>
-
-      <Alert hint-id="wheel-usage">
-        <Info class="size-4" />
-        <AlertDescription>
-          点击「转」会随机 roll 出 720–2160 的力度（单位：度），轮盘随后顺时针旋转
-          与力度相等的度数——每转一度消耗一个力。列表占比默认平分，可手动调整为任意百分比，
-          轮盘扇区大小与抽取概率都会按占比变化喵～
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

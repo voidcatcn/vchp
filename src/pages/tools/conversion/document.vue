@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ArrowLeftRight, FileCode, Loader2, RefreshCw, WifiOff } from "@lucide/vue";
+import { ArrowLeftRight, Loader2, RefreshCw, WifiOff } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import ToolFileInput from "@/components/ToolFileInput.vue";
 import FileUploadButton from "@/components/FileUploadButton.vue";
@@ -214,14 +214,6 @@ async function handleConvert() {
           已提取 {{ mediaCount }} 个内嵌文件并转为 data URL 内嵌到 Markdown 中喵～
         </p>
       </section>
-
-      <Alert hint-id="document-engine">
-        <FileCode class="size-4" />
-        <AlertDescription>
-          文档转换由 pandoc-wasm 驱动，按需从 CDN
-          加载，文件不上传，全程本地处理；若加载失败请检查网络后重试。
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

@@ -38,7 +38,7 @@ function mockNavigationEntry(entry: Partial<PerformanceNavigationTiming>) {
 
 beforeEach(() => {
   const { setPreset } = useThemePreset();
-  setPreset("rice");
+  setPreset("void");
   localStorage.clear();
 });
 
@@ -196,15 +196,15 @@ describe("/about 页面：主题预设切换", () => {
     expect(names.some((n) => n.includes("Endfield"))).toBe(true);
   });
 
-  it("非 Apple 测试环境默认选中 Rice", async () => {
+  it("测试环境默认选中 VoidCat", async () => {
     const wrapper = await mountAt("/about");
     await nextTick();
 
-    const rice = wrapper.find('[aria-label="切换到 Rice 主题"]');
-    expect(rice.attributes("aria-checked")).toBe("true");
-    for (const className of [LIQUID_GLASS_CLASS, VOID_CLASS, ENDFIELD_CLASS]) {
-      expect(document.documentElement.classList.contains(className)).toBe(false);
-    }
+    const voidTheme = wrapper.find('[aria-label="切换到 VoidCat 主题"]');
+    expect(voidTheme.attributes("aria-checked")).toBe("true");
+    expect(document.documentElement.classList.contains(VOID_CLASS)).toBe(true);
+    expect(document.documentElement.classList.contains(LIQUID_GLASS_CLASS)).toBe(false);
+    expect(document.documentElement.classList.contains(ENDFIELD_CLASS)).toBe(false);
   });
 
   it("点击 Liquid Glass 后切换主题并持久化", async () => {
@@ -225,22 +225,22 @@ describe("/about 页面：主题预设切换", () => {
     expect(localStorage.getItem("theme-preset")).toBe("liquid-glass");
   });
 
-  it("点击 Void 后切换主题并持久化", async () => {
+  it("点击 VoidCat 后切换主题并持久化", async () => {
     const wrapper = await mountAt("/about");
     await nextTick();
 
-    await wrapper.find('[aria-label="切换到 Void 主题"]').trigger("click");
+    await wrapper.find('[aria-label="切换到 VoidCat 主题"]').trigger("click");
     await nextTick();
 
     expect(
-      wrapper.find('[aria-label="切换到 Void 主题"]').attributes("aria-checked"),
+      wrapper.find('[aria-label="切换到 VoidCat 主题"]').attributes("aria-checked"),
     ).toBe("true");
     expect(document.documentElement.classList.contains(VOID_CLASS)).toBe(true);
     expect(document.documentElement.classList.contains(LIQUID_GLASS_CLASS)).toBe(false);
     expect(localStorage.getItem("theme-preset")).toBe("void");
   });
 
-  it("点击 Rice 切回默认主题", async () => {
+  it("点击 Rice 切到浅色备用主题", async () => {
     localStorage.setItem("theme-preset", "endfield");
     const { setPreset } = useThemePreset();
     setPreset("endfield");

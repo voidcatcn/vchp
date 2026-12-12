@@ -1,49 +1,236 @@
 <script setup lang="ts">
+import { useRouter } from "vue-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import AuroraBackground from "@/components/inspira/AuroraBackground.vue";
+import BorderBeam from "@/components/inspira/BorderBeam.vue";
+import Meteors from "@/components/inspira/Meteors.vue";
+import ShimmerButton from "@/components/inspira/ShimmerButton.vue";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
 
+const router = useRouter();
 const avatarSrc =
-  "https://weavatar.com/avatar/e1cad362d957b3e7a66c699453f58d6c82ab49a4f286651aed582d45356446c5?s=192";
+  "https://weavatar.com/avatar/e1cad362d957b3e7a66c699453f58d6c82ab49a4f286651aed582d45356446c5?s=512";
 
 useSeo({
   title: "个人主页",
-  description:
-    "开源即自由，自由即万物。Open source is freedom. Freedom builds the world.",
+  description: "VoidCat 的个人主页",
   path: "/",
 });
 </script>
 
 <template>
-  <div id="baseInf" class="mt-6 flex flex-col items-center gap-5">
-    <div id="head">
-      <Avatar
-        class="size-48 ring-2 ring-border/60 ring-offset-4 ring-offset-background shadow-lg shadow-black/30 transition-transform duration-300 hover:scale-[1.02]"
-      >
-        <AvatarImage
-          :src="avatarSrc"
-          :alt="`${siteConfig.name} 头像`"
-          loading="eager"
-          decoding="async"
-          fetchpriority="high"
-          width="192"
-          height="192"
-        />
-        <AvatarFallback>VC</AvatarFallback>
-      </Avatar>
-    </div>
-    <div id="name" class="flex flex-col items-center gap-2">
-      <h1 class="text-5xl font-medium tracking-tight sm:text-6xl">
-        {{ siteConfig.name }}
-      </h1>
-      <div class="flex flex-col items-center gap-1 text-center">
-        <p class="text-lg font-medium text-muted-foreground sm:text-xl">
-          开源即自由，自由即万物
-        </p>
-        <p class="text-sm italic text-muted-foreground/70 sm:text-base">
-          Open source is freedom. Freedom builds the world.
-        </p>
+  <main class="home-void w-full">
+    <AuroraBackground class="home-hero min-h-[100dvh] h-auto">
+      <Meteors :count="14" class="home-meteors" />
+
+      <div class="home-layout">
+        <section class="home-copy">
+          <h1 class="home-name">{{ siteConfig.name }}</h1>
+          <p class="home-motto">开源即自由，自由即万物</p>
+
+          <ShimmerButton
+            type="button"
+            shimmer-color="var(--brand-cat)"
+            shimmer-size="0.035em"
+            border-radius="1.25rem"
+            shimmer-duration="3.2s"
+            background="color-mix(in srgb, var(--card) 78%, transparent)"
+            class="guess-button text-[var(--foreground)] dark:text-[var(--foreground)]"
+            @click="router.push('/tools')"
+          >
+            猜你想用
+          </ShimmerButton>
+        </section>
+
+        <section class="home-portrait" aria-label="头像">
+          <div class="home-portrait-frame">
+            <BorderBeam
+              :size="320"
+              :duration="7200"
+              :border-width="1.5"
+              color-from="var(--brand-cat)"
+              color-to="var(--brand-violet)"
+            />
+            <Avatar class="home-avatar">
+              <AvatarImage
+                :src="avatarSrc"
+                :alt="`${siteConfig.name} 头像`"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+                width="512"
+                height="512"
+              />
+              <AvatarFallback>VC</AvatarFallback>
+            </Avatar>
+          </div>
+        </section>
       </div>
-    </div>
-  </div>
+    </AuroraBackground>
+  </main>
 </template>
+
+<style scoped>
+.home-void {
+  --brand-cat: #f2a35b;
+  --brand-cat-soft: #ffd19a;
+  --brand-violet: #9b7bf7;
+  --brand-void: #12091f;
+  overflow-x: clip;
+}
+
+.home-hero {
+  position: relative;
+}
+
+.home-meteors {
+  opacity: 0.5;
+  background-color: var(--brand-cat);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  mask-image: linear-gradient(to bottom, black 0 70%, transparent 100%);
+}
+
+.home-meteors::before {
+  background-image: linear-gradient(to right, var(--brand-cat), transparent);
+}
+
+.home-layout {
+  position: relative;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  align-items: center;
+  gap: clamp(3rem, 7vw, 8rem);
+  width: min(100%, 1240px);
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 5rem);
+  box-sizing: border-box;
+}
+
+.home-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.home-name {
+  max-width: 100%;
+  font-size: clamp(4.5rem, 10vw, 9.5rem);
+  font-weight: 700;
+  letter-spacing: -0.085em;
+  line-height: 0.82;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
+.home-motto {
+  margin-top: clamp(1.2rem, 2.4vw, 2.1rem);
+  color: var(--muted-foreground);
+  font-size: clamp(1.05rem, 1.7vw, 1.55rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.guess-button {
+  width: min(100%, 420px);
+  height: clamp(7.5rem, 12vw, 10rem);
+  margin-top: clamp(3.5rem, 9vh, 8rem);
+  border-radius: 1.25rem;
+  font-size: clamp(1.35rem, 2vw, 1.8rem);
+  font-weight: 600;
+}
+
+.home-portrait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.home-portrait-frame {
+  position: relative;
+  width: min(38vw, 500px);
+  aspect-ratio: 1;
+  padding: clamp(0.55rem, 1vw, 0.9rem);
+  border: 1px solid color-mix(in srgb, var(--brand-cat) 46%, transparent);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 22%, color-mix(in srgb, var(--brand-cat) 24%, transparent), transparent 38%),
+    color-mix(in srgb, var(--card) 70%, transparent);
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--brand-void) 22%, transparent),
+    0 36px 100px -40px color-mix(in srgb, var(--brand-violet) 58%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+  isolation: isolate;
+}
+
+.home-portrait-frame::before {
+  position: absolute;
+  inset: 13%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-cat) 24%, transparent), transparent 70%);
+  filter: blur(22px);
+  content: "";
+}
+
+.home-avatar {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--brand-void);
+}
+
+@media (max-width: 900px) {
+  .home-layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: clamp(2.5rem, 8vh, 5rem);
+    padding: clamp(4.5rem, 10vw, 6rem) 1.5rem 5rem;
+  }
+
+  .home-copy {
+    align-items: center;
+    width: 100%;
+  }
+
+  .home-name,
+  .home-motto {
+    text-align: center;
+  }
+
+  .guess-button {
+    margin-top: clamp(2.5rem, 7vh, 4rem);
+  }
+
+  .home-portrait-frame {
+    width: min(68vw, 360px);
+  }
+}
+
+@media (max-width: 480px) {
+  .home-name {
+    font-size: clamp(3.8rem, 20vw, 5.4rem);
+  }
+
+  .home-motto {
+    font-size: 1rem;
+  }
+
+  .guess-button {
+    width: min(100%, 340px);
+    height: 7.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-meteors {
+    opacity: 0.28;
+  }
+}
+</style>

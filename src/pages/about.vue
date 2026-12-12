@@ -42,12 +42,12 @@ const GithubIcon: Component = {
 // Cookie 配置入口：主动打开全局 Cookie 选择弹窗（单例共享状态）
 const { openDialog } = useCookieConsent();
 
-// 主题预设切换：四套预设各自支持明暗模式，Apple 系统首次访问默认液态玻璃
+// 主题预设切换：四套预设各自支持明暗模式，首次访问默认 VoidCat
 const { preset: themePreset, setPreset: setThemePreset } = useThemePreset();
 
 // 提示与横幅：全站开关 + 按横幅单独启停（issue #253）
 const { prefs: bannerPrefs, setMaster, setEnabled } = useBannerSettings();
-// 工具说明提示：全量开关 + 恢复已关闭的单条提示（issue #253）
+// 安全提示：全量开关 + 恢复已关闭的单条提示（issue #253）
 const {
   prefs: hintPrefs,
   setEnabled: setHintsEnabled,
@@ -65,22 +65,22 @@ const themeOptions: {
   swatches: string[];
 }[] = [
   {
-    id: "liquid-glass",
-    name: "Liquid Glass",
-    desc: "折射玻璃 · Apple 设备默认",
-    swatches: ["#f3f4f6", "#ffffff", "#3291ff"],
+    id: "void",
+    name: "VoidCat",
+    desc: "虚空紫 × 橘猫橙 · 默认",
+    swatches: ["#08040e", "#f2a35b", "#9b7bf7"],
   },
   {
     id: "rice",
     name: "Rice",
-    desc: "米白纸张 · 通用默认",
+    desc: "米白纸张 · 简洁备用",
     swatches: ["#fbfbfa", "#e8e7e2", "#1f1f1f"],
   },
   {
-    id: "void",
-    name: "Void",
-    desc: "虚空紫 · 耀斑深空",
-    swatches: ["#090411", "#a855f7", "#f0abfc"],
+    id: "liquid-glass",
+    name: "Liquid Glass",
+    desc: "折射玻璃 · 实验外观",
+    swatches: ["#f3f4f6", "#ffffff", "#3291ff"],
   },
   {
     id: "endfield",
@@ -258,19 +258,19 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
           />
         </label>
 
-        <!-- 工具说明提示：全量开关 + 恢复已关闭的单条提示（issue #253） -->
+        <!-- 安全提示：全量开关 + 恢复已关闭的单条提示（issue #253） -->
         <label
           class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/60"
         >
           <span class="flex flex-col gap-0.5">
-            <span class="text-sm font-medium">工具说明提示</span>
+            <span class="text-sm font-medium">安全提示</span>
             <span class="text-xs text-muted-foreground">
-              各工具页的说明与用法提示（如密钥用途说明），也可在提示右上角单独关闭
+              加密、密钥与算法相关的必要安全提示，可在提示右上角单独关闭
             </span>
           </span>
           <Switch
             :checked="hintPrefs.enabled"
-            aria-label="工具说明提示"
+            aria-label="安全提示"
             @update:checked="setHintsEnabled"
           />
         </label>

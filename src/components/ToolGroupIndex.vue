@@ -3,6 +3,7 @@ import { RouterLink } from "vue-router";
 import { ArrowLeft, ArrowRight } from "@lucide/vue";
 import type { ToolGroup } from "@/lib/tools";
 import { useSeo } from "@/composables/useSeo";
+import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
 
 /** 工具分组首页：返回全部工具 + 分组标题 + 组内工具卡片 */
 const props = defineProps<{ group: ToolGroup }>();
@@ -19,12 +20,14 @@ useSeo({
     <div class="flex w-full max-w-2xl flex-col items-center gap-2 text-center">
       <RouterLink
         to="/tools"
-        class="inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        class="inline-flex items-center gap-1 rounded-full border border-border/60 bg-background/45 px-3 py-1 text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:border-[var(--brand-cat)]/40 hover:text-[var(--brand-cat)]"
       >
         <ArrowLeft class="size-4" />
         返回全部工具
       </RouterLink>
-      <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">
+      <h1
+        class="text-[clamp(2.4rem,5vw,4rem)] font-semibold leading-none tracking-[-0.055em]"
+      >
         {{ group.label }}工具
       </h1>
       <p class="text-muted-foreground">{{ group.description }}</p>
@@ -37,25 +40,27 @@ useSeo({
         group.items.length === 1 ? 'max-w-md sm:grid-cols-1' : 'max-w-2xl sm:grid-cols-3'
       "
     >
-      <RouterLink
+      <CardSpotlight
         v-for="tool in group.items"
         :key="tool.to"
-        :to="tool.to"
-        class="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-[background-color,box-shadow] duration-150 hover:bg-card/80 hover:shadow-lg dark:bg-input/30 dark:hover:bg-input/50"
+        :gradient-color="'#f2a35b'"
+        :gradient-opacity="0.16"
       >
-        <div class="flex items-center justify-between">
-          <component :is="tool.icon" class="size-5" />
-          <ArrowRight
-            class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
-          />
-        </div>
-        <div class="flex flex-col gap-1">
-          <span class="text-base font-medium">{{ tool.label }}</span>
-          <span class="text-sm leading-snug text-muted-foreground">
-            {{ tool.description }}
-          </span>
-        </div>
-      </RouterLink>
+        <RouterLink :to="tool.to" class="group flex h-full flex-col gap-3 p-5">
+          <div class="flex items-center justify-between">
+            <component :is="tool.icon" class="size-5 text-[var(--brand-cat)]" />
+            <ArrowRight
+              class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--brand-cat)]"
+            />
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-base font-semibold tracking-tight">{{ tool.label }}</span>
+            <span class="text-sm leading-snug text-muted-foreground">
+              {{ tool.description }}
+            </span>
+          </div>
+        </RouterLink>
+      </CardSpotlight>
     </div>
   </main>
 </template>

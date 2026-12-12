@@ -11,18 +11,13 @@
 
   try {
     var savedPreset = localStorage.getItem("theme-preset");
-    var apple =
-      /iPad|iPhone|iPod|Macintosh|Mac OS X/.test(navigator.userAgent || "") ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     var preset =
       savedPreset === "rice" ||
       savedPreset === "liquid-glass" ||
       savedPreset === "endfield" ||
       savedPreset === "void"
         ? savedPreset
-        : apple
-          ? "liquid-glass"
-          : "rice";
+        : "void";
     document.documentElement.classList.toggle(
       "theme-liquid-glass",
       preset === "liquid-glass",

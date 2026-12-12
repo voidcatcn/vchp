@@ -3,6 +3,7 @@ import { RouterLink } from "vue-router";
 import { ArrowRight } from "@lucide/vue";
 import { toolGroups } from "@/lib/tools";
 import { useSeo } from "@/composables/useSeo";
+import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
 
 useSeo({
   title: "工具",
@@ -15,7 +16,11 @@ useSeo({
 <template>
   <main class="mt-6 flex w-full flex-col items-center gap-6">
     <div class="flex flex-col items-center gap-2 text-center">
-      <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">工具</h1>
+      <h1
+        class="text-[clamp(2.6rem,6vw,4.8rem)] font-semibold leading-none tracking-[-0.06em]"
+      >
+        工具
+      </h1>
       <p class="text-muted-foreground">
         工具优先在浏览器本地运行，需要联网的服务会明确标注喵～
       </p>
@@ -23,25 +28,27 @@ useSeo({
 
     <!-- 工具分组卡片：加密 / 转换 / 网络 / 开发 / 其他 / 加速六个「文件夹」 -->
     <div class="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
-      <RouterLink
+      <CardSpotlight
         v-for="group in toolGroups"
         :key="group.to"
-        :to="group.to"
-        class="group flex flex-col gap-3 rounded-2xl border border-border bg-card p-5 transition-[background-color,box-shadow] duration-150 hover:bg-card/80 hover:shadow-lg dark:bg-input/30 dark:hover:bg-input/50"
+        :gradient-color="'#9b7bf7'"
+        :gradient-opacity="0.18"
       >
-        <div class="flex items-center justify-between">
-          <component :is="group.icon" class="size-5" />
-          <ArrowRight
-            class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
-          />
-        </div>
-        <div class="flex flex-col gap-1">
-          <span class="text-base font-medium">{{ group.label }}</span>
-          <span class="text-sm leading-snug text-muted-foreground">
-            {{ group.description }}
-          </span>
-        </div>
-      </RouterLink>
+        <RouterLink :to="group.to" class="group flex h-full flex-col gap-3 p-5">
+          <div class="flex items-center justify-between">
+            <component :is="group.icon" class="size-5 text-[var(--brand-violet)]" />
+            <ArrowRight
+              class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--brand-cat)]"
+            />
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-base font-semibold tracking-tight">{{ group.label }}</span>
+            <span class="text-sm leading-snug text-muted-foreground">
+              {{ group.description }}
+            </span>
+          </div>
+        </RouterLink>
+      </CardSpotlight>
     </div>
   </main>
 </template>

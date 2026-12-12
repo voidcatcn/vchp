@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CircleHelp, KeyRound, Loader2, Lock, UnlockKeyhole } from "@lucide/vue";
+import { KeyRound, Loader2, Lock, UnlockKeyhole } from "@lucide/vue";
 import {
   Select,
   SelectContent,
@@ -53,10 +53,6 @@ const errorMessage = ref("");
 // 输入方式：文本 / 文件
 const mode = ref<"text" | "file">("text");
 const file = ref<File | null>(null);
-
-const currentAlgo = computed(() =>
-  symmetricAlgorithms.find((a) => a.id === algorithm.value)!,
-);
 
 /** 密文下载文件名：保留原文件名并追加 .enc 后缀 */
 const encryptedFileName = computed(() =>
@@ -173,15 +169,6 @@ async function onCiphertextLoaded(text: string) {
           class="h-10 w-full min-w-0 rounded-lg border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
         />
       </label>
-
-      <Alert hint-id="symmetric-kdf">
-        <CircleHelp class="size-4" />
-        <AlertDescription>
-          {{ currentAlgo.note }}：密码经
-          {{ kdfAlgorithms.find((k) => k.id === kdf)?.label }} 拉伸为密钥 （Argon2
-          为内存困难型，更抗暴力破解），密文自带随机盐与 IV，同一原文每次结果都不同。
-        </AlertDescription>
-      </Alert>
 
       <p v-if="errorMessage" class="text-sm text-destructive" role="alert">
         {{ errorMessage }}

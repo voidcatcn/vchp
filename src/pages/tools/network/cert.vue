@@ -3,8 +3,7 @@ import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSe
 import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { FileBadge, Globe, History, Info, Loader2, ScrollText } from "@lucide/vue";
+import { FileBadge, Globe, History, Loader2, ScrollText } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import {
   fetchLiveCertificate,
@@ -464,15 +463,6 @@ function sourceLabel(source: LiveCert["source"]): string {
       <p v-if="errorMessage" class="text-sm text-destructive" role="alert">
         {{ errorMessage }}
       </p>
-
-      <Alert hint-id="cert-usage">
-        <Info class="size-4" />
-        <AlertDescription>
-          实时证书由 SSL Labs 完成分析（首次约 30~90 秒），返回网站当前生效的证书；
-          历史证书来自 crt.sh 证书透明度日志（含已更换/已过期记录）。 PEM
-          解析完全在本地完成，不会上传喵～
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

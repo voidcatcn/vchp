@@ -2,8 +2,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Info, Loader2, Network } from "@lucide/vue";
+import { Loader2, Network } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import CopyButton from "@/components/CopyButton.vue";
 import DownloadButton from "@/components/DownloadButton.vue";
@@ -136,14 +135,6 @@ async function handleExpand() {
           aria-label="CIDR 展开结果"
         />
       </section>
-
-      <Alert hint-id="cidr-engine">
-        <Info class="size-4" />
-        <AlertDescription>
-          展开核心由 Rust 编译为 wasm（约 19KB）在本地执行；wasm 加载失败时自动回退纯 JS。
-          单条展开数量上限 104 万、总量上限 100 万，超大范围请自行分段处理喵～
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

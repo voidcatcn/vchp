@@ -21,7 +21,7 @@ const open = ref(false);
       <Button
         variant="outline"
         size="icon"
-        class="fixed bottom-4 left-4 z-50 size-12 rounded-full border border-border bg-card/80 shadow-lg backdrop-blur lg:hidden"
+        class="fixed bottom-4 left-4 z-50 size-12 rounded-full border border-border/70 bg-background/70 text-[var(--brand-cat)] shadow-[0_18px_60px_-30px_var(--brand-violet)] backdrop-blur-xl lg:hidden"
         :aria-label="open ? '关闭导航菜单' : '打开导航菜单'"
         :aria-expanded="open"
       >
@@ -34,14 +34,14 @@ const open = ref(false);
       side="top"
       align="start"
       :side-offset="12"
-      class="w-44 rounded-2xl border-border bg-card/95 p-1.5 shadow-lg backdrop-blur"
+      class="w-48 rounded-2xl border-border/70 bg-popover/92 p-1.5 shadow-[0_24px_80px_-40px_var(--brand-violet)] backdrop-blur-xl"
     >
       <div class="flex flex-col gap-0.5">
         <RouterLink
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          class="group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-muted [&.router-link-active]:text-foreground"
+          class="group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-[color-mix(in_srgb,var(--brand-cat)_13%,transparent)] [&.router-link-active]:text-[var(--brand-cat-soft)]"
           @click="open = false"
         >
           <component :is="item.icon" class="mobile-nav-icon size-4 shrink-0" />
@@ -61,5 +61,6 @@ const open = ref(false);
 }
 .group:hover .mobile-nav-icon {
   transform: scale(1.1);
+  color: var(--brand-cat);
 }
 </style>

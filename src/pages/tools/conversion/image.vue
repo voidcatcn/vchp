@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from "vue";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Image as ImageIcon, Loader2 } from "@lucide/vue";
 import { Slider } from "@/components/ui/slider";
 import {
@@ -165,14 +164,6 @@ async function handleConvert() {
         <span class="truncate text-sm font-medium">{{ resultName }}</span>
         <DownloadButton :filename="resultName" :data="resultBytes" />
       </div>
-
-      <Alert hint-id="image-engine">
-        <ImageIcon class="size-4" />
-        <AlertDescription>
-          优先使用浏览器原生 Canvas 编码；遇到不支持的格式（如 AVIF）会自动改用 WASM
-          编码器，全程本地处理喵～
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

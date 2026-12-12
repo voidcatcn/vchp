@@ -49,13 +49,18 @@ describe("App shell", () => {
   it("'/' 渲染 VoidCat 主页", async () => {
     const { wrapper } = await mountAt("/");
     expect(wrapper.text()).toContain("VoidCat");
+    expect(wrapper.text()).toContain("开源即自由，自由即万物");
+    expect(wrapper.text()).toContain("猜你想用");
   });
 
   it("'/' 包含底部导航的「主页」与「联系」链接", async () => {
     const { wrapper } = await mountAt("/");
-    const links = wrapper.findAll("a").map((a) => a.text());
-    expect(links.some((t) => t.includes("主页"))).toBe(true);
-    expect(links.some((t) => t.includes("联系"))).toBe(true);
+    const labels = wrapper
+      .findAll("nav a")
+      .map((link) => link.attributes("aria-label"))
+      .filter(Boolean);
+    expect(labels).toContain("主页");
+    expect(labels).toContain("联系");
   });
 
   it("桌面导航「工具」入口：可点击进总览，悬停子菜单包含全部工具链接", async () => {

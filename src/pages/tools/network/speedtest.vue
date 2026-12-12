@@ -3,8 +3,7 @@ import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSe
 import { Input } from "@/components/ui/input";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Gauge, Info, Loader2 } from "@lucide/vue";
+import { Gauge, Loader2 } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import {
   DEFAULT_DOWNLOAD_URLS,
@@ -208,14 +207,6 @@ function fmtBytes(bytes: number): string {
           {{ isDownload ? "（下载）" : "（上传）" }}
         </p>
       </section>
-
-      <Alert hint-id="speedtest-cors">
-        <Info class="size-4" />
-        <AlertDescription>
-          下载测速需目标支持跨域（CORS）才能读取数据流；上传测速通过 no-cors
-          发送数据块计时。 结果受本地网络、目标服务端带宽影响，仅供参考喵～
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

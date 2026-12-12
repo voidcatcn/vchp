@@ -320,29 +320,6 @@ async function onCiphertextLoaded(text: string) {
       </div>
 
       <!-- 家族说明 -->
-      <Alert v-if="currentAlgo.family === 'rsa'" hint-id="asymmetric-family-rsa">
-        <CircleHelp class="size-4" />
-        <AlertDescription>
-          {{ currentAlgo.label }} 单次最多加密
-          {{ currentAlgo.maxPlaintextBytes }} 字节（约
-          {{ Math.floor((currentAlgo.maxPlaintextBytes as number) / 3) }} 个中文字符），
-          长文本 / 大文件建议先用对称加密、再加密对称密钥（混合加密）。
-        </AlertDescription>
-      </Alert>
-      <Alert v-else-if="currentAlgo.family === 'ecdh'" hint-id="asymmetric-family-ecc">
-        <CircleHelp class="size-4" />
-        <AlertDescription>
-          ECC 混合加密：临时 ECDH 密钥协商会话密钥，经 HKDF 派生 AES-256-GCM
-          密钥加密消息；会话密钥不直接传输，文件大小无限制。
-        </AlertDescription>
-      </Alert>
-      <Alert v-else hint-id="asymmetric-family-mlkem">
-        <CircleHelp class="size-4" />
-        <AlertDescription>
-          {{ currentAlgo.label }}：NIST 后量子标准（FIPS 203），ML-KEM 封装会话密钥 +
-          AES-256-GCM 加密消息，可抵抗量子计算机攻击；文件大小无限制。
-        </AlertDescription>
-      </Alert>
 
       <Alert hint-id="asymmetric-key-keep">
         <KeyRound class="size-4" />

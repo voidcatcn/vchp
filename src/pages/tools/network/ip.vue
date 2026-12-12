@@ -2,8 +2,7 @@
 import { Textarea } from "@/components/ui/textarea";
 import { ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Info, Loader2, MapPin } from "@lucide/vue";
+import { Loader2, MapPin } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import { lookupIps, type IpLocation } from "@/lib/network/ip";
 import { useSeo } from "@/composables/useSeo";
@@ -128,14 +127,6 @@ function sourceLabel(source: IpLocation["source"]): string {
           </div>
         </div>
       </section>
-
-      <Alert hint-id="ip-source">
-        <Info class="size-4" />
-        <AlertDescription>
-          归属数据来自百度 opendata（国内省市 + ISP）与 ipwho.is，均为在线查询；
-          批量查询并发执行，接口有频率限制，量过大时请分批喵～
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>

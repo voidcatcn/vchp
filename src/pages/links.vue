@@ -12,6 +12,7 @@ import { Link2, Plus, ExternalLink, ArrowRight } from "@lucide/vue";
 import { getAllLinks } from "@/lib/links";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
+import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
 
 useSeo({
   title: "友链",
@@ -89,14 +90,20 @@ const addSteps = [
       v-if="links.length"
       class="grid w-full max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <a
+      <CardSpotlight
         v-for="link in links"
         :key="link.url"
-        :href="link.url"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="group flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/50 hover:bg-card/80"
+        class="border-border/70 bg-card/75 text-foreground dark:bg-card/75"
+        slot-class="h-full w-full"
+        :gradient-color="'#9b7bf7'"
+        :gradient-opacity="0.16"
       >
+        <a
+          :href="link.url"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex h-full items-center gap-3 p-4"
+        >
         <div
           class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground transition-colors group-hover:text-primary"
         >
@@ -118,7 +125,8 @@ const addSteps = [
           <span class="truncate text-xs text-muted-foreground">{{ link.url }}</span>
         </div>
         <ExternalLink class="size-4 shrink-0 text-muted-foreground/60" />
-      </a>
+        </a>
+      </CardSpotlight>
     </div>
 
     <p v-else class="text-muted-foreground">还没有友链，快来占个位置喵～</p>

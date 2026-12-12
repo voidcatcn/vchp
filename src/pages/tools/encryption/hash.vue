@@ -320,13 +320,6 @@ watch(
           生产环境建议 scrypt 且 N ≥ 2¹⁵、迭代次数尽量高。
         </AlertDescription>
       </Alert>
-      <Alert v-else hint-id="hash-no-salt">
-        <CircleHelp class="size-4" />
-        <AlertDescription>
-          哈希不可逆：文本适合校验内容，文件适合校验下载完整性；存储密码请用 PBKDF2 /
-          scrypt / argon2 等加盐算法，避免裸 SHA 被彩虹表破解。
-        </AlertDescription>
-      </Alert>
     </div>
   </ToolLayout>
 </template>
