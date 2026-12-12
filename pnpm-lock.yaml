@@ -273,7 +273,7 @@ importers:
         version: 0.58.0
       pandoc-wasm:
         specifier: ^1.1.0
-        version: 1.1.0
+        version: 1.2.0
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -3292,8 +3292,8 @@ packages:
     resolution: {integrity: sha512-MyIV3ZA/PmyBN/ud8vV9XzwTrNtR4jFrObymZYnZqMmW0zA8Z17vnT0rBgFE/TlohB+YCHqXMgZzb3Csp49vqg==}
     engines: {node: '>=14.16'}
 
-  pandoc-wasm@1.1.0:
-    resolution: {integrity: sha512-IoWBsC/cbSZe71rcRtxXUxG+Auf8aGDHKYOQZA6OdwmUL2xdpQaqrSGhPa+6zfLdSar7cnyAmTWt6KU9n5kBjQ==}
+  pandoc-wasm@1.2.0:
+    resolution: {integrity: sha512-4ptkeLBOuOnXiVwXIx7CJsapvMO5bVNiOcFts9qBTu/21HwANgk8IQaODd4t6h1Gsq0bibD9J4MqHbaRwc3XuQ==}
 
   param-case@3.0.4:
     resolution: {integrity: sha512-RXlj7zCYokReqWpOPH9oYivUzLYZ5vAPIfEmCTNViosC78F8F0H9y7T7gG2M39ymgutxF5gcFEsyZQSph9Bp3A==}
@@ -6949,7 +6949,7 @@ snapshots:
 
   p-timeout@6.1.4: {}
 
-  pandoc-wasm@1.1.0:
+  pandoc-wasm@1.2.0:
     dependencies:
       '@bjorn3/browser_wasi_shim': 0.4.2
 
@@ -7821,7 +7821,7 @@ snapshots:
     dependencies:
       debug: 4.4.3(supports-color@10.2.2)
       eslint: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
-      eslint-scope: 9.1.2
+      eslint-scope: 9.1.3
       eslint-visitor-keys: 5.0.1
       espree: 11.2.0
       esquery: 1.7.0
