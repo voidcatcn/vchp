@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   loadToolActivity,
   pickRecommendedTool,
+  pickTopRecommendedTools,
   recordToolUse,
   recordToolVisit,
   TOOL_STATS_STORAGE_KEY,
@@ -65,5 +66,22 @@ describe("本地统计", () => {
     expect(loadToolActivity()).toEqual({});
     localStorage.setItem(TOOL_STATS_STORAGE_KEY, "{broken");
     expect(loadToolActivity()).toEqual({});
+  });
+});
+describe("pickTopRecommendedTools", () => {
+  it("有统计时按加权分数返回前三个工具", () => {
+    const [first, second, third] = toolItems;
+    const picked = pickTopRecommendedTools(3, {
+      [first!.to]: { uses: 1, visits: 0 },
+      [second!.to]: { uses: 0, visits: 6 },
+      [third!.to]: { uses: 0, visits: 1 },
+    });
+    expect(picked.map((tool) => tool.to)).toEqual([first!.to, second!.to, third!.to]);
+  });
+
+  it("完全没有统计时随机返回三个不重复工具", () => {
+    const picked = pickTopRecommendedTools(3, {}, () => 0);
+    expect(picked).toHaveLength(3);
+    expect(new Set(picked.map((tool) => tool.to)).size).toBe(3);
   });
 });

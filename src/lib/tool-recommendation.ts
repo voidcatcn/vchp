@@ -100,3 +100,31 @@ export function pickRecommendedTool(
   ranked.sort((a, b) => b.score - a.score || a.order - b.order);
   return ranked[0]!.tool;
 }
+/** 返回按权重排序的前 N 个工具；完全无记录时随机返回 N 个不重复工具 */
+export function pickTopRecommendedTools(
+  limit = 3,
+  stats: ToolActivityMap = loadToolActivity(),
+  random: () => number = Math.random,
+): ToolInfo[] {
+  const count = Math.max(0, Math.min(limit, toolItems.length));
+  if (count === 0) return [];
+  const ranked = toolItems.map((tool, order) => ({
+    tool,
+    order,
+    score: toolRecommendationScore(stats[tool.to]),
+  }));
+  if (!ranked.some((item) => item.score > 0)) {
+    const pool = [...toolItems];
+    const picked: ToolInfo[] = [];
+    while (picked.length < count) {
+      const index = Math.max(
+        0,
+        Math.min(pool.length - 1, Math.floor(random() * pool.length)),
+      );
+      picked.push(pool.splice(index, 1)[0]!);
+    }
+    return picked;
+  }
+  ranked.sort((a, b) => b.score - a.score || a.order - b.order);
+  return ranked.slice(0, count).map((item) => item.tool);
+}

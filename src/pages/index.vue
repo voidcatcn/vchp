@@ -1,19 +1,15 @@
 <script setup lang="ts">
-import { useRouter } from "vue-router";
+import { RouterLink } from "vue-router";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import AuroraBackground from "@/components/inspira/AuroraBackground.vue";
 import BorderBeam from "@/components/inspira/BorderBeam.vue";
 import Meteors from "@/components/inspira/Meteors.vue";
-import ShimmerButton from "@/components/inspira/ShimmerButton.vue";
+import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
-import { pickRecommendedTool } from "@/lib/tool-recommendation";
+import { pickTopRecommendedTools } from "@/lib/tool-recommendation";
 
-const router = useRouter();
-function handleGuess() {
-  const tool = pickRecommendedTool();
-  void router.push(tool.to);
-}
+const recommendedTools = pickTopRecommendedTools();
 
 const avatarSrc =
   "https://weavatar.com/avatar/e1cad362d957b3e7a66c699453f58d6c82ab49a4f286651aed582d45356446c5?s=512";
@@ -35,18 +31,24 @@ useSeo({
           <h1 class="home-name">{{ siteConfig.name }}</h1>
           <p class="home-motto">开源即自由，自由即万物</p>
 
-          <ShimmerButton
-            type="button"
-            shimmer-color="var(--brand-cat)"
-            shimmer-size="0.035em"
-            border-radius="1.25rem"
-            shimmer-duration="3.2s"
-            background="color-mix(in srgb, var(--card) 78%, transparent)"
-            class="guess-button text-[var(--foreground)] dark:text-[var(--foreground)]"
-            @click="handleGuess"
+          <CardSpotlight
+            class="guess-panel border-border/70 bg-card/75 text-foreground dark:bg-card/75"
+            slot-class="h-full w-full"
+            :gradient-color="'#f2a35b'"
+            :gradient-opacity="0.16"
           >
-            猜你想用
-          </ShimmerButton>
+            <section class="guess-content" aria-labelledby="guess-title">
+              <h2 id="guess-title" class="guess-title">猜你想用</h2>
+              <ol class="guess-list">
+                <li v-for="tool in recommendedTools" :key="tool.to">
+                  <RouterLink :to="tool.to" class="guess-item">
+                    <component :is="tool.icon" class="size-4 shrink-0" />
+                    <span>{{ tool.label }}</span>
+                  </RouterLink>
+                </li>
+              </ol>
+            </section>
+          </CardSpotlight>
         </section>
 
         <section class="home-portrait" aria-label="头像">
@@ -140,13 +142,50 @@ useSeo({
   letter-spacing: 0.02em;
 }
 
-.guess-button {
+.guess-panel {
   width: min(100%, 420px);
-  height: clamp(7.5rem, 12vw, 10rem);
   margin-top: clamp(3.5rem, 9vh, 8rem);
   border-radius: 1.25rem;
-  font-size: clamp(1.35rem, 2vw, 1.8rem);
+}
+
+.guess-content {
+  padding: 1.2rem;
+}
+
+.guess-title {
+  color: var(--brand-cat);
+  font-size: 0.72rem;
   font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.guess-list {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.8rem;
+}
+
+.guess-item {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 0.8rem;
+  padding: 0.72rem 0.8rem;
+  color: var(--muted-foreground);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.guess-item:hover,
+.guess-item:focus-visible {
+  background: color-mix(in srgb, var(--brand-cat) 12%, transparent);
+  color: var(--brand-cat-soft);
+  transform: translateX(2px);
 }
 
 .home-portrait {
@@ -218,7 +257,7 @@ useSeo({
     text-align: center;
   }
 
-  .guess-button {
+  .guess-panel {
     margin-top: clamp(2.5rem, 7vh, 4rem);
   }
 
@@ -236,9 +275,8 @@ useSeo({
     font-size: 1rem;
   }
 
-  .guess-button {
+  .guess-panel {
     width: min(100%, 340px);
-    height: 7.5rem;
   }
 }
 
