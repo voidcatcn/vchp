@@ -7,8 +7,14 @@ import Meteors from "@/components/inspira/Meteors.vue";
 import ShimmerButton from "@/components/inspira/ShimmerButton.vue";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
+import { pickRecommendedTool } from "@/lib/tool-recommendation";
 
 const router = useRouter();
+function handleGuess() {
+  const tool = pickRecommendedTool();
+  void router.push(tool.to);
+}
+
 const avatarSrc =
   "https://weavatar.com/avatar/e1cad362d957b3e7a66c699453f58d6c82ab49a4f286651aed582d45356446c5?s=512";
 
@@ -37,7 +43,7 @@ useSeo({
             shimmer-duration="3.2s"
             background="color-mix(in srgb, var(--card) 78%, transparent)"
             class="guess-button text-[var(--foreground)] dark:text-[var(--foreground)]"
-            @click="router.push('/tools')"
+            @click="handleGuess"
           >
             猜你想用
           </ShimmerButton>
@@ -158,7 +164,11 @@ useSeo({
   border: 1px solid color-mix(in srgb, var(--brand-cat) 46%, transparent);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 32% 22%, color-mix(in srgb, var(--brand-cat) 24%, transparent), transparent 38%),
+    radial-gradient(
+      circle at 32% 22%,
+      color-mix(in srgb, var(--brand-cat) 24%, transparent),
+      transparent 38%
+    ),
     color-mix(in srgb, var(--card) 70%, transparent);
   box-shadow:
     0 0 0 10px color-mix(in srgb, var(--brand-void) 22%, transparent),
@@ -172,7 +182,11 @@ useSeo({
   inset: 13%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--brand-cat) 24%, transparent), transparent 70%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--brand-cat) 24%, transparent),
+    transparent 70%
+  );
   filter: blur(22px);
   content: "";
 }

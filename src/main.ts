@@ -2,6 +2,7 @@ import { createApp } from "vue";
 import { createRouter, createWebHistory } from "vue-router";
 import { routes } from "vue-router/auto-routes";
 import { createHead } from "@unhead/vue/client";
+import { recordToolUse, recordToolVisit } from "@/lib/tool-recommendation";
 import App from "./App.vue";
 import {
   applyLaborDayClass,
@@ -16,6 +17,29 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
 });
+
+let trackedToolUsePath = "";
+router.afterEach((to) => {
+  recordToolVisit(to.path);
+  trackedToolUsePath = "";
+});
+
+// 工具页内首次交互计为一次“使用”，导航与弹窗交互不计入。
+document.addEventListener(
+  "pointerdown",
+  (event) => {
+    const path = router.currentRoute.value.path;
+    if (!path.startsWith("/tools/") || trackedToolUsePath === path) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || !target.closest("main") || target.closest("nav, [role='dialog']")) {
+      return;
+    }
+    if (!target.closest("button, input, textarea, select, a[download]")) return;
+    recordToolUse(path);
+    trackedToolUsePath = path;
+  },
+  true,
+);
 
 const head = createHead();
 

@@ -217,3 +217,11 @@ export const toolGroups: ToolGroup[] = [
 
 /** 全部工具（扁平）：桌面导航悬停子菜单与测试遍历使用 */
 export const toolItems: ToolInfo[] = toolGroups.flatMap((group) => group.items);
+/** 从全部具体工具中随机抽取一个；random 参数便于测试与替换随机源 */
+export function pickRandomTool(random: () => number = Math.random): ToolInfo {
+  const index = Math.max(
+    0,
+    Math.min(toolItems.length - 1, Math.floor(random() * toolItems.length)),
+  );
+  return toolItems[index]!;
+}
