@@ -113,7 +113,7 @@ useSeo({
   width: min(100%, 1240px);
   min-height: 100dvh;
   margin-inline: auto;
-  padding: clamp(2rem, 5vw, 5rem);
+  padding: clamp(2rem, 5vw, 5rem) clamp(2rem, 5vw, 5rem) clamp(7rem, 11vh, 9rem);
   box-sizing: border-box;
 }
 
@@ -244,7 +244,7 @@ useSeo({
     justify-items: center;
     align-content: center;
     gap: clamp(2.5rem, 8vh, 5rem);
-    padding: clamp(4.5rem, 10vw, 6rem) 1.5rem 5rem;
+    padding: clamp(4.5rem, 10vw, 6rem) 1.5rem 7rem;
   }
 
   .home-copy {

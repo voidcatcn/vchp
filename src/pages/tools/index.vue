@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
-import { ArrowRight } from "@lucide/vue";
+import { ArrowRight, Wrench } from "@lucide/vue";
 import { toolGroups } from "@/lib/tools";
 import { useSeo } from "@/composables/useSeo";
-import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
+import VoidPageShell from "@/components/void/VoidPageShell.vue";
+import VoidPageHeader from "@/components/void/VoidPageHeader.vue";
+import VoidPanel from "@/components/void/VoidPanel.vue";
 
 useSeo({
   title: "工具",
@@ -14,41 +16,62 @@ useSeo({
 </script>
 
 <template>
-  <main class="mt-6 flex w-full flex-col items-center gap-6">
-    <div class="flex flex-col items-center gap-2 text-center">
-      <h1
-        class="text-[clamp(2.6rem,6vw,4.8rem)] font-semibold leading-none tracking-[-0.06em]"
-      >
-        工具
-      </h1>
-      <p class="text-muted-foreground">
-        工具优先在浏览器本地运行，需要联网的服务会明确标注喵～
-      </p>
-    </div>
+  <VoidPageShell>
+    <VoidPageHeader
+      title="工具"
+      description="工具优先在浏览器本地运行，需要联网的服务会明确标注喵～"
+      :icon="Wrench"
+    />
 
-    <!-- 工具分组卡片：加密 / 转换 / 网络 / 开发 / 其他 / 加速六个「文件夹」 -->
-    <div class="grid w-full max-w-2xl gap-3 sm:grid-cols-2">
-      <CardSpotlight
+    <!-- 工具分组卡片：加密 / 转换 / 网络 / 开发 / 其他 / 加速 -->
+    <div class="grid w-full gap-4 sm:grid-cols-2">
+      <VoidPanel
         v-for="group in toolGroups"
         :key="group.to"
-        :gradient-color="'#9b7bf7'"
-        :gradient-opacity="0.18"
+        tone="violet"
+        interactive
+        :padded="false"
       >
-        <RouterLink :to="group.to" class="group flex h-full flex-col gap-3 p-5">
+        <RouterLink :to="group.to" class="tool-group-card group">
           <div class="flex items-center justify-between">
-            <component :is="group.icon" class="size-5 text-[var(--brand-violet)]" />
+            <span class="tool-group-card__icon">
+              <component :is="group.icon" class="size-5" />
+            </span>
             <ArrowRight
               class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--brand-cat)]"
             />
           </div>
           <div class="flex flex-col gap-1">
             <span class="text-base font-semibold tracking-tight">{{ group.label }}</span>
-            <span class="text-sm leading-snug text-muted-foreground">
+            <span class="text-sm leading-6 text-muted-foreground">
               {{ group.description }}
             </span>
           </div>
         </RouterLink>
-      </CardSpotlight>
+      </VoidPanel>
     </div>
-  </main>
+  </VoidPageShell>
 </template>
+
+<style scoped>
+.tool-group-card {
+  display: flex;
+  min-height: 12.5rem;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.4rem;
+  padding: 1.25rem;
+}
+
+.tool-group-card__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--brand-violet) 30%, var(--border));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--brand-violet) 9%, transparent);
+  color: var(--brand-violet);
+}
+</style>

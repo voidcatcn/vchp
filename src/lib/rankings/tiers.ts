@@ -30,30 +30,32 @@ export const TIERS: readonly TierInfo[] = [
     id: "solid",
     label: "夯",
     badgeClass:
-      "border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    barClass: "bg-emerald-500",
+      "border-[color-mix(in_srgb,var(--brand-cat)_42%,transparent)] bg-[color-mix(in_srgb,var(--brand-cat)_10%,transparent)] text-[var(--brand-cat)]",
+    barClass: "bg-[var(--brand-cat)]",
     min: 90,
   },
   {
     id: "top",
     label: "顶级",
     badgeClass:
-      "border-violet-500/40 bg-violet-500/10 text-violet-600 dark:text-violet-400",
-    barClass: "bg-violet-500",
+      "border-[color-mix(in_srgb,var(--brand-violet)_44%,transparent)] bg-[color-mix(in_srgb,var(--brand-violet)_10%,transparent)] text-[var(--brand-violet)]",
+    barClass: "bg-[var(--brand-violet)]",
     min: 80,
   },
   {
     id: "elite",
     label: "人上人",
-    badgeClass: "border-sky-500/40 bg-sky-500/10 text-sky-600 dark:text-sky-400",
-    barClass: "bg-sky-500",
+    badgeClass:
+      "border-[color-mix(in_srgb,var(--brand-cat-soft)_46%,transparent)] bg-[color-mix(in_srgb,var(--brand-cat-soft)_10%,transparent)] text-[var(--brand-cat-soft)]",
+    barClass: "bg-[var(--brand-cat-soft)]",
     min: 70,
   },
   {
     id: "npc",
     label: "NPC",
-    badgeClass: "border-slate-400/50 bg-slate-400/10 text-slate-500 dark:text-slate-400",
-    barClass: "bg-slate-400",
+    badgeClass:
+      "border-[color-mix(in_srgb,var(--muted-foreground)_34%,transparent)] bg-[color-mix(in_srgb,var(--muted-foreground)_9%,transparent)] text-muted-foreground",
+    barClass: "bg-muted-foreground/70",
     min: 60,
   },
   {

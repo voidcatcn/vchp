@@ -32,6 +32,10 @@ import {
 import { contactSecret, decryptAllContacts } from "@/lib/contact-crypto";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
+import VoidPageShell from "@/components/void/VoidPageShell.vue";
+import VoidPageHeader from "@/components/void/VoidPageHeader.vue";
+import VoidPanel from "@/components/void/VoidPanel.vue";
+import ShimmerButton from "@/components/inspira/ShimmerButton.vue";
 
 useSeo({
   title: "联系",
@@ -162,114 +166,146 @@ function resetDialog() {
 </script>
 
 <template>
-  <main class="mt-6 flex w-full flex-col items-center gap-6">
-    <div class="flex flex-col items-center gap-2 text-center">
-      <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">联系</h1>
-      <p class="text-muted-foreground">
-        想和 {{ siteConfig.name }} 说点什么？选个方式吧喵～
-      </p>
+  <VoidPageShell width="narrow">
+    <VoidPageHeader
+      title="联系"
+      :description="`想和 ${siteConfig.name} 说点什么？选个方式吧喵～`"
+      :icon="Mail"
+    />
+
+    <div class="contact-toolbar">
+      <!-- 操作提示：公开联系点击直接复制/跳转，受保护联系验证后复制 -->
+      <Alert class="w-full">
+        <Info class="size-4" />
+        <AlertDescription>
+          公开联系点击直接复制或跳转；受保护联系需要先通过验证，再点击复制喵～
+        </AlertDescription>
+      </Alert>
+
+      <!-- 解锁按钮：一次性验证解开全部受保护联系 -->
+      <ShimmerButton
+        v-if="revealState === 'locked' && secretContacts.length > 0"
+        class="w-full !text-[#1c0f06]"
+        background="var(--brand-cat)"
+        shimmer-color="rgba(255,255,255,.72)"
+        @click="openDialog('全部')"
+      >
+        <span class="inline-flex items-center gap-2">
+          <UnlockKeyhole class="size-4" />
+          解密所有
+        </span>
+      </ShimmerButton>
     </div>
 
-    <!-- 操作提示：公开联系点击直接复制/跳转，受保护联系验证后复制 -->
-    <Alert class="w-full max-w-md">
-      <Info class="size-4" />
-      <AlertDescription>
-        公开联系点击直接复制或跳转；受保护联系需要先通过验证，再点击复制喵～
-      </AlertDescription>
-    </Alert>
-
-    <!-- 解锁按钮：一次性验证解开全部受保护联系 -->
-    <Button
-      v-if="revealState === 'locked' && secretContacts.length > 0"
-      size="lg"
-      class="w-full max-w-md border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
-      @click="openDialog('全部')"
-    >
-      <UnlockKeyhole class="size-4" />
-      解密所有
-    </Button>
-
     <!-- 联系方式卡片：加密与公开项共用同一网格，保证单列设备上的间距一致 -->
-    <div
-      data-testid="contact-card-grid"
-      class="grid w-full max-w-md gap-3 sm:grid-cols-2"
-    >
-      <Button
+    <div data-testid="contact-card-grid" class="grid w-full gap-3 sm:grid-cols-2">
+      <VoidPanel
         v-for="item in secretContacts"
         :key="item.name"
-        data-contact-card
-        variant="outline"
-        size="lg"
-        class="h-auto flex-col items-start gap-1 py-4 bg-card hover:bg-card/80 dark:bg-input/30 dark:hover:bg-input/50"
-        @click="
-          revealState === 'locked'
-            ? openDialog(item.label)
-            : copyText(item.name, revealed[item.name])
-        "
+        tone="cat"
+        interactive
+        :padded="false"
+        class="min-h-36"
       >
-        <div class="flex w-full items-center justify-between">
-          <component :is="item.icon" class="size-5" />
-          <Check v-if="copiedKey === item.name" class="size-4 text-emerald-500" />
-        </div>
-        <span class="text-xs text-muted-foreground">{{ item.label }}</span>
-        <span v-if="revealState === 'locked'" class="text-sm font-medium">
-          点击查看
-        </span>
-        <span
-          v-else-if="copiedKey === item.name"
-          class="text-sm font-medium text-emerald-500"
+        <button
+          data-contact-card
+          type="button"
+          class="contact-card"
+          @click="
+            revealState === 'locked'
+              ? openDialog(item.label)
+              : copyText(item.name, revealed[item.name])
+          "
         >
-          已复制
-        </span>
-        <span v-else class="text-sm font-medium break-all">
-          {{ revealed[item.name] }}
-        </span>
-      </Button>
+          <div class="flex w-full items-center justify-between">
+            <span class="contact-card__icon">
+              <component :is="item.icon" class="size-5" />
+            </span>
+            <Check v-if="copiedKey === item.name" class="size-4 text-emerald-400" />
+          </div>
+          <span class="text-xs font-medium tracking-wide text-muted-foreground">
+            {{ item.label }}
+          </span>
+          <span v-if="revealState === 'locked'" class="text-sm font-semibold">
+            点击查看
+          </span>
+          <span
+            v-else-if="copiedKey === item.name"
+            class="text-sm font-semibold text-emerald-400"
+          >
+            已复制
+          </span>
+          <span v-else class="break-all text-sm font-semibold">
+            {{ revealed[item.name] }}
+          </span>
+        </button>
+      </VoidPanel>
+
       <!-- 公开联系方式卡片：url=点击跳转外链 / value=点击复制明文 -->
-      <Button
+      <VoidPanel
         v-for="item in linkContacts"
         :key="item.label"
-        as="a"
-        :href="item.url"
-        data-contact-card
-        target="_blank"
-        rel="noopener noreferrer"
-        variant="outline"
-        size="lg"
-        class="h-auto flex-col items-start gap-1 py-4 bg-card hover:bg-card/80 dark:bg-input/30 dark:hover:bg-input/50"
+        tone="violet"
+        interactive
+        :padded="false"
+        class="min-h-36"
       >
-        <div class="flex w-full items-center justify-between">
-          <component :is="item.icon" class="size-5" />
-        </div>
-        <span class="text-xs text-muted-foreground">{{ item.label }}</span>
-        <span class="text-sm font-medium">{{ item.value }}</span>
-      </Button>
+        <a
+          :href="item.url"
+          data-contact-card
+          target="_blank"
+          rel="noopener noreferrer"
+          class="contact-card"
+        >
+          <div class="flex w-full items-center justify-between">
+            <span class="contact-card__icon">
+              <component :is="item.icon" class="size-5" />
+            </span>
+          </div>
+          <span class="text-xs font-medium tracking-wide text-muted-foreground">
+            {{ item.label }}
+          </span>
+          <span class="text-sm font-semibold">{{ item.value }}</span>
+        </a>
+      </VoidPanel>
 
-      <Button
+      <VoidPanel
         v-for="item in copyContacts"
         :key="item.label"
-        data-contact-card
-        type="button"
-        variant="outline"
-        size="lg"
-        class="h-auto flex-col items-start gap-1 py-4 bg-card hover:bg-card/80 dark:bg-input/30 dark:hover:bg-input/50"
-        @click="copyText(item.label, item.value)"
+        tone="neutral"
+        interactive
+        :padded="false"
+        class="min-h-36"
       >
-        <div class="flex w-full items-center justify-between">
-          <component :is="item.icon" class="size-5" />
-          <Check v-if="copiedKey === item.label" class="size-4 text-emerald-500" />
-        </div>
-        <span class="text-xs text-muted-foreground">{{ item.label }}</span>
-        <span
-          v-if="copiedKey === item.label"
-          class="text-sm font-medium text-emerald-500"
+        <button
+          data-contact-card
+          type="button"
+          class="contact-card"
+          @click="copyText(item.label, item.value)"
         >
-          已复制
-        </span>
-        <span v-else class="text-sm font-medium break-all">
-          {{ item.value }}
-        </span>
-      </Button>
+          <div class="flex w-full items-center justify-between">
+            <span class="contact-card__icon">
+              <component :is="item.icon" class="size-5" />
+            </span>
+            <Check
+              v-if="copiedKey === item.label"
+              class="size-4 text-emerald-400"
+            />
+          </div>
+          <span class="text-xs font-medium tracking-wide text-muted-foreground">
+            {{ item.label }}
+          </span>
+          <span
+            v-if="copiedKey === item.label"
+            class="text-sm font-semibold text-emerald-400"
+          >
+            已复制
+          </span>
+          <span v-else class="break-all text-sm font-semibold">
+            {{ item.value }}
+          </span>
+        </button>
+      </VoidPanel>
     </div>
 
     <!-- 解密成功后的快捷操作：存在 email 项时提供 mailto 入口 -->
@@ -278,7 +314,7 @@ function resetDialog() {
       as="a"
       :href="`mailto:${revealed.email}`"
       size="lg"
-      class="mt-2 border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
+      class="w-fit border-[color-mix(in_srgb,var(--brand-cat)_38%,var(--border))] bg-card/70"
     >
       <Send class="size-4" />
       发封邮件
@@ -311,11 +347,7 @@ function resetDialog() {
               {{ errorMessage }}
             </p>
           </div>
-          <Button
-            type="submit"
-            :disabled="decrypting"
-            class="w-full border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
-          >
+          <Button type="submit" :disabled="decrypting" class="w-full">
             <Loader2 v-if="decrypting" class="size-4 animate-spin" />
             <Send v-else class="size-4" />
             {{ decrypting ? "解密中…" : "提交" }}
@@ -323,5 +355,42 @@ function resetDialog() {
         </form>
       </DialogContent>
     </Dialog>
-  </main>
+  </VoidPageShell>
 </template>
+
+<style scoped>
+.contact-toolbar {
+  display: grid;
+  width: min(100%, 32rem);
+  gap: 0.85rem;
+  margin-inline: auto;
+}
+
+.contact-card {
+  display: flex;
+  min-height: 9rem;
+  width: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.15rem;
+  text-align: left;
+}
+
+.contact-card__icon {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border: 1px solid color-mix(in srgb, var(--brand-cat) 24%, var(--border));
+  border-radius: 0.8rem;
+  background: color-mix(in srgb, var(--brand-cat) 9%, transparent);
+  color: var(--brand-cat);
+}
+
+@media (max-width: 640px) {
+  .contact-toolbar {
+    width: 100%;
+  }
+}
+</style>

@@ -6,6 +6,7 @@ import {
   CircleAlert,
   Clock3,
   ExternalLink,
+  Gamepad2,
   Gift,
   History,
   LoaderCircle,
@@ -16,6 +17,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import SteamGameCard from "@/components/games/SteamGameCard.vue";
 import { useSeo } from "@/composables/useSeo";
+import VoidPageShell from "@/components/void/VoidPageShell.vue";
+import VoidPageHeader from "@/components/void/VoidPageHeader.vue";
+import VoidSectionHeader from "@/components/void/VoidSectionHeader.vue";
+import BorderBeam from "@/components/inspira/BorderBeam.vue";
 import {
   createEmptyGamesData,
   fetchEpicFreeGames,
@@ -196,31 +201,29 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="mt-6 flex w-full max-w-6xl flex-col gap-5 pb-20">
-    <header class="flex flex-col items-center gap-3 text-center">
-      <div class="flex flex-col items-center gap-2">
-        <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">游戏</h1>
-        <p class="max-w-2xl text-muted-foreground">
-          Steam 新品与折扣、Epic 免费领取、Minecraft
-          最新版本，一页看完今天值得关注的内容喵～
-        </p>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <div class="text-xs text-muted-foreground">更新于 {{ updatedLabel }}</div>
-        <Button
-          variant="outline"
-          size="lg"
-          :disabled="loading"
-          aria-label="刷新游戏资讯"
-          @click="refresh"
-        >
-          <LoaderCircle v-if="loading" class="size-4 animate-spin" />
-          <RefreshCw v-else class="size-4" />
-          刷新
-        </Button>
-      </div>
-    </header>
+  <VoidPageShell width="wide">
+    <VoidPageHeader
+      title="游戏"
+      description="Steam 新品与折扣、Epic 免费领取、Minecraft 最新版本，一页看完今天值得关注的内容喵～"
+      :icon="Gamepad2"
+    >
+      <template #actions>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="text-xs text-muted-foreground">更新于 {{ updatedLabel }}</div>
+          <Button
+            variant="outline"
+            size="lg"
+            :disabled="loading"
+            aria-label="刷新游戏资讯"
+            @click="refresh"
+          >
+            <LoaderCircle v-if="loading" class="size-4 animate-spin" />
+            <RefreshCw v-else class="size-4" />
+            刷新
+          </Button>
+        </div>
+      </template>
+    </VoidPageHeader>
 
     <Alert v-if="hasLoadError" variant="destructive">
       <CircleAlert class="size-4" />
@@ -232,16 +235,24 @@ onBeforeUnmount(() => {
 
     <div class="grid w-full gap-4 lg:grid-cols-[1.35fr_0.9fr]">
       <section
-        class="relative overflow-hidden rounded-3xl border border-violet-400/20 bg-[#111018] p-5 text-white shadow-xl shadow-violet-950/10"
+        class="relative overflow-hidden rounded-3xl border border-[color-mix(in_srgb,var(--brand-violet)_32%,transparent)] bg-[#0d0715] p-5 text-white shadow-2xl"
+      >
+        <BorderBeam
+          :size="260"
+          :duration="10000"
+          :border-width="1.25"
+          color-from="var(--brand-cat)"
+          color-to="var(--brand-violet)"
+        />
       >
         <div
-          class="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-violet-600/25 blur-3xl"
+          class="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-[color-mix(in_srgb,var(--brand-violet)_20%,transparent)] blur-3xl"
         />
         <div class="relative flex flex-col gap-4">
           <div class="flex items-start justify-between gap-4">
             <div>
               <div
-                class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-violet-300 uppercase"
+                class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-[var(--brand-cat-soft)] uppercase"
               >
                 <Gift class="size-4" aria-hidden="true" />
                 Epic Games · Free Now
@@ -275,7 +286,7 @@ onBeforeUnmount(() => {
               :href="epicLink(game)"
               target="_blank"
               rel="noopener noreferrer"
-              class="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-violet-400/30 hover:bg-white/[0.09]"
+              class="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--brand-cat)_45%,transparent)] hover:bg-white/[0.09]"
               :class="
                 visibleEpicGames.length === 1 ? 'sm:grid sm:grid-cols-[1.15fr_1fr]' : ''
               "
@@ -306,7 +317,7 @@ onBeforeUnmount(() => {
                   class="absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
                   :class="
                     game.status === 'active'
-                      ? 'bg-violet-500 text-white'
+                      ? 'bg-[var(--brand-cat)] text-[#1c0f06]'
                       : 'bg-white/15 text-white/80 backdrop-blur'
                   "
                 >
@@ -330,7 +341,7 @@ onBeforeUnmount(() => {
                     </span>
                   </span>
                   <span
-                    class="inline-flex items-center gap-1 text-xs font-semibold text-violet-300"
+                    class="inline-flex items-center gap-1 text-xs font-semibold text-[var(--brand-cat-soft)]"
                   >
                     {{ game.status === "active" ? "去领取" : "查看详情" }}
                     <ExternalLink class="size-3" aria-hidden="true" />
@@ -361,7 +372,7 @@ onBeforeUnmount(() => {
               href="https://store.epicgames.com/zh-CN/free-games"
               target="_blank"
               rel="noopener noreferrer"
-              class="text-xs text-violet-300 underline-offset-4 hover:underline"
+              class="text-xs text-[var(--brand-cat-soft)] underline-offset-4 hover:underline"
             >
               打开 Epic 免费游戏页
             </a>
@@ -370,23 +381,23 @@ onBeforeUnmount(() => {
       </section>
 
       <section
-        class="relative overflow-hidden rounded-3xl border border-emerald-400/20 bg-[#101710] p-5 text-white shadow-xl shadow-emerald-950/10"
+        class="relative overflow-hidden rounded-3xl border border-[color-mix(in_srgb,var(--brand-cat)_28%,transparent)] bg-[#120c08] p-5 text-white shadow-2xl"
       >
         <div
-          class="pointer-events-none absolute -right-16 -bottom-20 size-64 rounded-full bg-emerald-500/20 blur-3xl"
+          class="pointer-events-none absolute -right-16 -bottom-20 size-64 rounded-full bg-[color-mix(in_srgb,var(--brand-cat)_17%,transparent)] blur-3xl"
         />
         <div class="relative flex h-full flex-col gap-4">
           <div class="flex items-start justify-between gap-3">
             <div>
               <div
-                class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-emerald-300 uppercase"
+                class="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-[var(--brand-cat)] uppercase"
               >
                 <Boxes class="size-4" aria-hidden="true" />
                 Minecraft · Java Edition
               </div>
               <h2 class="text-2xl font-semibold">最新版本</h2>
             </div>
-            <Sparkles class="size-5 text-emerald-300/70" aria-hidden="true" />
+            <Sparkles class="size-5 text-[var(--brand-cat)]/70" aria-hidden="true" />
           </div>
 
           <template v-if="data.minecraft">
@@ -395,7 +406,7 @@ onBeforeUnmount(() => {
                 <div>
                   <span class="text-xs text-white/45">正式版</span>
                   <div
-                    class="mt-1 text-4xl font-semibold tracking-tight text-emerald-200"
+                    class="mt-1 text-4xl font-semibold tracking-tight text-[var(--brand-cat-soft)]"
                   >
                     {{ data.minecraft.release.id }}
                   </div>
@@ -440,7 +451,7 @@ onBeforeUnmount(() => {
               href="https://www.minecraft.net/zh-hans/download"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300/20 bg-emerald-300/10 px-3 py-2.5 text-sm font-medium text-emerald-200 transition-colors hover:bg-emerald-300/15"
+              class="mt-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-[color-mix(in_srgb,var(--brand-cat)_30%,transparent)] bg-[color-mix(in_srgb,var(--brand-cat)_10%,transparent)] px-3 py-2.5 text-sm font-medium text-[var(--brand-cat-soft)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-cat)_16%,transparent)]"
             >
               前往 Minecraft 下载页
               <ArrowUpRight class="size-4" aria-hidden="true" />
@@ -467,7 +478,7 @@ onBeforeUnmount(() => {
             <p class="text-sm text-white/60">版本信息暂时不可用</p>
             <Button
               type="button"
-              class="text-xs text-emerald-300 underline-offset-4 hover:underline"
+              class="text-xs text-[var(--brand-cat)] underline-offset-4 hover:underline"
               @click="refresh"
             >
               重新获取
@@ -479,7 +490,7 @@ onBeforeUnmount(() => {
 
     <section class="flex w-full flex-col gap-3">
       <div class="flex items-end justify-between gap-4">
-        <h2 class="text-2xl font-semibold tracking-tight">新品上架</h2>
+        <VoidSectionHeader title="新品上架" :icon="Sparkles" />
         <a
           href="https://store.steampowered.com/explore/new/"
           target="_blank"
@@ -514,7 +525,7 @@ onBeforeUnmount(() => {
 
     <section class="flex w-full flex-col gap-3">
       <div class="flex items-end justify-between gap-4">
-        <h2 class="text-2xl font-semibold tracking-tight">限时特惠</h2>
+        <VoidSectionHeader title="限时特惠" :icon="Clock3" />
         <a
           href="https://store.steampowered.com/specials/"
           target="_blank"
@@ -559,5 +570,5 @@ onBeforeUnmount(() => {
       <span aria-hidden="true">·</span>
       <span>Mojang Version Manifest</span>
     </footer>
-  </main>
+  </VoidPageShell>
 </template>

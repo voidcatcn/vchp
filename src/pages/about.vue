@@ -3,7 +3,7 @@ import type { Component } from "vue";
 import { computed, h, onMounted, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Bell, Cookie } from "@lucide/vue";
+import { Bell, Cookie, Info, Palette, Settings, ShieldCheck } from "@lucide/vue";
 import { useCookieConsent } from "@/composables/useCookieConsent";
 import { useBannerSettings, BANNER_METAS } from "@/composables/useBannerSettings";
 import { useHintSettings } from "@/composables/useHintSettings";
@@ -11,6 +11,10 @@ import { useThemePreset, type ThemePreset } from "@/composables/useThemePreset";
 import ThemePresetTabs from "@/components/liquid-glass-bridge/ThemePresetTabs.vue";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
+import VoidPageShell from "@/components/void/VoidPageShell.vue";
+import VoidPageHeader from "@/components/void/VoidPageHeader.vue";
+import VoidPanel from "@/components/void/VoidPanel.vue";
+import VoidSectionHeader from "@/components/void/VoidSectionHeader.vue";
 
 useSeo({
   title: "设置",
@@ -156,268 +160,281 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
 </script>
 
 <template>
-  <main class="mt-6 flex w-full flex-col items-center gap-6">
-    <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">设置</h1>
+  <VoidPageShell width="narrow">
+    <VoidPageHeader title="设置" :icon="Settings" />
 
-    <!-- 外观：四套主题预设切换（每套均支持明暗模式） -->
-    <section aria-labelledby="appearance-heading" class="w-full max-w-2xl">
-      <h2
-        id="appearance-heading"
-        class="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground"
-      >
-        外观
-      </h2>
-      <div
-        class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
-      >
-        <ThemePresetTabs v-if="themePreset === 'liquid-glass'" />
+    <div class="settings-sections">
+      <!-- 外观：四套主题预设切换（每套均支持明暗模式） -->
+      <section aria-labelledby="appearance-heading">
+        <VoidSectionHeader id="appearance-heading" title="外观" :icon="Palette" />
+        <VoidPanel tone="violet" class="mt-2">
+          <ThemePresetTabs v-if="themePreset === 'liquid-glass'" />
 
-        <div
-          v-else
-          role="radiogroup"
-          aria-label="选择主题"
-          class="grid w-full grid-cols-2 gap-3 sm:grid-cols-4"
-        >
-          <button
-            v-for="opt in themeOptions"
-            :key="opt.id"
-            type="button"
-            role="radio"
-            :aria-checked="themePreset === opt.id"
-            :aria-label="`切换到 ${opt.name} 主题`"
-            class="group flex w-full flex-col items-center gap-2 rounded-xl border p-4 text-center transition-colors"
-            :class="
-              themePreset === opt.id
-                ? 'border-primary bg-primary text-primary-foreground'
-                : 'border-border bg-card text-card-foreground hover:bg-muted'
-            "
-            @click="setThemePreset(opt.id)"
+          <div
+            v-else
+            role="radiogroup"
+            aria-label="选择主题"
+            class="grid w-full grid-cols-2 gap-3 sm:grid-cols-4"
           >
-            <!-- 主题色板预览：固定色值，不受当前主题影响 -->
-            <span
-              class="flex h-2.5 w-full overflow-hidden rounded-sm border border-border/60"
-              aria-hidden="true"
-            >
-              <span
-                v-for="(c, i) in opt.swatches"
-                :key="i"
-                class="h-full flex-1"
-                :style="{ backgroundColor: c }"
-              />
-            </span>
-            <span class="flex items-center gap-1.5 text-sm font-semibold">
-              {{ opt.name }}
-              <span
-                v-if="themePreset === opt.id"
-                class="size-1.5 rounded-full bg-current"
-                aria-hidden="true"
-              />
-            </span>
-            <span
-              class="text-xs"
+            <button
+              v-for="opt in themeOptions"
+              :key="opt.id"
+              type="button"
+              role="radio"
+              :aria-checked="themePreset === opt.id"
+              :aria-label="`切换到 ${opt.name} 主题`"
+              class="theme-card group"
               :class="
                 themePreset === opt.id
-                  ? 'text-primary-foreground'
-                  : 'text-muted-foreground'
+                  ? 'border-[color-mix(in_srgb,var(--brand-cat)_58%,var(--border))] bg-[color-mix(in_srgb,var(--brand-cat)_12%,var(--card))]'
+                  : 'border-[color-mix(in_srgb,var(--border)_82%,transparent)] bg-background/25 hover:bg-muted/55'
               "
+              @click="setThemePreset(opt.id)"
             >
-              {{ opt.desc }}
-            </span>
-          </button>
-        </div>
-      </div>
-    </section>
+              <!-- 主题色板预览：固定色值，不受当前主题影响 -->
+              <span class="theme-card__swatches" aria-hidden="true">
+                <span
+                  v-for="(c, i) in opt.swatches"
+                  :key="i"
+                  class="h-full flex-1"
+                  :style="{ backgroundColor: c }"
+                />
+              </span>
+              <span class="flex items-center gap-1.5 text-sm font-semibold">
+                {{ opt.name }}
+                <span
+                  v-if="themePreset === opt.id"
+                  class="size-1.5 rounded-full bg-[var(--brand-cat)]"
+                  aria-hidden="true"
+                />
+              </span>
+              <span class="text-xs leading-5 text-muted-foreground">
+                {{ opt.desc }}
+              </span>
+            </button>
+          </div>
+        </VoidPanel>
+      </section>
 
-    <!-- 提示与横幅：全站开关 + 节日彩蛋横幅单独启停 -->
-    <section aria-labelledby="banner-heading" class="w-full max-w-2xl">
-      <h2
-        id="banner-heading"
-        class="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground"
-      >
-        提示与横幅
-      </h2>
-      <div
-        class="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
-      >
-        <label
-          class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/60"
-        >
-          <span class="flex flex-col gap-0.5">
-            <span class="flex items-center gap-1.5 text-sm font-medium">
-              <Bell class="size-4" aria-hidden="true" />
-              显示全站提示
-            </span>
-            <span class="text-xs text-muted-foreground">
-              关闭后顶部横幅（节日彩蛋等）全部隐藏
-            </span>
-          </span>
-          <Switch
-            :checked="bannerPrefs.master"
-            aria-label="显示全站提示"
-            @update:checked="setMaster"
-          />
-        </label>
+      <!-- 提示与横幅：全站开关 + 节日彩蛋横幅单独启停 -->
+      <section aria-labelledby="banner-heading">
+        <VoidSectionHeader id="banner-heading" title="提示与横幅" :icon="Bell" />
+        <VoidPanel tone="cat" class="mt-2">
+          <div class="flex flex-col gap-1">
+            <label class="settings-row">
+              <span class="flex flex-col gap-0.5">
+                <span class="flex items-center gap-1.5 text-sm font-medium">
+                  <Bell class="size-4 text-[var(--brand-cat)]" aria-hidden="true" />
+                  显示全站提示
+                </span>
+                <span class="text-xs text-muted-foreground">
+                  关闭后顶部横幅（节日彩蛋等）全部隐藏
+                </span>
+              </span>
+              <Switch
+                :checked="bannerPrefs.master"
+                aria-label="显示全站提示"
+                @update:checked="setMaster"
+              />
+            </label>
 
-        <!-- 安全提示：全量开关 + 恢复已关闭的单条提示（issue #253） -->
-        <label
-          class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/60"
-        >
-          <span class="flex flex-col gap-0.5">
-            <span class="text-sm font-medium">安全提示</span>
-            <span class="text-xs text-muted-foreground">
-              加密、密钥与算法相关的必要安全提示，可在提示右上角单独关闭
-            </span>
-          </span>
-          <Switch
-            :checked="hintPrefs.enabled"
-            aria-label="安全提示"
-            @update:checked="setHintsEnabled"
-          />
-        </label>
+            <!-- 安全提示：全量开关 + 恢复已关闭的单条提示 -->
+            <label class="settings-row">
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-medium">安全提示</span>
+                <span class="text-xs text-muted-foreground">
+                  加密、密钥与算法相关的必要安全提示，可在提示右上角单独关闭
+                </span>
+              </span>
+              <Switch
+                :checked="hintPrefs.enabled"
+                aria-label="安全提示"
+                @update:checked="setHintsEnabled"
+              />
+            </label>
 
-        <div
-          v-if="hasDismissedHints"
-          class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5"
-        >
-          <span class="text-xs text-muted-foreground">
-            已关闭 {{ Object.keys(hintPrefs.dismissed).length }} 条提示
-          </span>
-          <Button
-            variant="outline"
-            class="h-7 border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
-            @click="restoreHints"
-          >
-            恢复已关闭的提示
-          </Button>
-        </div>
-
-        <div class="my-1 h-px bg-border" aria-hidden="true" />
-
-        <label
-          v-for="meta in BANNER_METAS"
-          :key="meta.id"
-          class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-muted/60"
-        >
-          <span class="flex flex-col gap-0.5">
-            <span class="text-sm font-medium">{{ meta.name }}</span>
-            <span class="text-xs text-muted-foreground">{{ meta.description }}</span>
-          </span>
-          <Switch
-            :checked="!bannerPrefs.disabled[meta.id]"
-            :disabled="!bannerPrefs.master"
-            :aria-label="`${meta.name}横幅开关`"
-            @update:checked="(v) => setEnabled(meta.id, v)"
-          />
-        </label>
-      </div>
-    </section>
-
-    <!-- 隐私：Cookie 配置入口 -->
-    <section aria-labelledby="privacy-heading" class="w-full max-w-2xl">
-      <h2
-        id="privacy-heading"
-        class="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground"
-      >
-        隐私
-      </h2>
-      <div
-        class="flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
-      >
-        <span class="flex flex-col gap-0.5">
-          <span class="text-sm font-medium">Cookie 偏好</span>
-          <span class="text-xs text-muted-foreground">
-            统计类 Cookie 仅在您同意后启用
-          </span>
-        </span>
-        <Button
-          variant="outline"
-          class="border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
-          @click="openDialog"
-        >
-          <Cookie class="size-4" />
-          Cookie 设置
-        </Button>
-      </div>
-    </section>
-
-    <!-- 关于本站：项目信息收纳在设置页底部 -->
-    <section aria-labelledby="about-heading" class="w-full max-w-2xl">
-      <h2
-        id="about-heading"
-        class="mb-2 text-xs font-medium uppercase tracking-widest text-muted-foreground"
-      >
-        关于本站
-      </h2>
-      <div
-        class="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
-      >
-        <!-- 项目仓库：浅色描边款，与联系页按钮风格一致 -->
-        <Button
-          as="a"
-          :href="repoUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          size="lg"
-          class="w-full border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
-        >
-          <GithubIcon class="size-4" />
-          GitHub 仓库
-        </Button>
-
-        <!-- 性能与安全由 Cloudflare 提供 -->
-        <a
-          :href="cloudflareUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <span>性能与安全由</span>
-          <img
-            :src="cfLogo"
-            alt="Cloudflare"
-            class="h-5 w-auto shrink-0"
-            decoding="async"
-            width="118"
-            height="59"
-          />
-          <span class="font-medium">Cloudflare</span>
-          <span>提供</span>
-        </a>
-
-        <!-- 当前页传输协议、延迟与加载用时；任一项采不到时显示「无法获取」占位 -->
-        <p
-          class="text-xs text-muted-foreground tabular-nums"
-          aria-label="页面传输与加载信息"
-        >
-          <template v-if="httpProtocol || ttfb !== null || loadDuration !== null">
-            <span>{{ httpProtocol || "HTTP 无法获取" }}</span>
-            <span> · </span>
-            <span>延迟 {{ ttfb !== null ? `${ttfb} ms` : "无法获取" }}</span>
-            <span> · </span>
-            <span
-              >加载 {{ loadDuration !== null ? `${loadDuration} ms` : "无法获取" }}</span
+            <div
+              v-if="hasDismissedHints"
+              class="flex items-center justify-between gap-3 rounded-xl px-2 py-2.5"
             >
-          </template>
-          <span v-else>传输信息无法获取</span>
-        </p>
+              <span class="text-xs text-muted-foreground">
+                已关闭 {{ Object.keys(hintPrefs.dismissed).length }} 条提示
+              </span>
+              <Button variant="outline" class="h-7" @click="restoreHints">
+                恢复已关闭的提示
+              </Button>
+            </div>
 
-        <!-- 当前构建对应的 git 提交：链接到 GitHub commit，便于溯源 -->
-        <p
-          v-if="buildCommitId && buildCommitId !== 'unknown'"
-          class="text-xs text-muted-foreground tabular-nums"
-          aria-label="构建版本信息"
-        >
-          构建
-          <a
-            :href="`${repoUrl}/commit/${buildCommitId}`"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="underline decoration-dotted underline-offset-4 transition-colors hover:text-foreground"
-          >
-            <code>{{ buildCommitId }}</code>
-          </a>
-        </p>
-      </div>
-    </section>
-  </main>
+            <div class="my-1 h-px bg-border" aria-hidden="true" />
+
+            <label
+              v-for="meta in BANNER_METAS"
+              :key="meta.id"
+              class="settings-row"
+            >
+              <span class="flex flex-col gap-0.5">
+                <span class="text-sm font-medium">{{ meta.name }}</span>
+                <span class="text-xs text-muted-foreground">{{ meta.description }}</span>
+              </span>
+              <Switch
+                :checked="!bannerPrefs.disabled[meta.id]"
+                :disabled="!bannerPrefs.master"
+                :aria-label="`${meta.name}横幅开关`"
+                @update:checked="(v) => setEnabled(meta.id, v)"
+              />
+            </label>
+          </div>
+        </VoidPanel>
+      </section>
+
+      <!-- 隐私：Cookie 配置入口 -->
+      <section aria-labelledby="privacy-heading">
+        <VoidSectionHeader id="privacy-heading" title="隐私" :icon="ShieldCheck" />
+        <VoidPanel tone="violet" class="mt-2">
+          <div class="flex items-center justify-between gap-3">
+            <span class="flex flex-col gap-0.5">
+              <span class="text-sm font-medium">Cookie 偏好</span>
+              <span class="text-xs text-muted-foreground">
+                统计类 Cookie 仅在您同意后启用
+              </span>
+            </span>
+            <Button variant="outline" @click="openDialog">
+              <Cookie class="size-4" />
+              Cookie 设置
+            </Button>
+          </div>
+        </VoidPanel>
+      </section>
+
+      <!-- 关于本站：项目信息收纳在设置页底部 -->
+      <section aria-labelledby="about-heading">
+        <VoidSectionHeader id="about-heading" title="关于本站" :icon="Info" />
+        <VoidPanel tone="neutral" class="mt-2">
+          <div class="flex flex-col items-center gap-4">
+            <Button
+              as="a"
+              :href="repoUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              size="lg"
+              class="w-full"
+            >
+              <GithubIcon class="size-4" />
+              GitHub 仓库
+            </Button>
+
+            <a
+              :href="cloudflareUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <span>性能与安全由</span>
+              <img
+                :src="cfLogo"
+                alt="Cloudflare"
+                class="h-5 w-auto shrink-0"
+                decoding="async"
+                width="118"
+                height="59"
+              />
+              <span class="font-medium">Cloudflare</span>
+              <span>提供</span>
+            </a>
+
+            <p
+              class="text-xs text-muted-foreground tabular-nums"
+              aria-label="页面传输与加载信息"
+            >
+              <template v-if="httpProtocol || ttfb !== null || loadDuration !== null">
+                <span>{{ httpProtocol || "HTTP 无法获取" }}</span>
+                <span> · </span>
+                <span>延迟 {{ ttfb !== null ? `${ttfb} ms` : "无法获取" }}</span>
+                <span> · </span>
+                <span
+                  >加载
+                  {{ loadDuration !== null ? `${loadDuration} ms` : "无法获取" }}</span
+                >
+              </template>
+              <span v-else>传输信息无法获取</span>
+            </p>
+
+            <p
+              v-if="buildCommitId && buildCommitId !== 'unknown'"
+              class="text-xs text-muted-foreground tabular-nums"
+              aria-label="构建版本信息"
+            >
+              构建
+              <a
+                :href="`${repoUrl}/commit/${buildCommitId}`"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline decoration-dotted underline-offset-4 transition-colors hover:text-foreground"
+              >
+                <code>{{ buildCommitId }}</code>
+              </a>
+            </p>
+          </div>
+        </VoidPanel>
+      </section>
+    </div>
+  </VoidPageShell>
 </template>
+
+<style scoped>
+.settings-sections {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 1.8rem;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.5rem;
+  transition: background-color 150ms ease;
+}
+
+.settings-row:hover {
+  background: color-mix(in srgb, var(--brand-cat) 5%, transparent);
+}
+
+.theme-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  border: 1px solid;
+  border-radius: 0.9rem;
+  padding: 0.9rem 0.65rem;
+  text-align: center;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.theme-card:hover {
+  transform: translateY(-1px);
+}
+
+.theme-card__swatches {
+  display: flex;
+  width: 100%;
+  height: 0.4rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 999px;
+}
+
+@media (max-width: 520px) {
+  .settings-row {
+    align-items: flex-start;
+  }
+}
+</style>

@@ -12,7 +12,10 @@ import { Link2, Plus, ExternalLink, ArrowRight } from "@lucide/vue";
 import { getAllLinks } from "@/lib/links";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
-import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
+import VoidPageShell from "@/components/void/VoidPageShell.vue";
+import VoidPageHeader from "@/components/void/VoidPageHeader.vue";
+import VoidPanel from "@/components/void/VoidPanel.vue";
+import ShimmerButton from "@/components/inspira/ShimmerButton.vue";
 
 useSeo({
   title: "友链",
@@ -69,67 +72,73 @@ const addSteps = [
 </script>
 
 <template>
-  <main class="mt-6 flex w-full flex-col items-center gap-6">
-    <div class="flex flex-col items-center gap-2 text-center">
-      <h1 class="text-4xl font-medium tracking-tight sm:text-5xl">友链</h1>
-      <p class="text-muted-foreground">认识的、喜欢的、值得推荐的站点都在这喵～</p>
-    </div>
-
-    <!-- 添加友链入口：弹出操作说明 -->
-    <Button
-      size="lg"
-      class="border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
-      @click="addDialogOpen = true"
+  <VoidPageShell>
+    <VoidPageHeader
+      title="友链"
+      description="认识的、喜欢的、值得推荐的站点都在这喵～"
+      :icon="Link2"
     >
-      <Plus class="size-4" />
-      添加友链
-    </Button>
+      <template #actions>
+        <ShimmerButton
+          class="!text-[#1c0f06]"
+          background="var(--brand-cat)"
+          shimmer-color="rgba(255,255,255,.72)"
+          @click="addDialogOpen = true"
+        >
+          <span class="inline-flex items-center gap-2">
+            <Plus class="size-4" />
+            添加友链
+          </span>
+        </ShimmerButton>
+      </template>
+    </VoidPageHeader>
 
-    <!-- 友链卡片列表：优先级优先，同级按首字母 -->
+    <!-- 友链卡片列表：按优先级排序，同优先级按名称字母排序 -->
     <div
       v-if="links.length"
-      class="grid w-full max-w-4xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+      class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
     >
-      <CardSpotlight
+      <VoidPanel
         v-for="link in links"
         :key="link.url"
-        class="border-border/70 bg-card/75 text-foreground dark:bg-card/75"
-        slot-class="h-full w-full"
-        :gradient-color="'#9b7bf7'"
-        :gradient-opacity="0.16"
+        tone="violet"
+        interactive
+        :padded="false"
       >
         <a
           :href="link.url"
           target="_blank"
           rel="noopener noreferrer"
-          class="group flex h-full items-center gap-3 p-4"
+          class="friend-card group"
         >
-        <div
-          class="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted text-muted-foreground transition-colors group-hover:text-primary"
-        >
-          <img
-            v-if="link.cover && !failedCovers.has(link.cover)"
-            :src="link.cover"
-            :alt="`${link.name} 封面`"
-            class="h-full w-full object-cover"
-            loading="lazy"
-            decoding="async"
-            @error="onCoverError(link.cover)"
-          />
-          <Link2 v-else class="size-5" />
-        </div>
-        <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span class="truncate font-semibold transition-colors group-hover:text-primary">
-            {{ link.name }}
-          </span>
-          <span class="truncate text-xs text-muted-foreground">{{ link.url }}</span>
-        </div>
-        <ExternalLink class="size-4 shrink-0 text-muted-foreground/60" />
+          <div class="friend-card__cover">
+            <img
+              v-if="link.cover && !failedCovers.has(link.cover)"
+              :src="link.cover"
+              :alt="`${link.name} 封面`"
+              class="h-full w-full object-cover"
+              loading="lazy"
+              decoding="async"
+              @error="onCoverError(link.cover)"
+            />
+            <Link2 v-else class="size-5" />
+          </div>
+          <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span
+              class="truncate font-semibold transition-colors group-hover:text-[var(--brand-cat)]"
+            >
+              {{ link.name }}
+            </span>
+            <span class="truncate text-xs text-muted-foreground">{{ link.url }}</span>
+          </div>
+          <ExternalLink class="size-4 shrink-0 text-muted-foreground/60" />
         </a>
-      </CardSpotlight>
+      </VoidPanel>
     </div>
 
-    <p v-else class="text-muted-foreground">还没有友链，快来占个位置喵～</p>
+    <VoidPanel v-else tone="neutral" class="py-10 text-center">
+      <p class="text-muted-foreground">还没有友链，快来抢占位置喵～</p>
+    </VoidPanel>
 
     <!-- 添加友链操作说明弹窗 -->
     <Dialog v-model:open="addDialogOpen">
@@ -148,7 +157,7 @@ const addSteps = [
             class="flex items-start gap-3"
           >
             <span
-              class="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground"
+              class="flex size-6 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--brand-cat)_32%,var(--border))] bg-[color-mix(in_srgb,var(--brand-cat)_10%,transparent)] text-xs font-semibold text-[var(--brand-cat)]"
             >
               {{ index + 1 }}
             </span>
@@ -165,7 +174,7 @@ const addSteps = [
             :href="`${REPO_URL}/edit/main/${LINKS_TOML}`"
             target="_blank"
             rel="noopener noreferrer"
-            class="w-full border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
+            class="w-full"
           >
             <GithubIcon />
             直接编辑 links.toml
@@ -184,5 +193,29 @@ const addSteps = [
         </div>
       </DialogContent>
     </Dialog>
-  </main>
+  </VoidPageShell>
 </template>
+
+<style scoped>
+.friend-card {
+  display: flex;
+  min-height: 5.75rem;
+  height: 100%;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 1rem;
+}
+
+.friend-card__cover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--brand-violet) 24%, var(--border));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--brand-violet) 9%, transparent);
+  color: var(--brand-violet);
+}
+</style>

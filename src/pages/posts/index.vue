@@ -7,7 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
-import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
+import VoidPageShell from "@/components/void/VoidPageShell.vue";
+import VoidPageHeader from "@/components/void/VoidPageHeader.vue";
+import VoidPanel from "@/components/void/VoidPanel.vue";
 
 useSeo({
   title: "博客",
@@ -48,89 +50,132 @@ const filteredPosts = computed<PostMeta[]>(() => {
 </script>
 
 <template>
-  <section class="flex w-full flex-col gap-6">
-    <h1 class="text-2xl font-bold tracking-tight text-center">
-      {{ siteConfig.name }}的博客
-    </h1>
+  <VoidPageShell>
+    <VoidPageHeader :title="`${siteConfig.name}的博客`" :icon="FileText" />
 
     <!-- 搜索区 -->
-    <div class="flex w-full max-w-5xl mx-auto flex-col gap-2">
-      <div class="relative">
-        <Search
-          class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-        />
-        <Input v-model="searchQuery" placeholder="搜索博客标题或简介..." class="pl-9" />
+    <VoidPanel tone="violet" :padded="false">
+      <div class="flex flex-col gap-3 p-4 sm:p-5">
+        <div class="relative">
+          <Search
+            class="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[var(--brand-cat)]"
+          />
+          <Input
+            v-model="searchQuery"
+            placeholder="搜索博客标题或简介..."
+            class="h-11 rounded-xl border-[color-mix(in_srgb,var(--brand-violet)_24%,var(--border))] bg-background/35 pl-10"
+          />
+        </div>
+        <label class="flex w-fit items-center gap-2 text-sm text-muted-foreground">
+          <Checkbox v-model="deepSearch" />
+          详细搜索（含正文）
+        </label>
       </div>
-      <label class="flex items-center gap-2 text-sm text-muted-foreground">
-        <Checkbox v-model="deepSearch" />
-        详细搜索（含正文）
-      </label>
-    </div>
+    </VoidPanel>
 
     <!-- 列表 -->
     <TransitionGroup
       v-if="filteredPosts.length"
       name="card"
       tag="div"
-      class="grid grid-cols-1 gap-5 w-full max-w-5xl mx-auto"
+      class="grid w-full grid-cols-1 gap-4 lg:grid-cols-2"
     >
-      <CardSpotlight
-        v-for="post in filteredPosts"
+      <VoidPanel
+        v-for="(post, index) in filteredPosts"
         :key="post.id"
-        class="border-border/70 bg-card/75 text-foreground dark:bg-card/75"
-        slot-class="h-full w-full"
-        :gradient-color="'#f2a35b'"
-        :gradient-opacity="0.14"
+        tone="cat"
+        interactive
+        :padded="false"
+        :class="index === 0 ? 'lg:col-span-2' : ''"
       >
         <RouterLink
           :to="`/posts/${post.id}`"
-          class="group flex h-full flex-row overflow-hidden"
+          class="post-card group"
+          :class="index === 0 ? 'post-card--featured' : ''"
         >
-        <!-- 封面缩略图：固定尺寸，不随卡片宽度变高 -->
-        <div class="relative w-28 h-36 shrink-0 overflow-hidden bg-muted sm:w-36 sm:h-40">
-          <img
-            v-if="post.cover"
-            :src="post.cover"
-            :alt="post.name"
-            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            loading="lazy"
-          />
+          <!-- 封面缩略图：固定尺寸，不随卡片宽度变高 -->
           <div
-            v-else
-            class="flex h-full w-full items-center justify-center text-muted-foreground"
+            class="post-card__cover"
+            :class="index === 0 ? 'post-card__cover--featured' : ''"
           >
-            <FileText class="size-8" />
-          </div>
-        </div>
-        <!-- 内容区：flex-1 占剩余宽度，时间靠底部 -->
-        <div class="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">
-          <h2
-            class="font-semibold leading-tight transition-colors group-hover:text-primary"
-          >
-            {{ post.name }}
-          </h2>
-          <p v-if="post.desc" class="text-sm text-muted-foreground line-clamp-2">
-            {{ post.desc }}
-          </p>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span
-              v-for="t in post.tag"
-              :key="t"
-              class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+            <img
+              v-if="post.cover"
+              :src="post.cover"
+              :alt="post.name"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.035]"
+              loading="lazy"
+            />
+            <div
+              v-else
+              class="flex h-full w-full items-center justify-center text-muted-foreground"
             >
-              {{ t }}
-            </span>
+              <FileText class="size-8" />
+            </div>
           </div>
-          <div class="mt-auto flex items-center gap-1.5 text-xs text-muted-foreground">
-            <time :datetime="post.createTime">{{ post.createTime }}</time>
-            <span aria-hidden="true">·</span>
-            <span>{{ post.wordCount }} 字</span>
+
+          <!-- 内容区 -->
+          <div class="flex min-w-0 flex-1 flex-col gap-2 p-4 sm:p-5">
+            <h2
+              class="font-semibold leading-tight tracking-[-0.02em] transition-colors group-hover:text-[var(--brand-cat)]"
+              :class="index === 0 ? 'text-2xl sm:text-3xl' : 'text-lg'"
+            >
+              {{ post.name }}
+            </h2>
+            <p v-if="post.desc" class="line-clamp-2 text-sm leading-6 text-muted-foreground">
+              {{ post.desc }}
+            </p>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span
+                v-for="t in post.tag"
+                :key="t"
+                class="rounded-full border border-[color-mix(in_srgb,var(--brand-violet)_24%,var(--border))] bg-[color-mix(in_srgb,var(--brand-violet)_8%,transparent)] px-2 py-0.5 text-[11px] text-muted-foreground"
+              >
+                {{ t }}
+              </span>
+            </div>
+            <div
+              class="mt-auto flex items-center gap-1.5 pt-2 text-xs text-muted-foreground"
+            >
+              <time :datetime="post.createTime">{{ post.createTime }}</time>
+              <span aria-hidden="true">·</span>
+              <span>{{ post.wordCount }} 字</span>
+            </div>
           </div>
-        </div>
         </RouterLink>
-      </CardSpotlight>
+      </VoidPanel>
     </TransitionGroup>
 
-    <p v-else class="text-center text-muted-foreground">没有匹配的博客</p>
-  </section>
+    <VoidPanel v-else tone="neutral" class="py-12 text-center">
+      <p class="text-muted-foreground">没有匹配的博客</p>
+    </VoidPanel>
+  </VoidPageShell>
 </template>
+
+<style scoped>
+.post-card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.post-card__cover {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  flex: none;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--brand-void) 16%, var(--muted));
+}
+
+@media (min-width: 768px) {
+  .post-card--featured {
+    min-height: 17rem;
+    flex-direction: row;
+  }
+
+  .post-card__cover--featured {
+    width: 42%;
+    aspect-ratio: auto;
+  }
+}
+</style>
