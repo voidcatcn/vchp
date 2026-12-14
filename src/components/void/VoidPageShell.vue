@@ -16,7 +16,9 @@ const props = withDefaults(
 
 <template>
   <main :class="cn('void-page-shell', `void-page-shell--${props.width}`, props.class)">
-    <div class="void-page-shell__wash" aria-hidden="true" />
+    <div class="void-page-shell__wash" aria-hidden="true">
+      <div class="void-page-shell__orbit" />
+    </div>
     <div class="void-page-shell__content">
       <slot />
     </div>
@@ -86,6 +88,36 @@ const props = withDefaults(
   );
 }
 
+.void-page-shell__orbit {
+  position: absolute;
+  top: -13rem;
+  right: -14rem;
+  width: min(54vw, 46rem);
+  aspect-ratio: 1;
+  border: 1px dashed color-mix(in srgb, var(--brand-violet) 34%, transparent);
+  border-radius: 50%;
+  opacity: 0.62;
+  animation: void-page-orbit 90s linear infinite;
+}
+
+.void-page-shell__orbit::after {
+  position: absolute;
+  top: 50%;
+  left: -0.28rem;
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 50%;
+  background: var(--brand-cat);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--brand-cat) 72%, transparent);
+  content: "";
+}
+
+@keyframes void-page-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .void-page-shell__content {
   display: flex;
   flex-direction: column;
@@ -107,6 +139,10 @@ const props = withDefaults(
 @media (prefers-reduced-motion: reduce) {
   .void-page-shell__wash {
     filter: none;
+  }
+
+  .void-page-shell__orbit {
+    animation: none;
   }
 }
 </style>

@@ -62,6 +62,7 @@ const glowColor = computed(() => {
 <style scoped>
 .void-panel {
   --void-panel-accent: var(--brand-violet);
+  position: relative;
   border-color: color-mix(in srgb, var(--void-panel-accent) 24%, var(--border));
   background:
     linear-gradient(
@@ -72,6 +73,36 @@ const glowColor = computed(() => {
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.06),
     0 28px 90px -58px color-mix(in srgb, var(--void-panel-accent) 72%, transparent);
+}
+
+.void-panel::before {
+  position: absolute;
+  top: 0;
+  right: 1.35rem;
+  z-index: 20;
+  width: 3.5rem;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--void-panel-accent) 82%, transparent)
+  );
+  pointer-events: none;
+  content: "";
+}
+
+.void-panel::after {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  z-index: 20;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--void-panel-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--void-panel-accent) 76%, transparent);
+  pointer-events: none;
+  content: "";
 }
 
 .void-panel--cat {

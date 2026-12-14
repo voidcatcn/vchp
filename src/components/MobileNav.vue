@@ -3,8 +3,9 @@ import { ref } from "vue";
 import { RouterLink } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Menu, X } from "@lucide/vue";
+import { X } from "@lucide/vue";
 import { navItems } from "@/lib/nav";
+import VoidCatMark from "@/components/void/VoidCatMark.vue";
 
 const open = ref(false);
 </script>
@@ -26,7 +27,7 @@ const open = ref(false);
         :aria-expanded="open"
       >
         <X v-if="open" class="size-5" />
-        <Menu v-else class="size-5" />
+        <VoidCatMark v-else class="size-5" animated />
       </Button>
     </PopoverTrigger>
 
