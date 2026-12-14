@@ -18,35 +18,40 @@ withDefaults(
     focusable="false"
     :class="['void-cat-mark', animated ? 'void-cat-mark--animated' : '']"
   >
+    <path
+      d="M4.3 5.2 8.15 7.45 12 4.65l3.85 2.8L19.7 5.2"
+      stroke="currentColor"
+      stroke-width="1.45"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
+    <path
+      d="M6.25 9.05 12 20 17.75 9.05"
+      stroke="currentColor"
+      stroke-width="1.9"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+
     <circle
       class="void-cat-mark__orbit"
       cx="12"
-      cy="12"
-      r="10.4"
-      stroke="currentColor"
-      stroke-width="0.55"
+      cy="10.3"
+      r="3.35"
+      stroke="var(--brand-violet, #9b7bf7)"
+      stroke-width="0.6"
       stroke-linecap="round"
-      stroke-dasharray="0.4 2.4"
-      opacity="0.48"
+      stroke-dasharray="0.5 2.1"
+      opacity="0.58"
     />
 
-    <path
-      d="M4.9 9.2 4.5 5c-.1-.8.8-1.2 1.3-.6l3.1 3.2c1-.3 2-.5 3.1-.5s2.1.2 3.1.5l3.1-3.2c.5-.6 1.4-.2 1.3.6l-.4 4.2c.6.9.9 1.9.9 3v3.2c0 3.1-2.5 5.6-5.6 5.6H9.6C6.5 20.9 4 18.4 4 15.3v-3.2c0-1.1.3-2.1.9-3Z"
-      stroke="currentColor"
-      stroke-width="1.35"
-      stroke-linejoin="round"
-    />
-
-    <circle class="void-cat-mark__eye void-cat-mark__eye--left" cx="9.1" cy="12.2" r="1.05" />
-    <circle class="void-cat-mark__eye void-cat-mark__eye--right" cx="14.9" cy="12.2" r="1.05" />
-
-    <path
-      d="M12 14.4v1.1m0 0-1.2.9m1.2-.9 1.2.9M5.1 13.3 2.9 12m2.4 3.2-2.2.6m15.8-2.5 2.2-1.3m-2.4 3.2 2.2.6"
-      stroke="currentColor"
-      stroke-width="1.05"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      opacity="0.8"
+    <circle
+      class="void-cat-mark__void"
+      cx="12"
+      cy="10.3"
+      r="1.15"
+      fill="var(--brand-cat, #f2a35b)"
     />
   </svg>
 </template>
@@ -60,36 +65,16 @@ withDefaults(
   color: currentColor;
 }
 
-.void-cat-mark__eye--left {
-  fill: var(--brand-cat, #f2a35b);
-}
-
-.void-cat-mark__eye--right {
-  fill: var(--brand-violet, #9b7bf7);
-}
-
-.void-cat-mark--animated .void-cat-mark__eye {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: void-cat-blink 6.4s infinite;
-}
-
 .void-cat-mark--animated .void-cat-mark__orbit {
   transform-box: view-box;
-  transform-origin: center;
-  animation: void-cat-orbit 18s linear infinite;
+  transform-origin: 12px 10.3px;
+  animation: void-cat-orbit 9s linear infinite;
 }
 
-@keyframes void-cat-blink {
-  0%,
-  44%,
-  48%,
-  100% {
-    transform: scaleY(1);
-  }
-  46% {
-    transform: scaleY(0.08);
-  }
+.void-cat-mark--animated .void-cat-mark__void {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: void-cat-pulse 3.2s ease-in-out infinite;
 }
 
 @keyframes void-cat-orbit {
@@ -98,9 +83,21 @@ withDefaults(
   }
 }
 
+@keyframes void-cat-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .void-cat-mark--animated .void-cat-mark__eye,
-  .void-cat-mark--animated .void-cat-mark__orbit {
+  .void-cat-mark--animated .void-cat-mark__orbit,
+  .void-cat-mark--animated .void-cat-mark__void {
     animation: none;
   }
 }

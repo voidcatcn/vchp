@@ -60,8 +60,6 @@ useSeo({
 
         <section class="home-portrait" aria-label="头像">
           <div class="home-portrait-frame">
-            <span class="home-portrait-ear home-portrait-ear--left" aria-hidden="true" />
-            <span class="home-portrait-ear home-portrait-ear--right" aria-hidden="true" />
             <span class="home-portrait-orbit" aria-hidden="true" />
             <BorderBeam
               :size="320"
@@ -295,38 +293,6 @@ useSeo({
   content: "";
 }
 
-.home-portrait-ear {
-  position: absolute;
-  top: -8%;
-  z-index: 0;
-  width: 27%;
-  height: 30%;
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--brand-cat) 82%, var(--brand-violet)),
-    color-mix(in srgb, var(--brand-violet) 64%, var(--brand-void))
-  );
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  filter: drop-shadow(0 0 20px color-mix(in srgb, var(--brand-violet) 42%, transparent));
-}
-
-.home-portrait-ear::after {
-  position: absolute;
-  inset: 28% 18% 0;
-  background: color-mix(in srgb, var(--brand-void) 84%, transparent);
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  content: "";
-}
-
-.home-portrait-ear--left {
-  left: 7%;
-  transform: rotate(-7deg);
-}
-
-.home-portrait-ear--right {
-  right: 7%;
-  transform: rotate(7deg);
-}
 
 .home-portrait-orbit {
   position: absolute;

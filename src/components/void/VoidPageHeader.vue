@@ -42,8 +42,6 @@ const props = withDefaults(
 
       <div class="void-page-header__heading">
         <div v-if="props.icon" class="void-page-header__icon" aria-hidden="true">
-          <span class="void-page-header__ear void-page-header__ear--left" />
-          <span class="void-page-header__ear void-page-header__ear--right" />
           <component :is="props.icon" class="size-6" />
         </div>
 
@@ -158,29 +156,6 @@ const props = withDefaults(
     0 20px 60px -34px var(--brand-violet);
 }
 
-.void-page-header__ear {
-  position: absolute;
-  top: -0.42rem;
-  width: 1rem;
-  height: 0.82rem;
-  background: linear-gradient(
-    150deg,
-    color-mix(in srgb, var(--brand-cat) 72%, var(--brand-violet)),
-    color-mix(in srgb, var(--brand-violet) 64%, transparent)
-  );
-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--brand-violet) 55%, transparent));
-}
-
-.void-page-header__ear--left {
-  left: 0.48rem;
-  transform: rotate(-9deg);
-}
-
-.void-page-header__ear--right {
-  right: 0.48rem;
-  transform: rotate(9deg);
-}
 
 .void-page-header__copy {
   min-width: 0;
