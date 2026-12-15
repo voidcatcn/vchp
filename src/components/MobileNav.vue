@@ -50,8 +50,8 @@ const open = ref(false);
 .mobile-nav-trigger {
   position: relative;
   z-index: 60;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--border);
   border-radius: 0;
   color: var(--brand-blue);
@@ -66,12 +66,12 @@ const open = ref(false);
 .mobile-nav-link {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
-  padding: 0.7rem 0.65rem;
+  padding: 0.85rem 0.7rem;
   color: var(--muted-foreground);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 600;
   transition:
     background-color 150ms ease,

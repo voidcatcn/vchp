@@ -573,17 +573,17 @@
 .theme-void {
   --radius: 0;
   --brand-void: #07060a;
-  --brand-blue: #1c8fbe;
+  --brand-blue: #0f6f96;
   --brand-violet: #6f54b5;
-  --brand-cat: #d9682e;
-  --brand-cat-soft: #f6a36d;
+  --brand-cat: #a9471d;
+  --brand-cat-soft: #8a3a16;
   --background: #edf0f5;
   --foreground: #14141b;
   --card: #f8f9fc;
   --card-foreground: #14141b;
   --popover: #fbfcff;
   --popover-foreground: #14141b;
-  --primary: #d9682e;
+  --primary: #a9471d;
   --primary-foreground: #fff8f0;
   --secondary: #e2e6ee;
   --secondary-foreground: #20222c;
@@ -594,20 +594,20 @@
   --destructive: #b82f4c;
   --border: #c9ceda;
   --input: #c9ceda;
-  --ring: #d9682e;
-  --chart-1: #d9682e;
+  --ring: #a9471d;
+  --chart-1: #a9471d;
   --chart-2: #1c8fbe;
   --chart-3: #6f54b5;
   --chart-4: #f6a36d;
   --chart-5: #7f8797;
   --sidebar: #f4f6fa;
   --sidebar-foreground: #14141b;
-  --sidebar-primary: #d9682e;
+  --sidebar-primary: #a9471d;
   --sidebar-primary-foreground: #fff8f0;
   --sidebar-accent: #dbeaf2;
   --sidebar-accent-foreground: #195c78;
   --sidebar-border: #c9ceda;
-  --sidebar-ring: #d9682e;
+  --sidebar-ring: #a9471d;
   --void-sky:
     radial-gradient(circle at 82% 0%, rgb(28 143 190 / 0.09), transparent 28%),
     radial-gradient(circle at 10% 100%, rgb(111 84 181 / 0.07), transparent 30%),
@@ -621,7 +621,7 @@
   --brand-violet: #8b6ccf;
   --brand-cat: #ff7a36;
   --brand-cat-soft: #ffb37a;
-  --background: #07060a;
+  --background: #09080d;
   --foreground: #f5f1f8;
   --card: #100e15;
   --card-foreground: #f5f1f8;
@@ -653,14 +653,9 @@
   --sidebar-border: #2e2837;
   --sidebar-ring: #58c8ff;
   --void-sky:
-    radial-gradient(circle at 82% 0%, rgb(88 200 255 / 0.11), transparent 28%),
-    radial-gradient(circle at 8% 100%, rgb(139 108 207 / 0.11), transparent 30%),
-    repeating-linear-gradient(
-      0deg,
-      transparent 0 3px,
-      rgb(255 255 255 / 0.014) 3px 4px
-    ),
-    #07060a;
+    radial-gradient(circle at 82% 0%, rgb(88 200 255 / 0.09), transparent 28%),
+    radial-gradient(circle at 8% 100%, rgb(139 108 207 / 0.09), transparent 30%),
+    #09080d;
   color-scheme: dark;
 }
 

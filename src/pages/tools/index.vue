@@ -43,6 +43,8 @@ useSeo({
           :to="group.to"
           class="tool-group-card group"
           :class="index === 0 ? 'tool-group-card--feature' : ''"
+          :aria-labelledby="`tool-group-${index}-title`"
+          :aria-describedby="`tool-group-${index}-desc`"
         >
           <span
             v-if="index === 0"
@@ -62,14 +64,22 @@ useSeo({
               class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--brand-cat)]"
             />
           </div>
+          <ul v-if="index === 0" class="tool-group-card__items">
+            <li v-for="tool in group.items" :key="tool.to">
+              <component :is="tool.icon" class="size-3.5 shrink-0" />
+              {{ tool.label }}
+            </li>
+          </ul>
           <div class="flex flex-col gap-1">
             <span
+              :id="`tool-group-${index}-title`"
               class="font-semibold tracking-tight"
               :class="index === 0 ? 'text-2xl' : 'text-base'"
             >
               {{ group.label }}
             </span>
             <span
+              :id="`tool-group-${index}-desc`"
               class="leading-6 text-muted-foreground"
               :class="index === 0 ? 'max-w-md text-sm' : 'text-sm'"
             >
@@ -105,6 +115,27 @@ useSeo({
   min-height: 22.8rem;
   overflow: hidden;
   padding: 1.4rem;
+}
+
+.tool-group-card__items {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.tool-group-card__items li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.tool-group-card__items svg {
+  color: var(--brand-blue);
 }
 
 .tool-group-card__ghost {

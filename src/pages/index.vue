@@ -69,7 +69,7 @@ useSeo({
             />
           </div>
 
-          <span class="logo-core__status" aria-hidden="true" />
+
         </div>
       </div>
     </section>
@@ -125,7 +125,7 @@ useSeo({
   padding-left: 0.8rem;
   color: var(--muted-foreground);
   font-family: var(--font-mono);
-  font-size: clamp(0.74rem, 0.95vw, 0.86rem);
+  font-size: clamp(0.8rem, 1vw, 0.9rem);
   font-weight: 500;
   letter-spacing: 0.045em;
 }
@@ -145,7 +145,7 @@ useSeo({
   gap: 0.5rem;
   color: var(--brand-blue);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -176,9 +176,10 @@ useSeo({
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.72rem 0.15rem;
+  min-height: 2.9rem;
+  padding: 0.85rem 0.15rem;
   color: var(--muted-foreground);
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   font-weight: 650;
   transition:
     color 160ms ease,
@@ -234,7 +235,6 @@ useSeo({
 .logo-core__ring--outer {
   inset: 0;
   border: 1px dashed color-mix(in srgb, var(--brand-blue) 44%, transparent);
-  animation: logo-orbit 36s linear infinite;
 }
 
 .logo-core__ring--outer::after {
@@ -272,22 +272,6 @@ useSeo({
   );
 }
 
-.logo-core__frame::after {
-  position: absolute;
-  right: 0;
-  left: 0;
-  top: 0;
-  height: 28%;
-  background: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--brand-blue) 18%, transparent),
-    transparent
-  );
-  content: "";
-  pointer-events: none;
-  animation: logo-scan 4.6s ease-in-out infinite alternate;
-}
 
 .logo-core__image {
   width: 100%;
@@ -296,46 +280,6 @@ useSeo({
   filter: saturate(0.94) contrast(1.05);
 }
 
-.logo-core__status {
-  position: absolute;
-  right: 15%;
-  bottom: 15%;
-  z-index: 3;
-  width: 0.72rem;
-  height: 0.72rem;
-  border: 1px solid var(--background);
-  border-radius: 50%;
-  background: var(--brand-blue);
-  box-shadow: 0 0 20px color-mix(in srgb, var(--brand-blue) 88%, transparent);
-  animation: core-led 2.8s ease-in-out infinite;
-}
-
-@keyframes logo-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes logo-scan {
-  from {
-    transform: translateY(-110%);
-  }
-  to {
-    transform: translateY(300%);
-  }
-}
-
-@keyframes core-led {
-  0%,
-  100% {
-    opacity: 0.52;
-    transform: scale(0.84);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.1);
-  }
-}
 
 @media (max-width: 920px) {
   .home-os {
@@ -373,12 +317,8 @@ useSeo({
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .logo-core__ring--outer,
-  .logo-core__frame::after,
-  .logo-core__status,
   .guess-item,
   .guess-item__arrow {
-    animation: none;
     transition: none;
   }
 }

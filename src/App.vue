@@ -122,16 +122,15 @@ const railLinkClass = "rail-link";
       </nav>
 
       <div class="rail-system">
-        <span class="rail-system__led" aria-hidden="true" />
         <Button
           variant="ghost"
-          size="icon"
           class="rail-theme-toggle"
           :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到暗色模式'"
           @click="toggleTheme"
         >
           <Sun v-if="theme === 'dark'" class="size-4" />
           <Moon v-else class="size-4" />
+          <span>{{ theme === "dark" ? "浅色模式" : "暗色模式" }}</span>
         </Button>
       </div>
     </aside>
@@ -229,13 +228,13 @@ const railLinkClass = "rail-link";
   left: 0;
   z-index: 60;
   display: flex;
-  width: 9.75rem;
+  width: 10.75rem;
   flex-direction: column;
   border-right: 1px solid var(--border);
   background:
     linear-gradient(180deg, rgb(89 200 255 / 0.045), transparent 28%),
     color-mix(in srgb, var(--background) 96%, var(--card));
-  padding: 1rem 0.8rem 0.85rem;
+  padding: 1rem 0.9rem 0.9rem;
 }
 
 .rail-brand {
@@ -247,8 +246,8 @@ const railLinkClass = "rail-link";
 }
 
 .rail-brand__logo {
-  width: 2.9rem;
-  height: 2.9rem;
+  width: 3.25rem;
+  height: 3.25rem;
   border: 1px solid color-mix(in srgb, var(--brand-blue) 38%, var(--border));
   object-fit: cover;
   filter: saturate(0.9) contrast(1.06);
@@ -267,7 +266,7 @@ const railLinkClass = "rail-link";
   min-height: 0;
   flex-direction: column;
   gap: 0.12rem;
-  margin-top: 1.5rem;
+  margin-top: 1.3rem;
   overflow-y: auto;
 }
 
@@ -278,11 +277,11 @@ const railLinkClass = "rail-link";
 .rail-link {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.6rem;
   border-left: 2px solid transparent;
-  padding: 0.62rem 0.55rem;
+  padding: 0.72rem 0.65rem;
   color: var(--muted-foreground);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
   font-weight: 650;
   transition:
     background-color 160ms ease,
@@ -304,32 +303,31 @@ const railLinkClass = "rail-link";
 }
 
 .rail-system {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
   border-top: 1px solid var(--border);
   margin-top: 0.8rem;
   padding-top: 0.75rem;
 }
 
-.rail-system__led {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--brand-blue);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--brand-blue) 78%, transparent);
-  animation: rail-led-pulse 3.2s ease-in-out infinite;
-}
-
 .rail-theme-toggle,
 .mobile-theme-toggle {
-  width: 2.25rem;
-  height: 2.25rem;
+  height: 2.75rem;
   border: 1px solid var(--border);
   border-radius: 0;
   color: var(--primary);
   background: transparent;
+}
+
+.rail-theme-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding-inline: 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.mobile-theme-toggle {
+  width: 2.75rem;
 }
 
 .rail-theme-toggle:hover,
@@ -395,7 +393,7 @@ const railLinkClass = "rail-link";
 
 .site-main {
   min-height: 100dvh;
-  margin-left: 9.75rem;
+  margin-left: 10.75rem;
 }
 
 .site-banners {
@@ -419,17 +417,6 @@ const railLinkClass = "rail-link";
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@keyframes rail-led-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-    transform: scale(0.82);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.12);
-  }
-}
 
 @media (max-width: 1023px) {
   .site-rail {
@@ -445,7 +432,7 @@ const railLinkClass = "rail-link";
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: 4rem;
+    height: 4.25rem;
     border-bottom: 1px solid var(--border);
     background: color-mix(in srgb, var(--background) 92%, transparent);
     padding: 0 1rem;
@@ -478,7 +465,7 @@ const railLinkClass = "rail-link";
 
   .site-main {
     margin-left: 0;
-    padding-top: 4rem;
+    padding-top: 4.25rem;
   }
 
   .site-banners {
@@ -493,7 +480,6 @@ const railLinkClass = "rail-link";
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail-system__led,
   .tool-dropdown,
   .rail-link,
   .site-tools-menu__group,
