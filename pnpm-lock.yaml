@@ -188,7 +188,7 @@ overrides:
   fast-uri@>=3.0.0 <3.1.5: 4.2.4
   postcss@<=8.5.22: 8.5.35
   sharp@<0.35.0: 0.35.6
-  hono@<4.12.34: 5.0.2
+  hono@<4.12.34: 5.0.3
   '@hono/node-server@<2.0.10': 2.1.12
   decode-uri-component@<=0.4.2: 0.5.1
   qs@>=6.14.2 <=6.15.3: 6.17.2
@@ -735,7 +735,7 @@ packages:
     resolution: {integrity: sha512-OgjlUO5pFUPNRYfymDdtefyUZyzD8cEf5PspbyL/zypoJpQnJVpkllrVA52JUhIM4te4f7atommq9hqij4MqHQ==}
     engines: {node: '>=20'}
     peerDependencies:
-      hono: 5.0.2
+      hono: 5.0.3
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2750,8 +2750,8 @@ packages:
     resolution: {integrity: sha512-F/1DnUGPopORZi0ni+CvrCgHQ5FyEAHRLSApuYWMmrbSwoN2Mn/7k+Gl38gJnR7yyDZk6WLXwiGod1JOWNDKGw==}
     hasBin: true
 
-  hono@5.0.2:
-    resolution: {integrity: sha512-vaAqPgcBs82Oe037YZbFX8gzufCZ6iUQWuRRbAdOI1Gw2CWXaJ0Ytdi0BAFyiKfMn6t7HimkOWtpldE9ne547w==}
+  hono@5.0.3:
+    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
     engines: {node: '>=22.12.0'}
 
   hookable@5.5.3:
@@ -4501,9 +4501,9 @@ snapshots:
       giscus: 1.6.0
       vue: 3.5.47(typescript@6.0.3)
 
-  '@hono/node-server@2.1.12(hono@5.0.2)':
+  '@hono/node-server@2.1.12(hono@5.0.3)':
     dependencies:
-      hono: 5.0.2
+      hono: 5.0.3
 
   '@humanfs/core@0.19.2':
     dependencies:
@@ -4802,7 +4802,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.12(hono@5.0.2)
+      '@hono/node-server': 2.1.12(hono@5.0.3)
       ajv: 8.20.0
       ajv-formats: 3.0.1
       content-type: 1.0.5
@@ -4812,7 +4812,7 @@ snapshots:
       eventsource-parser: 3.1.1
       express: 5.3.0(supports-color@10.2.2)
       express-rate-limit: 8.7.1(express@5.3.0(supports-color@10.2.2))(supports-color@10.2.2)
-      hono: 5.0.2
+      hono: 5.0.3
       jose: 6.2.13
       json-schema-typed: 8.0.2
       pkce-challenge: 5.0.1
@@ -6435,7 +6435,7 @@ snapshots:
 
   he@1.2.0: {}
 
-  hono@5.0.2: {}
+  hono@5.0.3: {}
 
   hookable@5.5.3: {}
 
