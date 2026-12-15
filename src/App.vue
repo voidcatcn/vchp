@@ -59,77 +59,73 @@ onMounted(async () => {
 const railLinkClass = "rail-link";
 
 const ambientRef = ref<HTMLElement | null>(null);
-const cursorRingRef = ref<HTMLElement | null>(null);
+const clickRippleRef = ref<HTMLElement | null>(null);
 let pointerEnabled = false;
 let pointerRaf = 0;
-let pointerPressTimer: ReturnType<typeof setTimeout> | undefined;
-let targetX = 0;
-let targetY = 0;
-let currentX = 0;
-let currentY = 0;
+let hasPointer = false;
+let lastPointerX = 0;
+let lastPointerY = 0;
+let pendingX = 0;
+let pendingY = 0;
+let pendingAngle = 0;
+let pendingWake = 0;
+let wakeTimer: ReturnType<typeof setTimeout> | undefined;
 
-function syncPointer() {
-  const dx = targetX - currentX;
-  const dy = targetY - currentY;
-  currentX += dx * 0.16;
-  currentY += dy * 0.16;
-
-  ambientRef.value?.style.setProperty("--pointer-x", `${currentX}px`);
-  ambientRef.value?.style.setProperty("--pointer-y", `${currentY}px`);
-
-  if (cursorRingRef.value) {
-    cursorRingRef.value.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+function applyPointer() {
+  const ambient = ambientRef.value;
+  if (ambient) {
+    ambient.style.setProperty("--pointer-x", `${pendingX}px`);
+    ambient.style.setProperty("--pointer-y", `${pendingY}px`);
+    ambient.style.setProperty("--pointer-angle", `${pendingAngle}deg`);
+    ambient.style.setProperty("--wake-strength", pendingWake.toFixed(2));
   }
-
-  if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
-    pointerRaf = requestAnimationFrame(syncPointer);
-  } else {
-    pointerRaf = 0;
-  }
+  pointerRaf = 0;
 }
 
 function handlePointerMove(event: PointerEvent) {
   if (!pointerEnabled || event.pointerType === "touch") return;
-  targetX = event.clientX;
-  targetY = event.clientY;
-  if (!pointerRaf) pointerRaf = requestAnimationFrame(syncPointer);
 
-  const ring = cursorRingRef.value;
-  if (ring) {
-    ring.classList.add("is-visible");
-    const target = event.target instanceof Element ? event.target : null;
-    ring.classList.toggle(
-      "is-interactive",
-      Boolean(
-        target?.closest(
-          "a, button, input, textarea, select, [role='button'], [role='radio']",
-        ),
-      ),
-    );
+  const dx = event.clientX - lastPointerX;
+  const dy = event.clientY - lastPointerY;
+  const distance = Math.hypot(dx, dy);
+
+  if (!hasPointer) {
+    hasPointer = true;
+    pendingWake = 0;
+  } else if (distance > 0.6) {
+    pendingAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    pendingWake = Math.min(0.9, Math.max(0.14, distance / 28));
   }
+
+  lastPointerX = event.clientX;
+  lastPointerY = event.clientY;
+  pendingX = event.clientX;
+  pendingY = event.clientY;
+
+  if (!pointerRaf) pointerRaf = requestAnimationFrame(applyPointer);
+
+  clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(() => {
+    ambientRef.value?.style.setProperty("--wake-strength", "0");
+  }, 140);
 }
 
 function handlePointerDown(event: PointerEvent) {
   if (!pointerEnabled || event.pointerType === "touch") return;
-  const ring = cursorRingRef.value;
-  if (!ring) return;
-  ring.classList.add("is-pressed");
-  clearTimeout(pointerPressTimer);
-  pointerPressTimer = setTimeout(() => ring.classList.remove("is-pressed"), 180);
+  const ripple = clickRippleRef.value;
+  if (!ripple) return;
+
+  ripple.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
+  ripple.classList.remove("is-active");
+  void ripple.offsetWidth;
+  ripple.classList.add("is-active");
 }
 
 function hidePointer() {
-  cursorRingRef.value?.classList.remove("is-visible", "is-pressed", "is-interactive");
+  ambientRef.value?.style.setProperty("--wake-strength", "0");
 }
 
 onMounted(() => {
-  currentX = window.innerWidth / 2;
-  currentY = window.innerHeight / 2;
-  targetX = currentX;
-  targetY = currentY;
-  ambientRef.value?.style.setProperty("--pointer-x", `${currentX}px`);
-  ambientRef.value?.style.setProperty("--pointer-y", `${currentY}px`);
-
   pointerEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!pointerEnabled) return;
 
@@ -138,10 +134,9 @@ onMounted(() => {
   document.addEventListener("pointerleave", hidePointer);
   window.addEventListener("blur", hidePointer);
 });
-
 onBeforeUnmount(() => {
   cancelAnimationFrame(pointerRaf);
-  clearTimeout(pointerPressTimer);
+  clearTimeout(wakeTimer);
   window.removeEventListener("pointermove", handlePointerMove);
   window.removeEventListener("pointerdown", handlePointerDown);
   document.removeEventListener("pointerleave", hidePointer);
@@ -159,8 +154,10 @@ onBeforeUnmount(() => {
       <span class="site-ambient__orb site-ambient__orb--violet" />
       <span class="site-ambient__orb site-ambient__orb--orange" />
       <div class="site-ambient__pointer" />
+      <div class="site-ambient__wake" />
+      <div class="site-ambient__ripple" />
+      <div ref="clickRippleRef" class="site-ambient__click-ripple" />
     </div>
-    <div ref="cursorRingRef" class="site-cursor" aria-hidden="true" />
 
     <aside class="site-rail" aria-label="VoidCat 系统导航">
       <RouterLink to="/" class="rail-brand" aria-label="VoidCat 主页">
@@ -418,62 +415,114 @@ html:not(.dark) .site-ambient {
   will-change: transform;
 }
 
-.site-cursor {
-  position: fixed;
+.site-ambient__wake {
+  position: absolute;
   top: 0;
   left: 0;
-  z-index: 80;
-  width: 1.05rem;
-  height: 1.05rem;
-  border: 1px solid rgb(88 200 255 / 0.88);
+  width: 28rem;
+  height: 8rem;
   border-radius: 50%;
-  background: rgb(88 200 255 / 0.06);
-  box-shadow:
-    0 0 18px rgb(88 200 255 / 0.46),
-    inset 0 0 8px rgb(88 200 255 / 0.18);
-  opacity: 0;
+  background: radial-gradient(
+    ellipse at 88% 50%,
+    rgb(88 200 255 / 0.27),
+    rgb(139 108 207 / 0.13) 38%,
+    transparent 72%
+  );
+  opacity: var(--wake-strength, 0);
   pointer-events: none;
-  mix-blend-mode: screen;
-  transition:
-    width 160ms ease,
-    height 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    opacity 160ms ease;
+  mix-blend-mode: var(--ambient-blend);
+  transform: translate3d(
+      calc(var(--pointer-x) - 28rem),
+      calc(var(--pointer-y) - 4rem),
+      0
+    )
+    rotate(var(--pointer-angle, 0deg));
+  transform-origin: 100% 50%;
+  transition: opacity 120ms ease;
+  will-change: transform, opacity;
+}
+
+.site-ambient__ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 48% 52% 58% 42% / 45% 48% 52% 55%;
+  background:
+    radial-gradient(
+      ellipse at 46% 48%,
+      transparent 0 22%,
+      rgb(88 200 255 / 0.2) 24%,
+      transparent 28%
+    ),
+    radial-gradient(
+      ellipse at 53% 51%,
+      transparent 0 36%,
+      rgb(139 108 207 / 0.15) 39%,
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 0 51%,
+      rgb(255 122 54 / 0.11) 54%,
+      transparent 60%
+    );
+  -webkit-backdrop-filter: saturate(1.24) brightness(1.08) blur(0.6px);
+  backdrop-filter: saturate(1.24) brightness(1.08) blur(0.6px);
+  -webkit-mask-image: radial-gradient(circle, black 0 56%, transparent 74%);
+  mask-image: radial-gradient(circle, black 0 56%, transparent 74%);
+  opacity: 0.72;
+  pointer-events: none;
+  mix-blend-mode: var(--ambient-blend);
+  transform: translate3d(
+    calc(var(--pointer-x) - 9rem),
+    calc(var(--pointer-y) - 9rem),
+    0
+  );
   will-change: transform;
 }
 
-.site-cursor.is-visible {
-  opacity: 0.9;
+.site-ambient__click-ripple {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    transparent 0 52%,
+    rgb(88 200 255 / 0.34) 56%,
+    transparent 64%,
+    transparent 71%,
+    rgb(255 122 54 / 0.18) 75%,
+    transparent 81%
+  );
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: var(--ambient-blend);
+  will-change: transform, scale, opacity;
 }
 
-.site-cursor.is-interactive {
-  width: 1.8rem;
-  height: 1.8rem;
-  border-color: rgb(255 122 54 / 0.94);
-  box-shadow:
-    0 0 28px rgb(255 122 54 / 0.46),
-    inset 0 0 10px rgb(255 122 54 / 0.18);
+.site-ambient__click-ripple.is-active {
+  animation: water-click-ripple 760ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
 }
 
-.site-cursor.is-pressed {
-  width: 0.72rem;
-  height: 0.72rem;
-  opacity: 1;
+html:not(.dark) .site-ambient__ripple {
+  opacity: 0.52;
 }
 
-html:not(.dark) .site-cursor {
-  border-color: #0f6f96;
-  background: rgb(15 111 150 / 0.08);
-  box-shadow: 0 0 14px rgb(15 111 150 / 0.22);
-  mix-blend-mode: normal;
+@keyframes water-click-ripple {
+  0% {
+    opacity: 0.85;
+    scale: 0.2;
+  }
+  100% {
+    opacity: 0;
+    scale: 3.2;
+  }
 }
-
-html:not(.dark) .site-cursor.is-interactive {
-  border-color: #a9471d;
-  box-shadow: 0 0 20px rgb(169 71 29 / 0.22);
-}
-
 @keyframes ambient-spin {
   to {
     transform: rotate(360deg);
@@ -778,18 +827,22 @@ html:not(.dark) .site-cursor.is-interactive {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .site-cursor {
+  .site-ambient__wake,
+  .site-ambient__ripple,
+  .site-ambient__click-ripple {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .site-ambient__flow,
-  .site-ambient__orb {
+  .site-ambient__orb,
+  .site-ambient__click-ripple {
     animation: none;
   }
 
-  .site-cursor {
+  .site-ambient__wake,
+  .site-ambient__ripple {
     display: none;
   }
 
