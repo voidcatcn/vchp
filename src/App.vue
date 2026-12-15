@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { RouterLink, RouterView } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
@@ -57,11 +57,110 @@ onMounted(async () => {
 });
 
 const railLinkClass = "rail-link";
+
+const ambientRef = ref<HTMLElement | null>(null);
+const cursorRingRef = ref<HTMLElement | null>(null);
+let pointerEnabled = false;
+let pointerRaf = 0;
+let pointerPressTimer: ReturnType<typeof setTimeout> | undefined;
+let targetX = 0;
+let targetY = 0;
+let currentX = 0;
+let currentY = 0;
+
+function syncPointer() {
+  const dx = targetX - currentX;
+  const dy = targetY - currentY;
+  currentX += dx * 0.16;
+  currentY += dy * 0.16;
+
+  ambientRef.value?.style.setProperty("--pointer-x", `${currentX}px`);
+  ambientRef.value?.style.setProperty("--pointer-y", `${currentY}px`);
+
+  if (cursorRingRef.value) {
+    cursorRingRef.value.style.transform = `translate3d(${currentX}px, ${currentY}px, 0) translate(-50%, -50%)`;
+  }
+
+  if (Math.abs(dx) > 0.35 || Math.abs(dy) > 0.35) {
+    pointerRaf = requestAnimationFrame(syncPointer);
+  } else {
+    pointerRaf = 0;
+  }
+}
+
+function handlePointerMove(event: PointerEvent) {
+  if (!pointerEnabled || event.pointerType === "touch") return;
+  targetX = event.clientX;
+  targetY = event.clientY;
+  if (!pointerRaf) pointerRaf = requestAnimationFrame(syncPointer);
+
+  const ring = cursorRingRef.value;
+  if (ring) {
+    ring.classList.add("is-visible");
+    const target = event.target instanceof Element ? event.target : null;
+    ring.classList.toggle(
+      "is-interactive",
+      Boolean(
+        target?.closest(
+          "a, button, input, textarea, select, [role='button'], [role='radio']",
+        ),
+      ),
+    );
+  }
+}
+
+function handlePointerDown(event: PointerEvent) {
+  if (!pointerEnabled || event.pointerType === "touch") return;
+  const ring = cursorRingRef.value;
+  if (!ring) return;
+  ring.classList.add("is-pressed");
+  clearTimeout(pointerPressTimer);
+  pointerPressTimer = setTimeout(() => ring.classList.remove("is-pressed"), 180);
+}
+
+function hidePointer() {
+  cursorRingRef.value?.classList.remove("is-visible", "is-pressed", "is-interactive");
+}
+
+onMounted(() => {
+  currentX = window.innerWidth / 2;
+  currentY = window.innerHeight / 2;
+  targetX = currentX;
+  targetY = currentY;
+  ambientRef.value?.style.setProperty("--pointer-x", `${currentX}px`);
+  ambientRef.value?.style.setProperty("--pointer-y", `${currentY}px`);
+
+  pointerEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!pointerEnabled) return;
+
+  window.addEventListener("pointermove", handlePointerMove, { passive: true });
+  window.addEventListener("pointerdown", handlePointerDown, { passive: true });
+  document.addEventListener("pointerleave", hidePointer);
+  window.addEventListener("blur", hidePointer);
+});
+
+onBeforeUnmount(() => {
+  cancelAnimationFrame(pointerRaf);
+  clearTimeout(pointerPressTimer);
+  window.removeEventListener("pointermove", handlePointerMove);
+  window.removeEventListener("pointerdown", handlePointerDown);
+  document.removeEventListener("pointerleave", hidePointer);
+  window.removeEventListener("blur", hidePointer);
+});
 </script>
 
 <template>
   <div class="site-frame" :data-theme-preset="themePreset">
     <a href="#main-content" class="skip-link">跳到主要内容</a>
+
+    <div ref="ambientRef" class="site-ambient" aria-hidden="true">
+      <div class="site-ambient__flow" />
+      <span class="site-ambient__orb site-ambient__orb--blue" />
+      <span class="site-ambient__orb site-ambient__orb--violet" />
+      <span class="site-ambient__orb site-ambient__orb--orange" />
+      <div class="site-ambient__pointer" />
+    </div>
+    <div ref="cursorRingRef" class="site-cursor" aria-hidden="true" />
 
     <aside class="site-rail" aria-label="VoidCat 系统导航">
       <RouterLink to="/" class="rail-brand" aria-label="VoidCat 主页">
@@ -199,7 +298,204 @@ const railLinkClass = "rail-link";
 
 <style>
 .site-frame {
+  position: relative;
   min-height: 100dvh;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.site-ambient {
+  --pointer-x: 50vw;
+  --pointer-y: 50vh;
+  --ambient-blend: screen;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+html:not(.dark) .site-ambient {
+  --ambient-blend: multiply;
+  opacity: 0.48;
+}
+
+.site-ambient__flow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 130vmax;
+  height: 130vmax;
+  margin: -65vmax;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 15deg,
+    rgb(88 200 255 / 0.16) 40deg,
+    transparent 80deg,
+    rgb(139 108 207 / 0.14) 140deg,
+    transparent 190deg,
+    rgb(255 122 54 / 0.13) 235deg,
+    transparent 290deg,
+    rgb(88 200 255 / 0.12) 340deg,
+    transparent 360deg
+  );
+  -webkit-mask-image: radial-gradient(
+    circle,
+    transparent 0 28%,
+    black 42%,
+    black 58%,
+    transparent 74%
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent 0 28%,
+    black 42%,
+    black 58%,
+    transparent 74%
+  );
+  mix-blend-mode: var(--ambient-blend);
+  opacity: 0.8;
+  will-change: transform;
+  animation: ambient-spin 38s linear infinite;
+}
+
+.site-ambient__orb {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  mix-blend-mode: var(--ambient-blend);
+  will-change: transform;
+}
+
+.site-ambient__orb--blue {
+  top: -18%;
+  right: -10%;
+  width: min(46vw, 52rem);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(88 200 255 / 0.22), transparent 68%);
+  animation: ambient-float-a 22s ease-in-out infinite alternate;
+}
+
+.site-ambient__orb--violet {
+  bottom: -24%;
+  left: -14%;
+  width: min(52vw, 60rem);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(139 108 207 / 0.2), transparent 68%);
+  animation: ambient-float-b 27s ease-in-out infinite alternate;
+}
+
+.site-ambient__orb--orange {
+  top: 32%;
+  left: 46%;
+  width: min(30vw, 36rem);
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(255 122 54 / 0.15), transparent 68%);
+  animation: ambient-float-c 20s ease-in-out infinite alternate;
+}
+
+.site-ambient__pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(88 200 255 / 0.14),
+    rgb(139 108 207 / 0.07) 38%,
+    transparent 68%
+  );
+  mix-blend-mode: var(--ambient-blend);
+  transform: translate3d(
+    calc(var(--pointer-x) - 17rem),
+    calc(var(--pointer-y) - 17rem),
+    0
+  );
+  will-change: transform;
+}
+
+.site-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1px solid rgb(88 200 255 / 0.88);
+  border-radius: 50%;
+  background: rgb(88 200 255 / 0.06);
+  box-shadow:
+    0 0 18px rgb(88 200 255 / 0.46),
+    inset 0 0 8px rgb(88 200 255 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transition:
+    width 160ms ease,
+    height 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+  will-change: transform;
+}
+
+.site-cursor.is-visible {
+  opacity: 0.9;
+}
+
+.site-cursor.is-interactive {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-color: rgb(255 122 54 / 0.94);
+  box-shadow:
+    0 0 28px rgb(255 122 54 / 0.46),
+    inset 0 0 10px rgb(255 122 54 / 0.18);
+}
+
+.site-cursor.is-pressed {
+  width: 0.72rem;
+  height: 0.72rem;
+  opacity: 1;
+}
+
+html:not(.dark) .site-cursor {
+  border-color: #0f6f96;
+  background: rgb(15 111 150 / 0.08);
+  box-shadow: 0 0 14px rgb(15 111 150 / 0.22);
+  mix-blend-mode: normal;
+}
+
+html:not(.dark) .site-cursor.is-interactive {
+  border-color: #a9471d;
+  box-shadow: 0 0 20px rgb(169 71 29 / 0.22);
+}
+
+@keyframes ambient-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ambient-float-a {
+  to {
+    transform: translate3d(-4vw, 5vh, 0) scale(1.08);
+  }
+}
+
+@keyframes ambient-float-b {
+  to {
+    transform: translate3d(5vw, -4vh, 0) scale(1.06);
+  }
+}
+
+@keyframes ambient-float-c {
+  to {
+    transform: translate3d(-5vw, -5vh, 0) scale(1.12);
+  }
 }
 
 .skip-link {
@@ -392,6 +688,8 @@ const railLinkClass = "rail-link";
 }
 
 .site-main {
+  position: relative;
+  z-index: 1;
   min-height: 100dvh;
   margin-left: 10.75rem;
 }
@@ -479,7 +777,22 @@ const railLinkClass = "rail-link";
   }
 }
 
+@media (hover: none), (pointer: coarse) {
+  .site-cursor {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .site-ambient__flow,
+  .site-ambient__orb {
+    animation: none;
+  }
+
+  .site-cursor {
+    display: none;
+  }
+
   .tool-dropdown,
   .rail-link,
   .site-tools-menu__group,
