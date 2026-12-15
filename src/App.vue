@@ -17,6 +17,7 @@ import CookieConsentDialog from "@/components/CookieConsentDialog.vue";
 import { navItems } from "@/lib/nav";
 import { useBannerSettings } from "@/composables/useBannerSettings";
 import { useThemePreset } from "@/composables/useThemePreset";
+import { siteConfig } from "virtual:site-config";
 
 const THEME_KEY = "theme";
 type Theme = "dark" | "light";
@@ -55,32 +56,44 @@ onMounted(async () => {
   applyMidAutumnClass(active);
 });
 
-const desktopNavLinkClass = "site-nav__link";
+const railLinkClass = "rail-link";
 </script>
 
 <template>
   <div class="site-frame" :data-theme-preset="themePreset">
     <a href="#main-content" class="skip-link">跳到主要内容</a>
-    <header class="site-header">
-      <RouterLink to="/" class="site-brand" aria-label="VoidCat 主页">
-        <span class="site-brand__mark" aria-hidden="true">V</span>
-        <span class="site-brand__name">VoidCat</span>
+
+    <aside class="site-rail" aria-label="VoidCat 系统导航">
+      <RouterLink to="/" class="rail-brand" aria-label="VoidCat 主页">
+        <img
+          :src="siteConfig.ogImage"
+          alt="VoidCat logo"
+          class="rail-brand__logo"
+          width="48"
+          height="48"
+          decoding="async"
+        />
+        <span class="rail-brand__name">VoidCat</span>
       </RouterLink>
 
-      <nav class="site-nav" aria-label="主导航">
+      <nav class="rail-nav" aria-label="主导航">
         <template v-for="item in navItems" :key="item.to">
-          <div v-if="item.groups?.length" class="site-nav__group group">
-            <RouterLink :to="item.to" :class="desktopNavLinkClass" :aria-label="item.label">
-              <component :is="item.icon" class="size-3.5 shrink-0" />
+          <div v-if="item.groups?.length" class="rail-nav__group group">
+            <RouterLink :to="item.to" :class="railLinkClass" :aria-label="item.label">
+              <component :is="item.icon" class="size-4 shrink-0" />
               <span>{{ item.label }}</span>
             </RouterLink>
 
             <div
-              class="tool-dropdown invisible absolute top-full left-0 z-50 w-60 origin-top translate-y-1 scale-[0.98] pt-3 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:scale-100 group-focus-within:opacity-100"
+              class="tool-dropdown invisible absolute top-0 left-full z-50 w-64 origin-left translate-x-1 scale-[0.98] pl-3 opacity-0 group-hover:visible group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-x-0 group-focus-within:scale-100 group-focus-within:opacity-100"
             >
               <div class="site-tools-menu">
                 <template v-for="groupItem in item.groups" :key="groupItem.to">
-                  <RouterLink :to="groupItem.to" class="site-tools-menu__group" :aria-label="groupItem.label">
+                  <RouterLink
+                    :to="groupItem.to"
+                    class="site-tools-menu__group"
+                    :aria-label="groupItem.label"
+                  >
                     <component :is="groupItem.icon" class="size-3.5 shrink-0" />
                     {{ groupItem.label }}
                   </RouterLink>
@@ -101,19 +114,47 @@ const desktopNavLinkClass = "site-nav__link";
             </div>
           </div>
 
-          <RouterLink v-else :to="item.to" :class="desktopNavLinkClass" :aria-label="item.label">
-            <component :is="item.icon" class="size-3.5 shrink-0" />
+          <RouterLink v-else :to="item.to" :class="railLinkClass" :aria-label="item.label">
+            <component :is="item.icon" class="size-4 shrink-0" />
             <span>{{ item.label }}</span>
           </RouterLink>
         </template>
       </nav>
 
-      <div class="site-header__actions">
+      <div class="rail-system">
+        <span class="rail-system__led" aria-hidden="true" />
+        <Button
+          variant="ghost"
+          size="icon"
+          class="rail-theme-toggle"
+          :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到暗色模式'"
+          @click="toggleTheme"
+        >
+          <Sun v-if="theme === 'dark'" class="size-4" />
+          <Moon v-else class="size-4" />
+        </Button>
+      </div>
+    </aside>
+
+    <header class="site-mobile-bar">
+      <RouterLink to="/" class="mobile-brand" aria-label="VoidCat 主页">
+        <img
+          :src="siteConfig.ogImage"
+          alt="VoidCat logo"
+          class="mobile-brand__logo"
+          width="36"
+          height="36"
+          decoding="async"
+        />
+        <span>VoidCat</span>
+      </RouterLink>
+
+      <div class="site-mobile-bar__actions">
         <MobileNav />
         <Button
           variant="ghost"
           size="icon"
-          class="site-theme-toggle"
+          class="mobile-theme-toggle"
           :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到暗色模式'"
           @click="toggleTheme"
         >
@@ -123,33 +164,35 @@ const desktopNavLinkClass = "site-nav__link";
       </div>
     </header>
 
-    <div
-      v-if="
-        (nationalDayActive && isBannerVisible('national-day')) ||
-        (midAutumnActive && isBannerVisible('mid-autumn')) ||
-        (laborDayActive && isBannerVisible('labor-day'))
-      "
-      class="site-banners"
-    >
-      <NationalDayBanner
-        v-if="nationalDayActive && isBannerVisible('national-day')"
-        @close="dismissBanner('national-day')"
-      />
-      <MidAutumnBanner
-        v-if="midAutumnActive && isBannerVisible('mid-autumn')"
-        @close="dismissBanner('mid-autumn')"
-      />
-      <LaborDayBanner
-        v-if="laborDayActive && isBannerVisible('labor-day')"
-        @close="dismissBanner('labor-day')"
-      />
-    </div>
+    <div class="site-main">
+      <div
+        v-if="
+          (nationalDayActive && isBannerVisible('national-day')) ||
+          (midAutumnActive && isBannerVisible('mid-autumn')) ||
+          (laborDayActive && isBannerVisible('labor-day'))
+        "
+        class="site-banners"
+      >
+        <NationalDayBanner
+          v-if="nationalDayActive && isBannerVisible('national-day')"
+          @close="dismissBanner('national-day')"
+        />
+        <MidAutumnBanner
+          v-if="midAutumnActive && isBannerVisible('mid-autumn')"
+          @close="dismissBanner('mid-autumn')"
+        />
+        <LaborDayBanner
+          v-if="laborDayActive && isBannerVisible('labor-day')"
+          @close="dismissBanner('labor-day')"
+        />
+      </div>
 
-    <RouterView v-slot="{ Component }">
-      <Transition name="page" mode="out-in">
-        <component :is="Component" />
-      </Transition>
-    </RouterView>
+      <RouterView v-slot="{ Component }">
+        <Transition name="page" mode="out-in">
+          <component :is="Component" />
+        </Transition>
+      </RouterView>
+    </div>
 
     <CookieConsentDialog />
   </div>
@@ -171,7 +214,7 @@ const desktopNavLinkClass = "site-nav__link";
   color: var(--foreground);
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  transform: translate(-50%, -160%);
+  transform: translate(-50%, -180%);
   transition: transform 160ms ease;
 }
 
@@ -179,108 +222,120 @@ const desktopNavLinkClass = "site-nav__link";
   transform: translate(-50%, 0);
 }
 
-.site-header {
+.site-rail {
   position: fixed;
   top: 0;
-  right: 0;
+  bottom: 0;
   left: 0;
-  z-index: 50;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 2.5rem);
-  height: 4.25rem;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--background) 92%, transparent);
-  padding: 0 clamp(1rem, 4vw, 3rem);
-  backdrop-filter: blur(18px);
-}
-
-.site-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  color: var(--foreground);
-}
-
-.site-brand:focus-visible,
-.site-nav__link:focus-visible,
-.site-tools-menu__group:focus-visible,
-.site-tools-menu__item:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
-}
-
-.site-brand__mark {
-  display: grid;
-  place-items: center;
-  width: 1.85rem;
-  height: 1.85rem;
-  border: 1px solid var(--primary);
-  color: var(--primary);
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-style: italic;
-  line-height: 1;
-}
-
-.site-brand__name {
-  font-family: var(--font-display);
-  font-size: 1.12rem;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-}
-
-.site-nav {
+  z-index: 60;
   display: flex;
-  min-width: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 0.15rem;
+  width: 9.75rem;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgb(89 200 255 / 0.045), transparent 28%),
+    color-mix(in srgb, var(--background) 96%, var(--card));
+  padding: 1rem 0.8rem 0.85rem;
 }
 
-.site-nav__group {
-  position: relative;
-}
-
-.site-nav__link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 1.45rem 0.65rem;
-  color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.035em;
-  transition: color 160ms ease;
-}
-
-.site-nav__link::after {
-  position: absolute;
-  right: 0.65rem;
-  bottom: -1px;
-  left: 0.65rem;
-  height: 2px;
-  background: var(--primary);
-  content: "";
-  opacity: 0;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition:
-    opacity 160ms ease,
-    transform 160ms ease;
-}
-
-.site-nav__link:hover,
-.site-nav__link.router-link-active {
+.rail-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
   color: var(--foreground);
 }
 
-.site-nav__link.router-link-active::after {
-  opacity: 1;
-  transform: scaleX(1);
+.rail-brand__logo {
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 38%, var(--border));
+  object-fit: cover;
+  filter: saturate(0.9) contrast(1.06);
+}
+
+.rail-brand__name {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.rail-nav {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.12rem;
+  margin-top: 1.5rem;
+  overflow-y: auto;
+}
+
+.rail-nav__group {
+  position: relative;
+}
+
+.rail-link {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-left: 2px solid transparent;
+  padding: 0.62rem 0.55rem;
+  color: var(--muted-foreground);
+  font-size: 0.76rem;
+  font-weight: 650;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    padding-left 160ms ease;
+}
+
+.rail-link svg {
+  color: var(--brand-blue);
+}
+
+.rail-link:hover,
+.rail-link.router-link-active {
+  border-left-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  color: var(--foreground);
+  padding-left: 0.72rem;
+}
+
+.rail-system {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  margin-top: 0.8rem;
+  padding-top: 0.75rem;
+}
+
+.rail-system__led {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--brand-blue);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--brand-blue) 78%, transparent);
+  animation: rail-led-pulse 3.2s ease-in-out infinite;
+}
+
+.rail-theme-toggle,
+.mobile-theme-toggle {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--primary);
+  background: transparent;
+}
+
+.rail-theme-toggle:hover,
+.mobile-theme-toggle:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .site-tools-menu {
@@ -334,29 +389,28 @@ const desktopNavLinkClass = "site-nav__link";
   padding-left: 0.7rem;
 }
 
-.site-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.site-mobile-bar {
+  display: none;
 }
 
-.site-theme-toggle {
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--border);
-  border-radius: 0;
-  color: var(--primary);
-}
-
-.site-theme-toggle:hover {
-  border-color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 8%, transparent);
+.site-main {
+  min-height: 100dvh;
+  margin-left: 9.75rem;
 }
 
 .site-banners {
   display: flex;
   justify-content: center;
-  padding-top: 5rem;
+  padding-top: 0.75rem;
+}
+
+.rail-brand:focus-visible,
+.rail-link:focus-visible,
+.site-tools-menu__group:focus-visible,
+.site-tools-menu__item:focus-visible,
+.mobile-brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
 
 .tool-dropdown {
@@ -365,32 +419,86 @@ const desktopNavLinkClass = "site-nav__link";
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@media (max-width: 1023px) {
-  .site-header {
-    grid-template-columns: auto 1fr auto;
+@keyframes rail-led-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.82);
   }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
 
-  .site-nav {
+@media (max-width: 1023px) {
+  .site-rail {
     display: none;
   }
 
-  .site-brand__name {
+  .site-mobile-bar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 4rem;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    padding: 0 1rem;
+    backdrop-filter: blur(18px);
+  }
+
+  .mobile-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--foreground);
+    font-family: var(--font-sans);
     font-size: 1rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+  }
+
+  .mobile-brand__logo {
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid color-mix(in srgb, var(--brand-blue) 38%, var(--border));
+    object-fit: cover;
+  }
+
+  .site-mobile-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .site-main {
+    margin-left: 0;
+    padding-top: 4rem;
+  }
+
+  .site-banners {
+    padding-top: 0.75rem;
   }
 }
 
 @media (max-width: 420px) {
-  .site-brand__name {
+  .mobile-brand span {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rail-system__led,
   .tool-dropdown,
-  .site-nav__link,
-  .site-nav__link::after,
+  .rail-link,
   .site-tools-menu__group,
   .site-tools-menu__item {
+    animation: none;
     transition: none;
   }
 }

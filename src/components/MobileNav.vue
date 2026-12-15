@@ -48,17 +48,14 @@ const open = ref(false);
 
 <style scoped>
 .mobile-nav-trigger {
-  position: fixed;
-  top: 0.95rem;
-  right: 4.25rem;
+  position: relative;
   z-index: 60;
   width: 2.25rem;
   height: 2.25rem;
   border: 1px solid var(--border);
   border-radius: 0;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--background) 92%, transparent);
-  backdrop-filter: blur(18px);
+  color: var(--brand-blue);
+  background: transparent;
 }
 
 .mobile-nav-trigger:hover {

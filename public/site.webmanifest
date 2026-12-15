@@ -6,8 +6,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#fbfbfa",
-  "theme_color": "#343434",
+  "background_color": "#07060a",
+  "theme_color": "#07060a",
   "icons": [
     {
       "src": "https://weavatar.com/avatar/e1cad362d957b3e7a66c699453f58d6c82ab49a4f286651aed582d45356446c5?s=192",

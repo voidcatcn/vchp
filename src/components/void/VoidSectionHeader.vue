@@ -35,30 +35,30 @@ const props = withDefaults(
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  min-height: 2rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
-  padding-bottom: 0.55rem;
+  min-height: 1.9rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.45rem;
 }
 
 .void-section-header__title {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .void-section-header__icon {
   display: grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  color: var(--primary);
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--brand-blue);
 }
 
 .void-section-header h2 {
   color: var(--foreground);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 650;
-  letter-spacing: 0.08em;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
 }
 </style>

@@ -62,19 +62,28 @@ const props = withDefaults(
 <style scoped>
 .void-page-header {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 2.5rem;
+  gap: 2rem;
   width: 100%;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 1.5rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  padding: 1rem 1.15rem;
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.75rem) 0,
+    100% 0.75rem,
+    100% 100%,
+    0.75rem 100%,
+    0 calc(100% - 0.75rem)
+  );
 }
 
 .void-page-header__main {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 0.65rem;
 }
 
 .void-page-back {
@@ -83,11 +92,11 @@ const props = withDefaults(
   align-self: flex-start;
   gap: 0.35rem;
   width: fit-content;
-  color: var(--muted-foreground);
+  color: var(--brand-blue);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
   transition:
     color 160ms ease,
     transform 160ms ease;
@@ -101,8 +110,8 @@ const props = withDefaults(
 
 .void-page-header__heading {
   display: flex;
-  align-items: flex-start;
-  gap: 0.9rem;
+  align-items: center;
+  gap: 0.85rem;
   min-width: 0;
 }
 
@@ -110,11 +119,11 @@ const props = withDefaults(
   display: grid;
   flex: none;
   place-items: center;
-  width: 2.6rem;
-  height: 2.6rem;
-  margin-top: 0.35rem;
-  border: 1px solid var(--border);
-  color: var(--primary);
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 36%, var(--border));
+  background: color-mix(in srgb, var(--brand-blue) 7%, transparent);
+  color: var(--brand-blue);
 }
 
 .void-page-header__copy {
@@ -122,22 +131,22 @@ const props = withDefaults(
 }
 
 .void-page-header h1 {
-  max-width: 18ch;
+  max-width: 22ch;
   color: var(--foreground);
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 6.2vw, 6rem);
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: clamp(2.1rem, 4vw, 3.35rem);
+  font-weight: 800;
   letter-spacing: -0.035em;
-  line-height: 0.9;
+  line-height: 0.98;
   text-wrap: balance;
 }
 
 .void-page-header p {
-  max-width: 62ch;
-  margin-top: 0.9rem;
+  max-width: 65ch;
+  margin-top: 0.5rem;
   color: var(--muted-foreground);
-  font-size: clamp(0.92rem, 1.2vw, 1.02rem);
-  line-height: 1.75;
+  font-size: 0.9rem;
+  line-height: 1.65;
   text-wrap: pretty;
 }
 
@@ -146,17 +155,16 @@ const props = withDefaults(
   flex: none;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.75rem;
-  padding-bottom: 0.1rem;
+  gap: 0.6rem;
 }
 
 .void-page-header--center {
-  align-items: center;
   text-align: center;
 }
 
 .void-page-header--center .void-page-header__main {
   align-items: center;
+  width: 100%;
 }
 
 .void-page-header--center .void-page-back {
@@ -165,7 +173,6 @@ const props = withDefaults(
 
 .void-page-header--center .void-page-header__heading {
   flex-direction: column;
-  align-items: center;
 }
 
 .void-page-header--center h1,
@@ -177,7 +184,8 @@ const props = withDefaults(
   .void-page-header {
     align-items: flex-start;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 0.9rem;
+    padding: 0.95rem;
   }
 
   .void-page-header__actions {
@@ -186,13 +194,12 @@ const props = withDefaults(
   }
 
   .void-page-header__icon {
-    width: 2.2rem;
-    height: 2.2rem;
-    margin-top: 0.2rem;
+    width: 2.15rem;
+    height: 2.15rem;
   }
 
   .void-page-header h1 {
-    font-size: clamp(2.9rem, 14vw, 4.8rem);
+    font-size: clamp(1.9rem, 9vw, 2.75rem);
   }
 }
 </style>

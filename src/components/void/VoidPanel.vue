@@ -27,7 +27,7 @@ const props = withDefaults(
 const glowColor = computed(() => {
   if (props.tone === "cat") return "#ff7a36";
   if (props.tone === "violet") return "#8b6ccf";
-  return "#a99da8";
+  return "#58c8ff";
 });
 </script>
 
@@ -43,7 +43,7 @@ const glowColor = computed(() => {
     "
     :slot-class="cn('relative z-10 h-full w-full', props.contentClass)"
     :gradient-color="glowColor"
-    :gradient-opacity="0.13"
+    :gradient-opacity="0.12"
   >
     <BorderBeam
       v-if="props.beam"
@@ -51,9 +51,9 @@ const glowColor = computed(() => {
       :duration="11000"
       :border-width="1"
       color-from="var(--brand-cat)"
-      color-to="var(--brand-violet)"
+      color-to="var(--brand-blue)"
     />
-    <div :class="cn('h-full w-full', props.padded ? 'p-5 sm:p-6' : '')">
+    <div :class="cn('h-full w-full', props.padded ? 'p-4 sm:p-5' : '')">
       <slot />
     </div>
   </CardSpotlight>
@@ -61,24 +61,20 @@ const glowColor = computed(() => {
 
 <style scoped>
 .void-panel {
-  --void-panel-accent: var(--border);
+  --void-panel-accent: var(--brand-blue);
   position: relative;
   border-radius: 0;
   border-color: var(--border);
-  background: var(--card);
+  background: color-mix(in srgb, var(--card) 94%, transparent);
   box-shadow: none;
-}
-
-.void-panel::before {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 20;
-  width: 2px;
-  height: 2.6rem;
-  background: var(--void-panel-accent);
-  pointer-events: none;
-  content: "";
+  clip-path: polygon(
+    0 0,
+    calc(100% - 0.7rem) 0,
+    100% 0.7rem,
+    100% 100%,
+    0.7rem 100%,
+    0 calc(100% - 0.7rem)
+  );
 }
 
 .void-panel--cat {
@@ -90,21 +86,21 @@ const glowColor = computed(() => {
 }
 
 .void-panel--neutral {
-  --void-panel-accent: var(--border);
+  --void-panel-accent: var(--brand-blue);
 }
 
 .void-panel--interactive {
   transition:
-    border-color 180ms ease,
-    background-color 180ms ease,
-    transform 180ms ease;
+    border-color 170ms ease,
+    background-color 170ms ease,
+    transform 170ms ease;
 }
 
 .void-panel--interactive:hover,
 .void-panel--interactive:focus-within {
-  border-color: color-mix(in srgb, var(--void-panel-accent) 62%, var(--border));
+  border-color: color-mix(in srgb, var(--void-panel-accent) 64%, var(--border));
   background: color-mix(in srgb, var(--card) 94%, var(--void-panel-accent));
-  transform: translateX(3px);
+  transform: translateY(-2px);
 }
 
 @media (prefers-reduced-motion: reduce) {

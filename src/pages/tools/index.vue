@@ -23,27 +23,56 @@ useSeo({
       :icon="Wrench"
     />
 
-    <!-- 工具分组卡片：加密 / 转换 / 网络 / 开发 / 其他 / 加速 -->
-    <div class="grid w-full gap-4 sm:grid-cols-2">
+    <!-- 工具模块甲板：首组双行，其后按密度错落排列 -->
+    <div class="tool-deck">
       <VoidPanel
-        v-for="group in toolGroups"
+        v-for="(group, index) in toolGroups"
         :key="group.to"
         tone="violet"
         interactive
         :padded="false"
+        :class="[
+          index === 0
+            ? 'sm:col-span-2 lg:col-span-7 lg:row-span-2'
+            : index < 3
+              ? 'lg:col-span-5'
+              : 'lg:col-span-4',
+        ]"
       >
-        <RouterLink :to="group.to" class="tool-group-card group">
+        <RouterLink
+          :to="group.to"
+          class="tool-group-card group"
+          :class="index === 0 ? 'tool-group-card--feature' : ''"
+        >
+          <span
+            v-if="index === 0"
+            class="tool-group-card__ghost"
+            aria-hidden="true"
+          >
+            <component :is="group.icon" class="size-full" />
+          </span>
           <div class="flex items-center justify-between">
             <span class="tool-group-card__icon">
-              <component :is="group.icon" class="size-5" />
+              <component
+                :is="group.icon"
+                :class="index === 0 ? 'size-7' : 'size-5'"
+              />
             </span>
             <ArrowRight
               class="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[var(--brand-cat)]"
             />
           </div>
           <div class="flex flex-col gap-1">
-            <span class="text-base font-semibold tracking-tight">{{ group.label }}</span>
-            <span class="text-sm leading-6 text-muted-foreground">
+            <span
+              class="font-semibold tracking-tight"
+              :class="index === 0 ? 'text-2xl' : 'text-base'"
+            >
+              {{ group.label }}
+            </span>
+            <span
+              class="leading-6 text-muted-foreground"
+              :class="index === 0 ? 'max-w-md text-sm' : 'text-sm'"
+            >
               {{ group.description }}
             </span>
           </div>
@@ -54,14 +83,40 @@ useSeo({
 </template>
 
 <style scoped>
+.tool-deck {
+  display: grid;
+  grid-auto-rows: minmax(11rem, auto);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
 .tool-group-card {
+  position: relative;
   display: flex;
-  min-height: 12.5rem;
+  min-height: 11rem;
   height: 100%;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.4rem;
-  padding: 1.25rem;
+  gap: 1.2rem;
+  padding: 1.15rem;
+}
+
+.tool-group-card--feature {
+  min-height: 22.8rem;
+  overflow: hidden;
+  padding: 1.4rem;
+}
+
+.tool-group-card__ghost {
+  position: absolute;
+  top: 50%;
+  right: 1.5rem;
+  width: 10rem;
+  height: 10rem;
+  color: var(--brand-blue);
+  opacity: 0.075;
+  pointer-events: none;
+  transform: translateY(-50%) rotate(-8deg);
 }
 
 .tool-group-card__icon {
@@ -69,9 +124,29 @@ useSeo({
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid color-mix(in srgb, var(--brand-violet) 30%, var(--border));
-  border-radius: 0;
-  background: color-mix(in srgb, var(--brand-violet) 9%, transparent);
-  color: var(--brand-violet);
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 34%, var(--border));
+  background: color-mix(in srgb, var(--brand-blue) 7%, transparent);
+  color: var(--brand-blue);
+}
+
+.tool-group-card--feature .tool-group-card__icon {
+  width: 4rem;
+  height: 4rem;
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+  color: var(--primary);
+}
+
+@media (max-width: 1023px) {
+  .tool-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .tool-deck {
+    grid-auto-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>
