@@ -17,7 +17,7 @@ const props = withDefaults(
   {
     class: "",
     contentClass: "",
-    tone: "violet",
+    tone: "neutral",
     padded: true,
     interactive: false,
     beam: false,
@@ -25,9 +25,9 @@ const props = withDefaults(
 );
 
 const glowColor = computed(() => {
-  if (props.tone === "cat") return "#f2a35b";
-  if (props.tone === "neutral") return "#b9a9c1";
-  return "#9b7bf7";
+  if (props.tone === "cat") return "#ff7a36";
+  if (props.tone === "violet") return "#8b6ccf";
+  return "#a99da8";
 });
 </script>
 
@@ -43,13 +43,13 @@ const glowColor = computed(() => {
     "
     :slot-class="cn('relative z-10 h-full w-full', props.contentClass)"
     :gradient-color="glowColor"
-    :gradient-opacity="0.2"
+    :gradient-opacity="0.13"
   >
     <BorderBeam
       v-if="props.beam"
-      :size="240"
-      :duration="9000"
-      :border-width="1.25"
+      :size="220"
+      :duration="11000"
+      :border-width="1"
       color-from="var(--brand-cat)"
       color-to="var(--brand-violet)"
     />
@@ -61,46 +61,22 @@ const glowColor = computed(() => {
 
 <style scoped>
 .void-panel {
-  --void-panel-accent: var(--brand-violet);
+  --void-panel-accent: var(--border);
   position: relative;
-  border-color: color-mix(in srgb, var(--void-panel-accent) 24%, var(--border));
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--card) 88%, transparent),
-      color-mix(in srgb, var(--brand-void) 13%, var(--card))
-    );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.06),
-    0 28px 90px -58px color-mix(in srgb, var(--void-panel-accent) 72%, transparent);
+  border-radius: 0;
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow: none;
 }
 
 .void-panel::before {
   position: absolute;
   top: 0;
-  right: 1.35rem;
+  left: 0;
   z-index: 20;
-  width: 3.5rem;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--void-panel-accent) 82%, transparent)
-  );
-  pointer-events: none;
-  content: "";
-}
-
-.void-panel::after {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
-  z-index: 20;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
+  width: 2px;
+  height: 2.6rem;
   background: var(--void-panel-accent);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--void-panel-accent) 76%, transparent);
   pointer-events: none;
   content: "";
 }
@@ -109,24 +85,26 @@ const glowColor = computed(() => {
   --void-panel-accent: var(--brand-cat);
 }
 
+.void-panel--violet {
+  --void-panel-accent: var(--brand-violet);
+}
+
 .void-panel--neutral {
-  --void-panel-accent: var(--muted-foreground);
+  --void-panel-accent: var(--border);
 }
 
 .void-panel--interactive {
   transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease,
-    transform 200ms ease;
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
 }
 
 .void-panel--interactive:hover,
 .void-panel--interactive:focus-within {
-  border-color: color-mix(in srgb, var(--void-panel-accent) 58%, var(--border));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 34px 100px -54px color-mix(in srgb, var(--void-panel-accent) 84%, transparent);
-  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--void-panel-accent) 62%, var(--border));
+  background: color-mix(in srgb, var(--card) 94%, var(--void-panel-accent));
+  transform: translateX(3px);
 }
 
 @media (prefers-reduced-motion: reduce) {

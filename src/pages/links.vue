@@ -81,6 +81,7 @@ const addSteps = [
       <template #actions>
         <ShimmerButton
           class="!text-[#1c0f06]"
+          border-radius="0"
           background="var(--brand-cat)"
           shimmer-color="rgba(255,255,255,.72)"
           @click="addDialogOpen = true"
@@ -157,7 +158,7 @@ const addSteps = [
             class="flex items-start gap-3"
           >
             <span
-              class="flex size-6 shrink-0 items-center justify-center rounded-full border border-[color-mix(in_srgb,var(--brand-cat)_32%,var(--border))] bg-[color-mix(in_srgb,var(--brand-cat)_10%,transparent)] text-xs font-semibold text-[var(--brand-cat)]"
+              class="flex size-6 shrink-0 items-center justify-center rounded-none border border-[color-mix(in_srgb,var(--brand-cat)_32%,var(--border))] bg-[color-mix(in_srgb,var(--brand-cat)_10%,transparent)] text-xs font-semibold text-[var(--brand-cat)]"
             >
               {{ index + 1 }}
             </span>
@@ -214,7 +215,7 @@ const addSteps = [
   height: 2.75rem;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--brand-violet) 24%, var(--border));
-  border-radius: 0.85rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--brand-violet) 9%, transparent);
   color: var(--brand-violet);
 }

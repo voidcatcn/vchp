@@ -204,7 +204,7 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
                 {{ opt.name }}
                 <span
                   v-if="themePreset === opt.id"
-                  class="size-1.5 rounded-full bg-[var(--brand-cat)]"
+                  class="size-1.5 rounded-none bg-[var(--brand-cat)]"
                   aria-hidden="true"
                 />
               </span>
@@ -394,7 +394,7 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  border-radius: 0.75rem;
+  border-radius: 0;
   padding: 0.65rem 0.5rem;
   transition: background-color 150ms ease;
 }
@@ -410,7 +410,7 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
   align-items: center;
   gap: 0.55rem;
   border: 1px solid;
-  border-radius: 0.9rem;
+  border-radius: 0;
   padding: 0.9rem 0.65rem;
   text-align: center;
   transition:
@@ -429,7 +429,7 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
   height: 0.4rem;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  border-radius: 999px;
+  border-radius: 0;
 }
 
 @media (max-width: 520px) {

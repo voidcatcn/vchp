@@ -70,7 +70,7 @@ useSeo({
   width: 2.5rem;
   height: 2.5rem;
   border: 1px solid color-mix(in srgb, var(--brand-violet) 30%, var(--border));
-  border-radius: 0.85rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--brand-violet) 9%, transparent);
   color: var(--brand-violet);
 }

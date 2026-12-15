@@ -235,7 +235,7 @@ onBeforeUnmount(() => {
 
     <div class="grid w-full gap-4 lg:grid-cols-[1.35fr_0.9fr]">
       <section
-        class="relative overflow-hidden rounded-3xl border border-[color-mix(in_srgb,var(--brand-violet)_32%,transparent)] bg-[#0d0715] p-5 text-white shadow-2xl"
+        class="relative overflow-hidden border border-border bg-card p-5 text-card-foreground"
       >
         <BorderBeam
           :size="260"
@@ -245,9 +245,6 @@ onBeforeUnmount(() => {
           color-to="var(--brand-violet)"
         />
       >
-        <div
-          class="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-[color-mix(in_srgb,var(--brand-violet)_20%,transparent)] blur-3xl"
-        />
         <div class="relative flex flex-col gap-4">
           <div class="flex items-start justify-between gap-4">
             <div>
@@ -258,13 +255,13 @@ onBeforeUnmount(() => {
                 Epic Games · Free Now
               </div>
               <h2 class="text-2xl font-semibold">本周免费游戏</h2>
-              <p class="mt-1 text-sm text-white/55">领取后永久入库，别错过限时窗口。</p>
+              <p class="mt-1 text-sm text-muted-foreground">领取后永久入库，别错过限时窗口。</p>
             </div>
             <a
               href="https://store.epicgames.com/zh-CN/free-games"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+              class="inline-flex shrink-0 items-center gap-1 rounded-none border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               免费游戏页
               <ArrowUpRight class="size-3.5" aria-hidden="true" />
@@ -286,13 +283,13 @@ onBeforeUnmount(() => {
               :href="epicLink(game)"
               target="_blank"
               rel="noopener noreferrer"
-              class="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--brand-cat)_45%,transparent)] hover:bg-white/[0.09]"
+              class="group overflow-hidden rounded-none border border-border bg-muted/55 transition-[background-color,border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[color-mix(in_srgb,var(--brand-cat)_45%,transparent)] hover:bg-muted/80"
               :class="
                 visibleEpicGames.length === 1 ? 'sm:grid sm:grid-cols-[1.15fr_1fr]' : ''
               "
             >
               <div
-                class="relative aspect-video overflow-hidden bg-white/5"
+                class="relative aspect-video overflow-hidden bg-muted"
                 :class="
                   visibleEpicGames.length === 1
                     ? 'sm:aspect-auto sm:h-full sm:min-h-52'
@@ -309,16 +306,16 @@ onBeforeUnmount(() => {
                 />
                 <div
                   v-else
-                  class="flex size-full items-center justify-center text-white/35"
+                  class="flex size-full items-center justify-center text-muted-foreground/60"
                 >
                   <Gift class="size-8" aria-hidden="true" />
                 </div>
                 <span
-                  class="absolute top-2.5 left-2.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                  class="absolute top-2.5 left-2.5 rounded-none px-2.5 py-1 text-[11px] font-bold"
                   :class="
                     game.status === 'active'
                       ? 'bg-[var(--brand-cat)] text-[#1c0f06]'
-                      : 'bg-white/15 text-white/80 backdrop-blur'
+                      : 'bg-white/15 text-muted-foreground backdrop-blur'
                   "
                 >
                   {{ game.status === "active" ? "免费领取中" : "即将免费" }}
@@ -329,12 +326,12 @@ onBeforeUnmount(() => {
                 :class="visibleEpicGames.length === 1 ? 'sm:justify-center sm:p-5' : ''"
               >
                 <h3 class="line-clamp-1 text-sm font-semibold">{{ game.title }}</h3>
-                <div class="flex items-center gap-2 text-xs text-white/50">
+                <div class="flex items-center gap-2 text-xs text-muted-foreground">
                   <Clock3 class="size-3.5 shrink-0" aria-hidden="true" />
                   <span>{{ promoLabel(game) }}</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs text-white/45">
+                  <span class="text-xs text-muted-foreground/80">
                     原价
                     <span class="line-through">
                       {{ formatPrice(game.originalPrice, game.currency) }}
@@ -358,16 +355,16 @@ onBeforeUnmount(() => {
             <div
               v-for="index in 2"
               :key="index"
-              class="h-56 animate-pulse rounded-2xl border border-white/10 bg-white/[0.05]"
+              class="h-56 animate-pulse rounded-none border border-border bg-muted/40"
             />
           </div>
 
           <div
             v-else
-            class="flex min-h-48 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] text-center"
+            class="flex min-h-48 flex-col items-center justify-center gap-2 rounded-none border border-dashed border-border bg-white/[0.03] text-center"
           >
-            <Gift class="size-6 text-white/30" aria-hidden="true" />
-            <p class="text-sm text-white/60">当前暂无 Epic 免费游戏</p>
+            <Gift class="size-6 text-muted-foreground/55" aria-hidden="true" />
+            <p class="text-sm text-muted-foreground">当前暂无 Epic 免费游戏</p>
             <a
               href="https://store.epicgames.com/zh-CN/free-games"
               target="_blank"
@@ -381,11 +378,8 @@ onBeforeUnmount(() => {
       </section>
 
       <section
-        class="relative overflow-hidden rounded-3xl border border-[color-mix(in_srgb,var(--brand-cat)_28%,transparent)] bg-[#120c08] p-5 text-white shadow-2xl"
+        class="relative overflow-hidden border border-border bg-card p-5 text-card-foreground"
       >
-        <div
-          class="pointer-events-none absolute -right-16 -bottom-20 size-64 rounded-full bg-[color-mix(in_srgb,var(--brand-cat)_17%,transparent)] blur-3xl"
-        />
         <div class="relative flex h-full flex-col gap-4">
           <div class="flex items-start justify-between gap-3">
             <div>
@@ -401,17 +395,17 @@ onBeforeUnmount(() => {
           </div>
 
           <template v-if="data.minecraft">
-            <div class="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+            <div class="rounded-none border border-border bg-muted/55 p-4">
               <div class="flex items-end justify-between gap-3">
                 <div>
-                  <span class="text-xs text-white/45">正式版</span>
+                  <span class="text-xs text-muted-foreground/80">正式版</span>
                   <div
                     class="mt-1 text-4xl font-semibold tracking-tight text-[var(--brand-cat-soft)]"
                   >
                     {{ data.minecraft.release.id }}
                   </div>
                 </div>
-                <span class="mb-1 inline-flex items-center gap-1 text-xs text-white/45">
+                <span class="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground/80">
                   <Clock3 class="size-3.5" aria-hidden="true" />
                   {{ formatDate(data.minecraft.release.releaseTime) }}
                 </span>
@@ -419,20 +413,20 @@ onBeforeUnmount(() => {
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="rounded-xl border border-white/10 bg-black/10 p-3">
-                <span class="text-[11px] text-white/40">开发版</span>
-                <p class="mt-1 truncate text-sm font-semibold text-white/85">
+              <div class="rounded-none border border-border bg-background/45 p-3">
+                <span class="text-[11px] text-muted-foreground/75">开发版</span>
+                <p class="mt-1 truncate text-sm font-semibold text-foreground">
                   {{ data.minecraft.snapshot.id }}
                 </p>
               </div>
-              <div class="rounded-xl border border-white/10 bg-black/10 p-3">
-                <span class="text-[11px] text-white/40">版本类型</span>
-                <p class="mt-1 text-sm font-semibold text-white/85">Java Edition</p>
+              <div class="rounded-none border border-border bg-background/45 p-3">
+                <span class="text-[11px] text-muted-foreground/75">版本类型</span>
+                <p class="mt-1 text-sm font-semibold text-foreground">Java Edition</p>
               </div>
             </div>
 
             <div v-if="data.minecraft.recentReleases.length" class="flex flex-col gap-2">
-              <span class="flex items-center gap-1.5 text-[11px] text-white/40">
+              <span class="flex items-center gap-1.5 text-[11px] text-muted-foreground/75">
                 <History class="size-3.5" aria-hidden="true" />
                 最近正式版
               </span>
@@ -440,7 +434,7 @@ onBeforeUnmount(() => {
                 <span
                   v-for="version in data.minecraft.recentReleases"
                   :key="version.id"
-                  class="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1 text-xs text-white/60"
+                  class="rounded-none border border-border bg-muted/40 px-2.5 py-1 text-xs text-muted-foreground"
                 >
                   {{ version.id }}
                 </span>
@@ -451,7 +445,7 @@ onBeforeUnmount(() => {
               href="https://www.minecraft.net/zh-hans/download"
               target="_blank"
               rel="noopener noreferrer"
-              class="mt-auto inline-flex items-center justify-center gap-1.5 rounded-xl border border-[color-mix(in_srgb,var(--brand-cat)_30%,transparent)] bg-[color-mix(in_srgb,var(--brand-cat)_10%,transparent)] px-3 py-2.5 text-sm font-medium text-[var(--brand-cat-soft)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-cat)_16%,transparent)]"
+              class="mt-auto inline-flex items-center justify-center gap-1.5 rounded-none border border-[color-mix(in_srgb,var(--brand-cat)_30%,transparent)] bg-[color-mix(in_srgb,var(--brand-cat)_10%,transparent)] px-3 py-2.5 text-sm font-medium text-[var(--brand-cat-soft)] transition-colors hover:bg-[color-mix(in_srgb,var(--brand-cat)_16%,transparent)]"
             >
               前往 Minecraft 下载页
               <ArrowUpRight class="size-4" aria-hidden="true" />
@@ -462,20 +456,20 @@ onBeforeUnmount(() => {
             v-else-if="status.minecraft === 'loading'"
             class="flex flex-1 animate-pulse flex-col gap-3"
           >
-            <div class="h-28 rounded-2xl bg-white/[0.06]" />
+            <div class="h-28 rounded-none bg-muted/55" />
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="h-16 rounded-xl bg-white/[0.05]" />
-              <div class="h-16 rounded-xl bg-white/[0.05]" />
+              <div class="h-16 rounded-none bg-muted/40" />
+              <div class="h-16 rounded-none bg-muted/40" />
             </div>
-            <div class="mt-auto h-10 rounded-xl bg-white/[0.05]" />
+            <div class="mt-auto h-10 rounded-none bg-muted/40" />
           </div>
 
           <div
             v-else
-            class="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.03] p-5 text-center"
+            class="flex flex-1 flex-col items-center justify-center gap-2 rounded-none border border-dashed border-border bg-white/[0.03] p-5 text-center"
           >
-            <Boxes class="size-6 text-white/30" aria-hidden="true" />
-            <p class="text-sm text-white/60">版本信息暂时不可用</p>
+            <Boxes class="size-6 text-muted-foreground/55" aria-hidden="true" />
+            <p class="text-sm text-muted-foreground">版本信息暂时不可用</p>
             <Button
               type="button"
               class="text-xs text-[var(--brand-cat)] underline-offset-4 hover:underline"
@@ -512,12 +506,12 @@ onBeforeUnmount(() => {
         <div
           v-for="index in 6"
           :key="index"
-          class="h-64 animate-pulse rounded-2xl border border-border bg-card"
+          class="h-64 animate-pulse rounded-none border border-border bg-card"
         />
       </div>
       <div
         v-else
-        class="flex min-h-36 items-center justify-center rounded-2xl border border-dashed border-border bg-card/40 text-sm text-muted-foreground"
+        class="flex min-h-36 items-center justify-center rounded-none border border-dashed border-border bg-card/40 text-sm text-muted-foreground"
       >
         暂无 Steam 新品数据
       </div>
@@ -550,12 +544,12 @@ onBeforeUnmount(() => {
         <div
           v-for="index in 6"
           :key="index"
-          class="h-64 animate-pulse rounded-2xl border border-border bg-card"
+          class="h-64 animate-pulse rounded-none border border-border bg-card"
         />
       </div>
       <div
         v-else
-        class="flex min-h-36 items-center justify-center rounded-2xl border border-dashed border-border bg-card/40 text-sm text-muted-foreground"
+        class="flex min-h-36 items-center justify-center rounded-none border border-dashed border-border bg-card/40 text-sm text-muted-foreground"
       >
         暂无 Steam 特惠数据
       </div>

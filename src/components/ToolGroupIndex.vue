@@ -77,7 +77,7 @@ useSeo({
   width: 2.4rem;
   height: 2.4rem;
   border: 1px solid color-mix(in srgb, var(--brand-cat) 30%, var(--border));
-  border-radius: 0.8rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--brand-cat) 9%, transparent);
   color: var(--brand-cat);
 }

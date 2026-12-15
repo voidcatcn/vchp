@@ -105,7 +105,7 @@ const cards = computed(() =>
               <span v-if="card.topTier" class="text-muted-foreground/60">·</span>
               <span
                 v-if="card.topTier"
-                class="rounded-full border px-2 py-0.5 font-medium"
+                class="rounded-none border px-2 py-0.5 font-medium"
                 :class="card.topTier.badgeClass"
               >
                 {{ card.topTier.label }}
@@ -140,7 +140,7 @@ const cards = computed(() =>
   width: 2.35rem;
   height: 2.35rem;
   border: 1px solid color-mix(in srgb, var(--brand-violet) 28%, var(--border));
-  border-radius: 0.8rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--brand-violet) 9%, transparent);
   color: var(--brand-violet);
 }

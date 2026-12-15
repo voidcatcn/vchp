@@ -1,11 +1,8 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import AuroraBackground from "@/components/inspira/AuroraBackground.vue";
+import { ArrowUpRight } from "@lucide/vue";
 import BorderBeam from "@/components/inspira/BorderBeam.vue";
-import Meteors from "@/components/inspira/Meteors.vue";
 import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
-import VoidCatMark from "@/components/void/VoidCatMark.vue";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
 import { pickTopRecommendedTools } from "@/lib/tool-recommendation";
@@ -23,368 +20,281 @@ useSeo({
 </script>
 
 <template>
-  <main class="home-void w-full">
-    <AuroraBackground class="home-hero min-h-[100dvh] h-auto">
-      <Meteors :count="14" class="home-meteors" />
+  <main id="main-content" class="home-void home-editorial">
+    <section class="home-layout">
+      <div class="home-copy">
+        <span class="home-rule" aria-hidden="true" />
 
-      <div class="home-layout">
-        <section class="home-copy">
-          <div class="home-brand-mark" aria-hidden="true">
-            <VoidCatMark animated />
-          </div>
-          <h1 class="home-name">{{ siteConfig.name }}</h1>
-          <p class="home-motto">开源即自由，自由即万物</p>
+        <h1
+          class="home-title"
+          :aria-label="siteConfig.name"
+          data-void="Void"
+          data-cat="Cat"
+        />
 
-          <CardSpotlight
-            class="guess-panel border-border/70 bg-card/75 text-foreground dark:bg-card/75"
-            slot-class="h-full w-full"
-            :gradient-color="'#f2a35b'"
-            :gradient-opacity="0.16"
-          >
-            <section class="guess-content" aria-labelledby="guess-title">
-              <h2 id="guess-title" class="guess-title">
-                <VoidCatMark class="guess-title__mark" />
-                <span>猜你想用</span>
-              </h2>
-              <ol class="guess-list">
-                <li v-for="tool in recommendedTools" :key="tool.to">
-                  <RouterLink :to="tool.to" class="guess-item">
-                    <component :is="tool.icon" class="size-4 shrink-0" />
-                    <span>{{ tool.label }}</span>
-                  </RouterLink>
-                </li>
-              </ol>
-            </section>
-          </CardSpotlight>
-        </section>
+        <p class="home-motto">开源即自由，自由即万物</p>
 
-        <section class="home-portrait" aria-label="头像">
-          <div class="home-portrait-frame">
-            <span class="home-portrait-orbit" aria-hidden="true" />
-            <BorderBeam
-              :size="320"
-              :duration="7200"
-              :border-width="1.5"
-              color-from="var(--brand-cat)"
-              color-to="var(--brand-violet)"
-            />
-            <Avatar class="home-avatar">
-              <AvatarImage
-                :src="avatarSrc"
-                :alt="`${siteConfig.name} 头像`"
-                loading="eager"
-                decoding="async"
-                fetchpriority="high"
-                width="512"
-                height="512"
-              />
-              <AvatarFallback>VC</AvatarFallback>
-            </Avatar>
-          </div>
-        </section>
+        <CardSpotlight
+          class="guess-panel rounded-none border border-border bg-card text-foreground"
+          slot-class="h-full w-full"
+          :gradient-color="'#ff7a36'"
+          :gradient-opacity="0.11"
+        >
+          <section class="guess-content" aria-labelledby="guess-title">
+            <h2 id="guess-title" class="guess-title">猜你想用</h2>
+            <ol class="guess-list">
+              <li v-for="tool in recommendedTools" :key="tool.to">
+                <RouterLink :to="tool.to" class="guess-item">
+                  <component :is="tool.icon" class="size-4 shrink-0" />
+                  <span>{{ tool.label }}</span>
+                  <ArrowUpRight class="guess-item__arrow size-3.5" aria-hidden="true" />
+                </RouterLink>
+              </li>
+            </ol>
+          </section>
+        </CardSpotlight>
       </div>
-    </AuroraBackground>
+
+      <div class="home-art">
+        <div class="portrait-frame">
+          <BorderBeam
+            :size="240"
+            :duration="12000"
+            :border-width="1"
+            color-from="var(--brand-cat)"
+            color-to="var(--brand-violet)"
+          />
+          <img
+            :src="avatarSrc"
+            :alt="`${siteConfig.name} 头像`"
+            class="home-avatar portrait-image"
+            loading="eager"
+            decoding="async"
+            fetchpriority="high"
+            width="512"
+            height="512"
+          />
+        </div>
+      </div>
+    </section>
   </main>
 </template>
 
 <style scoped>
-.home-void {
-  --brand-cat: #f2a35b;
-  --brand-cat-soft: #ffd19a;
-  --brand-violet: #9b7bf7;
-  --brand-void: #12091f;
+.home-editorial {
+  width: 100%;
   overflow-x: clip;
 }
 
-.home-hero {
-  position: relative;
-}
-
-.home-meteors {
-  opacity: 0.5;
-  background-color: var(--brand-cat);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
-  mask-image: linear-gradient(to bottom, black 0 70%, transparent 100%);
-}
-
-.home-meteors::before {
-  background-image: linear-gradient(to right, var(--brand-cat), transparent);
-}
-
 .home-layout {
-  position: relative;
-  z-index: 10;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.9fr);
+  grid-template-columns: minmax(0, 1.08fr) minmax(20rem, 0.72fr);
   align-items: center;
-  gap: clamp(3rem, 7vw, 8rem);
-  width: min(100%, 1240px);
+  gap: clamp(3rem, 8vw, 8rem);
+  width: min(100%, 1320px);
   min-height: 100dvh;
   margin-inline: auto;
-  padding: clamp(2rem, 5vw, 5rem) clamp(2rem, 5vw, 5rem) clamp(7rem, 11vh, 9rem);
+  padding: 7rem clamp(1rem, 4vw, 3rem) 4rem;
   box-sizing: border-box;
 }
 
 .home-copy {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   align-items: flex-start;
-  min-width: 0;
 }
 
-.home-brand-mark {
-  display: grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  margin-bottom: 1.35rem;
-  border: 1px solid color-mix(in srgb, var(--brand-cat) 38%, transparent);
-  border-radius: 0.95rem;
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--brand-cat) 15%, transparent),
-      color-mix(in srgb, var(--brand-violet) 18%, transparent)
-    ),
-    color-mix(in srgb, var(--card) 64%, transparent);
-  color: var(--brand-cat-soft);
-  box-shadow:
-    0 0 0 0.3rem color-mix(in srgb, var(--brand-violet) 7%, transparent),
-    0 22px 60px -34px var(--brand-cat);
+.home-rule {
+  width: 4.5rem;
+  height: 2px;
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  background: var(--primary);
 }
 
-.home-brand-mark :deep(svg) {
-  width: 1.65rem;
-  height: 1.65rem;
+.home-title {
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: clamp(4.6rem, 9vw, 6rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 0.74;
 }
 
-.home-name {
-  max-width: 100%;
-  background: linear-gradient(
-    112deg,
-    var(--foreground) 10%,
-    color-mix(in srgb, var(--brand-cat-soft) 78%, var(--foreground)) 58%,
-    color-mix(in srgb, var(--brand-violet) 70%, var(--foreground))
-  );
-  background-clip: text;
-  color: transparent;
-  font-size: clamp(4.5rem, 10vw, 9.5rem);
-  font-weight: 700;
-  letter-spacing: -0.085em;
-  line-height: 0.82;
-  text-wrap: balance;
+.home-title::before {
+  color: var(--foreground);
+  content: attr(data-void);
+}
+
+.home-title::after {
+  color: var(--primary);
+  content: attr(data-cat);
+  font-style: italic;
 }
 
 .home-motto {
-  position: relative;
-  margin-top: clamp(1.2rem, 2.4vw, 2.1rem);
-  padding-left: 1rem;
+  width: min(100%, 34rem);
+  margin-top: clamp(2rem, 4vw, 3.2rem);
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
   color: var(--muted-foreground);
-  font-size: clamp(1.05rem, 1.7vw, 1.55rem);
+  font-family: var(--font-mono);
+  font-size: clamp(0.78rem, 1vw, 0.9rem);
   font-weight: 500;
-  letter-spacing: 0.02em;
-}
-
-.home-motto::before {
-  position: absolute;
-  top: 0.28em;
-  bottom: 0.28em;
-  left: 0;
-  width: 2px;
-  border-radius: 999px;
-  background: linear-gradient(var(--brand-cat), var(--brand-violet));
-  content: "";
+  letter-spacing: 0.06em;
 }
 
 .guess-panel {
-  width: min(100%, 420px);
-  margin-top: clamp(3.5rem, 9vh, 8rem);
-  border-radius: 1.25rem;
+  width: min(100%, 30rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  border-radius: 0;
 }
 
 .guess-content {
-  padding: 1.2rem;
+  padding: 1.15rem;
 }
 
 .guess-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  color: var(--brand-cat);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.guess-title__mark {
-  width: 1.1rem;
-  height: 1.1rem;
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
 }
 
 .guess-list {
-  display: grid;
-  gap: 0.35rem;
-  margin-top: 0.8rem;
+  margin-top: 0.75rem;
+}
+
+.guess-list li {
+  border-top: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+}
+
+.guess-list li:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
 }
 
 .guess-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0.7rem;
-  border-radius: 0.8rem;
-  padding: 0.72rem 0.8rem;
+  gap: 0.65rem;
+  padding: 0.78rem 0.15rem;
   color: var(--muted-foreground);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   font-weight: 600;
   transition:
-    background-color 180ms ease,
-    color 180ms ease,
-    transform 180ms ease;
+    color 160ms ease,
+    padding-left 160ms ease,
+    background-color 160ms ease;
+}
+
+.guess-item__arrow {
+  opacity: 0.45;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
 }
 
 .guess-item:hover,
 .guess-item:focus-visible {
-  background: color-mix(in srgb, var(--brand-cat) 12%, transparent);
-  color: var(--brand-cat-soft);
-  transform: translateX(2px);
+  padding-left: 0.45rem;
+  color: var(--primary);
 }
 
-.home-portrait {
+.guess-item:hover .guess-item__arrow,
+.guess-item:focus-visible .guess-item__arrow {
+  opacity: 1;
+  transform: translate(2px, -2px);
+}
+
+.home-art {
   display: flex;
+  min-width: 0;
   align-items: center;
   justify-content: center;
-  min-width: 0;
 }
 
-.home-portrait-frame {
+.portrait-frame {
   position: relative;
-  z-index: 1;
-  width: min(38vw, 500px);
-  aspect-ratio: 1;
-  padding: clamp(0.55rem, 1vw, 0.9rem);
-  border: 1px solid color-mix(in srgb, var(--brand-cat) 46%, transparent);
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      circle at 32% 22%,
-      color-mix(in srgb, var(--brand-cat) 24%, transparent),
-      transparent 38%
-    ),
-    color-mix(in srgb, var(--card) 70%, transparent);
-  box-shadow:
-    0 0 0 10px color-mix(in srgb, var(--brand-void) 22%, transparent),
-    0 36px 100px -40px color-mix(in srgb, var(--brand-violet) 58%, transparent),
-    inset 0 1px 0 rgb(255 255 255 / 0.22);
-  isolation: isolate;
+  width: min(100%, 28rem);
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 0.65rem;
 }
 
-.home-portrait-frame::before {
+.portrait-frame::before {
   position: absolute;
-  inset: 13%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    color-mix(in srgb, var(--brand-cat) 24%, transparent),
-    transparent 70%
-  );
-  filter: blur(22px);
+  top: 2.5rem;
+  bottom: 2.5rem;
+  left: -0.85rem;
+  width: 2px;
+  background: var(--primary);
   content: "";
 }
 
-
-.home-portrait-orbit {
+.portrait-frame::after {
   position: absolute;
-  inset: -2.1rem;
-  z-index: 0;
-  border: 1px dashed color-mix(in srgb, var(--brand-violet) 42%, transparent);
-  border-radius: 50%;
-  animation: home-orbit 34s linear infinite;
-}
-
-.home-portrait-orbit::after {
-  position: absolute;
-  top: 50%;
-  right: -0.32rem;
-  width: 0.64rem;
-  height: 0.64rem;
-  border-radius: 50%;
-  background: var(--brand-cat);
-  box-shadow: 0 0 18px color-mix(in srgb, var(--brand-cat) 78%, transparent);
+  top: -0.35rem;
+  right: -0.35rem;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--primary);
+  background: var(--background);
   content: "";
 }
 
-.home-avatar {
-  position: relative;
-  z-index: 2;
+.portrait-image {
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--brand-void);
+  object-fit: cover;
+  filter: saturate(0.82) contrast(1.04);
 }
 
-@keyframes home-orbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 900px) {
+@media (max-width: 920px) {
   .home-layout {
     grid-template-columns: minmax(0, 1fr);
-    justify-items: center;
-    align-content: center;
-    gap: clamp(2.5rem, 8vh, 5rem);
-    padding: clamp(4.5rem, 10vw, 6rem) 1.5rem 7rem;
+    align-items: start;
+    gap: clamp(3rem, 8vw, 5rem);
+    padding-top: 6.5rem;
+    padding-bottom: 4.5rem;
   }
 
-  .home-copy {
-    align-items: center;
+  .home-title {
+    font-size: clamp(4.6rem, 18vw, 6rem);
+  }
+
+  .home-art {
+    justify-content: flex-start;
+    padding-left: 0.85rem;
+  }
+
+  .portrait-frame {
+    width: min(100%, 24rem);
+  }
+}
+
+@media (max-width: 520px) {
+  .home-title {
+    font-size: clamp(4.2rem, 19vw, 6rem);
+  }
+
+  .home-motto {
     width: 100%;
   }
 
-  .home-brand-mark {
-    margin-bottom: 1rem;
-  }
-
-  .home-name,
-  .home-motto {
-    text-align: center;
-  }
-
   .guess-panel {
-    margin-top: clamp(2.5rem, 7vh, 4rem);
-  }
-
-  .home-portrait-frame {
-    width: min(68vw, 360px);
-  }
-}
-
-@media (max-width: 480px) {
-  .home-name {
-    font-size: clamp(3.8rem, 20vw, 5.4rem);
-  }
-
-  .home-motto {
-    font-size: 1rem;
-    text-align: left;
-  }
-
-  .guess-panel {
-    width: min(100%, 340px);
+    width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-meteors {
-    opacity: 0.28;
-  }
-
-  .home-portrait-orbit {
-    animation: none;
+  .guess-item,
+  .guess-item__arrow {
+    transition: none;
   }
 }
 </style>

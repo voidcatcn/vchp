@@ -3,49 +3,42 @@ import { ref } from "vue";
 import { RouterLink } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { X } from "@lucide/vue";
+import { Menu, X } from "@lucide/vue";
 import { navItems } from "@/lib/nav";
-import VoidCatMark from "@/components/void/VoidCatMark.vue";
 
 const open = ref(false);
 </script>
 
 <template>
-  <!--
-    移动端导航：左下角悬浮按钮，点击后向上弹出纵向菜单（从上往下布局）。
-    - lg 及以上隐藏，桌面端沿用 App.vue 底部中央导航
-    - Popover 自带「点击外部 / Esc 关闭」，满足点击其他地方收起
-    - 点击菜单项后自动收起（导航即选择完成）
-  -->
   <Popover v-model:open="open">
     <PopoverTrigger as-child>
       <Button
-        variant="outline"
+        variant="ghost"
         size="icon"
-        class="fixed bottom-4 left-4 z-50 size-12 rounded-full border border-border/70 bg-background/70 text-[var(--brand-cat)] shadow-[0_18px_60px_-30px_var(--brand-violet)] backdrop-blur-xl lg:hidden"
+        class="mobile-nav-trigger lg:hidden"
         :aria-label="open ? '关闭导航菜单' : '打开导航菜单'"
         :aria-expanded="open"
       >
-        <X v-if="open" class="size-5" />
-        <VoidCatMark v-else class="size-5" animated />
+        <X v-if="open" class="size-4" />
+        <Menu v-else class="size-4" />
       </Button>
     </PopoverTrigger>
 
     <PopoverContent
-      side="top"
-      align="start"
-      :side-offset="12"
-      class="w-48 rounded-2xl border-border/70 bg-popover/92 p-1.5 shadow-[0_24px_80px_-40px_var(--brand-violet)] backdrop-blur-xl"
+      side="bottom"
+      align="end"
+      :side-offset="8"
+      class="w-64 rounded-none border-border bg-popover p-1.5 shadow-xl"
     >
-      <div class="flex flex-col gap-0.5">
+      <div class="flex flex-col">
         <RouterLink
           v-for="item in navItems"
           :key="item.to"
           :to="item.to"
-          class="group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&.router-link-active]:bg-[color-mix(in_srgb,var(--brand-cat)_13%,transparent)] [&.router-link-active]:text-[var(--brand-cat-soft)]"
+          class="mobile-nav-link"
           @click="open = false"
         >
-          <component :is="item.icon" class="mobile-nav-icon size-4 shrink-0" />
+          <component :is="item.icon" class="size-3.5 shrink-0" />
           {{ item.label }}
         </RouterLink>
       </div>
@@ -54,14 +47,49 @@ const open = ref(false);
 </template>
 
 <style scoped>
-/*
- * 菜单图标：hover 时轻微放大（GPU 合成，与桌面导航 nav-icon 一致的做法）
- */
-.mobile-nav-icon {
-  transition: transform 0.15s ease;
+.mobile-nav-trigger {
+  position: fixed;
+  top: 0.95rem;
+  right: 4.25rem;
+  z-index: 60;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(18px);
 }
-.group:hover .mobile-nav-icon {
-  transform: scale(1.1);
-  color: var(--brand-cat);
+
+.mobile-nav-trigger:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  padding: 0.7rem 0.65rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    padding-left 150ms ease;
+}
+
+.mobile-nav-link:last-child {
+  border-bottom: 0;
+}
+
+.mobile-nav-link:hover,
+.mobile-nav-link.router-link-active {
+  background: var(--muted);
+  color: var(--primary);
+  padding-left: 0.85rem;
 }
 </style>

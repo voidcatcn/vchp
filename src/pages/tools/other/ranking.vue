@@ -231,7 +231,7 @@ function downloadToml() {
               v-for="(category, index) in categories"
               :key="index"
               type="button"
-              class="rounded-full border px-3 py-1 text-sm font-medium transition-colors"
+              class="rounded-none border px-3 py-1 text-sm font-medium transition-colors"
               :class="
                 index === selectedIndex
                   ? 'border-primary bg-primary/10 text-foreground'
@@ -363,7 +363,7 @@ function downloadToml() {
                   @input="onScoreInput(item, $event)"
                 />
                 <span
-                  class="self-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium leading-none"
+                  class="self-center rounded-none border px-1.5 py-0.5 text-[10px] font-medium leading-none"
                   :class="tierOf(item.score).badgeClass"
                 >
                   {{ tierOf(item.score).label }}

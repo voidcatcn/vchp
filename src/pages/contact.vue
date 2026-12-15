@@ -186,6 +186,7 @@ function resetDialog() {
       <ShimmerButton
         v-if="revealState === 'locked' && secretContacts.length > 0"
         class="w-full !text-[#1c0f06]"
+        border-radius="0"
         background="var(--brand-cat)"
         shimmer-color="rgba(255,255,255,.72)"
         @click="openDialog('全部')"
@@ -248,7 +249,7 @@ function resetDialog() {
         tone="violet"
         interactive
         :padded="false"
-        class="min-h-36"
+        :class="['min-h-36', linkContacts.length === 1 ? 'sm:col-span-2' : '']"
       >
         <a
           :href="item.url"
@@ -383,7 +384,7 @@ function resetDialog() {
   width: 2.35rem;
   height: 2.35rem;
   border: 1px solid color-mix(in srgb, var(--brand-cat) 24%, var(--border));
-  border-radius: 0.8rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--brand-cat) 9%, transparent);
   color: var(--brand-cat);
 }

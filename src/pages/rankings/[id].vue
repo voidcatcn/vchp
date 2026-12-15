@@ -118,12 +118,12 @@ const sortedItems = computed(() =>
                 <span class="text-muted-foreground/50">评价：</span>{{ item.comment }}
               </span>
               <div
-                class="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted/70"
+                class="mt-1 h-1.5 w-full overflow-hidden rounded-none bg-muted/70"
                 role="img"
                 :aria-label="`分数 ${item.score}，等级 ${tierOf(item.score).label}`"
               >
                 <div
-                  class="h-full rounded-full transition-colors"
+                  class="h-full rounded-none transition-colors"
                   :class="tierOf(item.score).barClass"
                   :style="{ width: `${item.score}%` }"
                 />
@@ -138,7 +138,7 @@ const sortedItems = computed(() =>
             </template>
             <template v-else>
               <span
-                class="mt-0.5 shrink-0 rounded-full border px-2.5 py-0.5 text-sm font-medium"
+                class="mt-0.5 shrink-0 rounded-none border px-2.5 py-0.5 text-sm font-medium"
                 :class="tierOf(item.score).badgeClass"
               >
                 {{ tierOf(item.score).label }}
@@ -208,7 +208,7 @@ const sortedItems = computed(() =>
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  border-radius: 0.65rem;
+  border-radius: 0;
   padding-inline: 0.4rem;
   font-size: 0.78rem;
   font-weight: 700;

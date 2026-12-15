@@ -112,8 +112,7 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
 .tool-nav {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.7rem;
+  padding: 0;
 }
 
 .tool-nav__group,
@@ -121,8 +120,8 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  border-radius: 0.7rem;
-  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
+  padding: 0.7rem 0.8rem;
   color: var(--muted-foreground);
   font-size: 0.8rem;
   font-weight: 600;
@@ -139,14 +138,12 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
 .tool-nav__item:hover,
 .tool-nav__group.router-link-active,
 .tool-nav__item.router-link-active {
-  background: color-mix(in srgb, var(--brand-cat) 10%, transparent);
-  color: var(--brand-cat);
+  background: var(--muted);
+  color: var(--primary);
 }
 
 .tool-nav__divider {
-  height: 1px;
-  margin: 0.25rem 0.4rem;
-  background: color-mix(in srgb, var(--border) 72%, transparent);
+  display: none;
 }
 
 .tool-main {
@@ -167,37 +164,37 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
   flex: none;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid color-mix(in srgb, var(--border) 76%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 56%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--card);
   padding: 0.45rem 0.7rem;
   color: var(--muted-foreground);
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   font-weight: 600;
 }
 
 .tool-mobile-nav__item.router-link-active {
   border-color: color-mix(in srgb, var(--brand-cat) 40%, var(--border));
-  background: color-mix(in srgb, var(--brand-cat) 10%, transparent);
-  color: var(--brand-cat);
+  background: var(--muted);
+  color: var(--primary);
 }
 
-/* 工具页内容中沿用的通用面板，统一升级为虚空玻璃表面。 */
+/* 工具页内部通用面板：方角、细线、无光晕。 */
+.tool-slot :deep(.rounded-2xl),
+.tool-slot :deep(.rounded-xl) {
+  border-radius: 0;
+}
+
 .tool-slot :deep(.rounded-2xl.border.border-border.bg-card) {
-  border-color: color-mix(in srgb, var(--brand-violet) 24%, var(--border));
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--card) 88%, transparent),
-      color-mix(in srgb, var(--brand-void) 12%, var(--card))
-    );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 24px 80px -60px color-mix(in srgb, var(--brand-violet) 72%, transparent);
+  border-radius: 0;
+  border-color: var(--border);
+  background: var(--card);
+  box-shadow: none;
 }
 
 .tool-slot :deep(.rounded-2xl.border.border-border.bg-card:hover) {
-  border-color: color-mix(in srgb, var(--brand-cat) 36%, var(--border));
+  border-color: var(--primary);
 }
 
 @media (max-width: 1023px) {

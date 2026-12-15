@@ -128,7 +128,7 @@ const filteredPosts = computed<PostMeta[]>(() => {
               <span
                 v-for="t in post.tag"
                 :key="t"
-                class="rounded-full border border-[color-mix(in_srgb,var(--brand-violet)_24%,var(--border))] bg-[color-mix(in_srgb,var(--brand-violet)_8%,transparent)] px-2 py-0.5 text-[11px] text-muted-foreground"
+                class="rounded-none border border-[color-mix(in_srgb,var(--brand-violet)_24%,var(--border))] bg-[color-mix(in_srgb,var(--brand-violet)_8%,transparent)] px-2 py-0.5 text-[11px] text-muted-foreground"
               >
                 {{ t }}
               </span>

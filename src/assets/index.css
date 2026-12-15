@@ -85,6 +85,11 @@
   --brand-violet: #9b7bf7;
   --brand-cat: #f2a35b;
   --brand-cat-soft: #ffd19a;
+  --font-display:
+    "Bodoni 72", Didot, "Songti SC", "Noto Serif SC", "Times New Roman", serif;
+  --font-mono:
+    ui-monospace, "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas,
+    monospace;
   --background: oklch(0.98 0.005 95);
   --foreground: oklch(0.2 0 0);
   --card: oklch(0.995 0.003 95);
@@ -564,170 +569,90 @@
 }
 
 /* ===== Void 主题（html.theme-void）=====
-   虚空紫配色 + 零散的微型耀斑。
-   耀斑只表现为 1-5px 的亮点与短光晕，不使用巨型光柱或吸积环。 */
+   虚空档案：暖黑纸面、细网格、橘色索引线。
+   紫色只作为深色层次与少量交互提示，不再使用大面积霓虹光晕。 */
 .theme-void {
-  --radius: 0.875rem;
-  --background: #f5efe7;
-  --foreground: #211327;
-  --card: rgb(255 250 245 / 0.84);
-  --card-foreground: #211327;
-  --popover: rgb(255 252 248 / 0.96);
-  --popover-foreground: #211327;
-  --primary: #c96f2c;
-  --primary-foreground: #fffaf5;
-  --secondary: #ede2f0;
-  --secondary-foreground: #35203e;
-  --muted: #eee6f0;
-  --muted-foreground: #6f5a76;
-  --accent: #e9dcf2;
-  --accent-foreground: #5b2a77;
-  --destructive: #c0264b;
-  --border: #d8c8dd;
-  --input: #d8c8dd;
-  --ring: #e08a45;
-  --chart-1: #c96f2c;
-  --chart-2: #8b5cf6;
-  --chart-3: #0e7490;
-  --chart-4: #a78bfa;
-  --chart-5: #e879f9;
-  --sidebar: #faf5f0;
-  --sidebar-foreground: #211327;
-  --sidebar-primary: #c96f2c;
-  --sidebar-primary-foreground: #fffaf5;
-  --sidebar-accent: #e9dcf2;
-  --sidebar-accent-foreground: #5b2a77;
-  --sidebar-border: #d8c8dd;
-  --sidebar-ring: #e08a45;
+  --radius: 0.125rem;
+  --brand-void: #0b090d;
+  --brand-violet: #8b6ccf;
+  --brand-cat: #f28a4b;
+  --brand-cat-soft: #ffc08a;
+  --background: #f3eee6;
+  --foreground: #171218;
+  --card: #faf6ef;
+  --card-foreground: #171218;
+  --popover: #fffaf3;
+  --popover-foreground: #171218;
+  --primary: #d9682e;
+  --primary-foreground: #fff8f0;
+  --secondary: #e8e0d7;
+  --secondary-foreground: #2a222b;
+  --muted: #ebe4dc;
+  --muted-foreground: #746a71;
+  --accent: #e7dce8;
+  --accent-foreground: #5b376d;
+  --destructive: #b82f4c;
+  --border: #cec2b7;
+  --input: #cec2b7;
+  --ring: #d9682e;
+  --chart-1: #d9682e;
+  --chart-2: #8b6ccf;
+  --chart-3: #8d7764;
+  --chart-4: #b79ad7;
+  --chart-5: #e6a16f;
+  --sidebar: #f7f1e9;
+  --sidebar-foreground: #171218;
+  --sidebar-primary: #d9682e;
+  --sidebar-primary-foreground: #fff8f0;
+  --sidebar-accent: #e7dce8;
+  --sidebar-accent-foreground: #5b376d;
+  --sidebar-border: #cec2b7;
+  --sidebar-ring: #d9682e;
   --void-sky:
-    radial-gradient(
-      circle at 12% 18%,
-      rgb(255 255 255 / 0.96) 0 0.7px,
-      rgb(253 186 116 / 0.88) 1.6px,
-      rgb(242 163 91 / 0.28) 5px,
-      transparent 10px
-    ),
-    radial-gradient(
-      circle at 78% 14%,
-      rgb(255 255 255 / 0.98) 0 0.8px,
-      rgb(196 181 253 / 0.9) 1.8px,
-      rgb(124 58 237 / 0.24) 5px,
-      transparent 11px
-    ),
-    radial-gradient(
-      circle at 91% 44%,
-      rgb(255 255 255 / 0.9) 0 0.6px,
-      rgb(253 186 116 / 0.76) 1.4px,
-      rgb(242 163 91 / 0.22) 4px,
-      transparent 9px
-    ),
-    radial-gradient(
-      circle at 29% 63%,
-      rgb(255 255 255 / 0.92) 0 0.7px,
-      rgb(233 213 255 / 0.86) 1.6px,
-      rgb(139 92 246 / 0.22) 4.5px,
-      transparent 9px
-    ),
-    radial-gradient(
-      circle at 67% 84%,
-      rgb(255 255 255 / 0.9) 0 0.6px,
-      rgb(253 186 116 / 0.7) 1.4px,
-      rgb(242 163 91 / 0.18) 4px,
-      transparent 8px
-    ),
-    radial-gradient(
-      circle at 44% 31%,
-      rgb(255 255 255 / 0.88) 0 0.55px,
-      rgb(221 214 254 / 0.78) 1.2px,
-      rgb(139 92 246 / 0.18) 3.5px,
-      transparent 8px
-    ),
-    radial-gradient(1px 1px at 22% 38%, rgb(201 111 44 / 0.3), transparent),
-    radial-gradient(1px 1px at 58% 12%, rgb(124 58 237 / 0.24), transparent),
-    radial-gradient(1px 1px at 76% 71%, rgb(242 163 91 / 0.3), transparent),
-    linear-gradient(155deg, #fbf7f2 0%, #f2e9f3 54%, #fff8ef 100%);
+    radial-gradient(circle at 82% 0%, rgb(217 104 46 / 0.09), transparent 30%),
+    #f3eee6;
   color-scheme: light;
 }
 
 .theme-void.dark {
-  --background: #08040e;
-  --foreground: #f8eee9;
-  --card: rgb(20 10 30 / 0.78);
-  --card-foreground: #f8eee9;
-  --popover: rgb(21 12 32 / 0.96);
-  --popover-foreground: #f8eee9;
-  --primary: #f2a35b;
-  --primary-foreground: #1c0f06;
-  --secondary: #1d1129;
-  --secondary-foreground: #f8eee9;
-  --muted: #1b1025;
-  --muted-foreground: #b9a9c1;
-  --accent: #2a1740;
-  --accent-foreground: #ffd6a5;
-  --destructive: #fb7185;
-  --border: #39254e;
-  --input: #39254e;
-  --ring: #f2a35b;
-  --chart-1: #f2a35b;
-  --chart-2: #a78bfa;
-  --chart-3: #67e8f9;
-  --chart-4: #c4b5fd;
-  --chart-5: #f9a8d4;
-  --sidebar: #0d0617;
-  --sidebar-foreground: #f8eee9;
-  --sidebar-primary: #f2a35b;
-  --sidebar-primary-foreground: #1c0f06;
-  --sidebar-accent: #2a1740;
-  --sidebar-accent-foreground: #ffd6a5;
-  --sidebar-border: #39254e;
-  --sidebar-ring: #f2a35b;
+  --brand-void: #0b090d;
+  --brand-violet: #8b6ccf;
+  --brand-cat: #ff7a36;
+  --brand-cat-soft: #ffb37a;
+  --background: #0b090d;
+  --foreground: #f3ece6;
+  --card: #141017;
+  --card-foreground: #f3ece6;
+  --popover: #18131b;
+  --popover-foreground: #f3ece6;
+  --primary: #ff7a36;
+  --primary-foreground: #170b05;
+  --secondary: #1c171f;
+  --secondary-foreground: #f3ece6;
+  --muted: #19141c;
+  --muted-foreground: #a99da8;
+  --accent: #24172b;
+  --accent-foreground: #ffc08a;
+  --destructive: #ff6b84;
+  --border: #342c38;
+  --input: #342c38;
+  --ring: #ff7a36;
+  --chart-1: #ff7a36;
+  --chart-2: #8b6ccf;
+  --chart-3: #b7a08d;
+  --chart-4: #bba0df;
+  --chart-5: #f4b07e;
+  --sidebar: #100c13;
+  --sidebar-foreground: #f3ece6;
+  --sidebar-primary: #ff7a36;
+  --sidebar-primary-foreground: #170b05;
+  --sidebar-accent: #24172b;
+  --sidebar-accent-foreground: #ffc08a;
+  --sidebar-border: #342c38;
+  --sidebar-ring: #ff7a36;
   --void-sky:
-    radial-gradient(
-      circle at 12% 18%,
-      rgb(255 255 255 / 0.98) 0 0.8px,
-      rgb(253 186 116 / 0.96) 1.9px,
-      rgb(242 163 91 / 0.34) 6px,
-      transparent 12px
-    ),
-    radial-gradient(
-      circle at 78% 14%,
-      rgb(255 255 255 / 1) 0 0.9px,
-      rgb(221 214 254 / 0.96) 2px,
-      rgb(139 92 246 / 0.34) 6px,
-      transparent 13px
-    ),
-    radial-gradient(
-      circle at 91% 44%,
-      rgb(255 255 255 / 0.94) 0 0.65px,
-      rgb(253 186 116 / 0.86) 1.5px,
-      rgb(242 163 91 / 0.28) 5px,
-      transparent 10px
-    ),
-    radial-gradient(
-      circle at 29% 63%,
-      rgb(255 255 255 / 0.96) 0 0.75px,
-      rgb(233 213 255 / 0.9) 1.7px,
-      rgb(139 92 246 / 0.28) 5px,
-      transparent 10px
-    ),
-    radial-gradient(
-      circle at 67% 84%,
-      rgb(255 255 255 / 0.92) 0 0.65px,
-      rgb(253 186 116 / 0.8) 1.5px,
-      rgb(242 163 91 / 0.24) 4.5px,
-      transparent 9px
-    ),
-    radial-gradient(
-      circle at 44% 31%,
-      rgb(255 255 255 / 0.9) 0 0.6px,
-      rgb(221 214 254 / 0.82) 1.3px,
-      rgb(139 92 246 / 0.22) 4px,
-      transparent 9px
-    ),
-    radial-gradient(1.5px 1.5px at 22% 38%, rgb(253 186 116 / 0.74), transparent),
-    radial-gradient(1px 1px at 58% 12%, rgb(221 214 254 / 0.62), transparent),
-    radial-gradient(1.5px 1.5px at 76% 71%, rgb(242 163 91 / 0.7), transparent),
-    linear-gradient(155deg, #050109 0%, #0d0518 54%, #10061e 100%);
+    radial-gradient(circle at 82% 0%, rgb(255 122 54 / 0.085), transparent 30%),
+    #0b090d;
   color-scheme: dark;
 }
 
@@ -735,6 +660,13 @@
   background-color: var(--background);
   background-image: var(--void-sky);
   background-attachment: fixed;
+  caret-color: var(--primary);
+  scrollbar-color: var(--border) var(--background);
+}
+
+.theme-void :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
 }
 
 .theme-void ::selection {

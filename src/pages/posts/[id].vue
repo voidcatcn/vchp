@@ -212,7 +212,7 @@ watch(
 
 .article-tag {
   border: 1px solid color-mix(in srgb, var(--brand-violet) 28%, var(--border));
-  border-radius: 999px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--brand-violet) 9%, transparent);
   padding: 0.18rem 0.55rem;
   color: color-mix(in srgb, var(--brand-violet) 62%, var(--foreground));
