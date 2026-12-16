@@ -10,20 +10,19 @@
   } catch (error) {}
 
   try {
-    var savedPreset = localStorage.getItem("theme-preset");
-    var preset =
-      savedPreset === "rice" ||
-      savedPreset === "liquid-glass" ||
-      savedPreset === "endfield" ||
-      savedPreset === "void"
-        ? savedPreset
-        : "void";
-    document.documentElement.classList.toggle(
+    document.documentElement.classList.remove(
       "theme-liquid-glass",
-      preset === "liquid-glass",
+      "theme-endfield",
     );
-    document.documentElement.classList.toggle("theme-endfield", preset === "endfield");
-    document.documentElement.classList.toggle("theme-void", preset === "void");
+    document.documentElement.classList.add("theme-void");
+  } catch (error) {}
+
+  try {
+    var savedVersion = localStorage.getItem("site-version");
+    document.documentElement.classList.toggle(
+      "version-legacy",
+      savedVersion === "legacy",
+    );
   } catch (error) {}
 
   try {

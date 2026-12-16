@@ -13,11 +13,10 @@ import { createMemoryHistory, createRouter } from "vue-router";
 import { routes } from "vue-router/auto-routes";
 import AboutPage from "@/pages/about.vue";
 import {
-  ENDFIELD_CLASS,
-  LIQUID_GLASS_CLASS,
-  VOID_CLASS,
-  useThemePreset,
-} from "@/composables/useThemePreset";
+  LEGACY_VERSION_CLASS,
+  SITE_VERSION_KEY,
+  useSiteVersion,
+} from "@/composables/useSiteVersion";
 
 async function mountAt(initialRoute: string) {
   const router = createRouter({ history: createMemoryHistory(), routes });
@@ -37,8 +36,8 @@ function mockNavigationEntry(entry: Partial<PerformanceNavigationTiming>) {
 }
 
 beforeEach(() => {
-  const { setPreset } = useThemePreset();
-  setPreset("void");
+  const { setVersion } = useSiteVersion();
+  setVersion("modern");
   localStorage.clear();
 });
 
@@ -182,76 +181,54 @@ describe("/about 页面：传输与加载信息", () => {
   });
 });
 
-describe("/about 页面：主题预设切换", () => {
-  it("渲染四套主题选项", async () => {
+describe("/about 页面：界面版本切换", () => {
+  it("只渲染旧版本和新版本两个选项", async () => {
     const wrapper = await mountAt("/about");
     await nextTick();
 
     const radios = wrapper.findAll('[role="radio"]');
-    expect(radios.length).toBe(4);
-    const names = radios.map((r) => r.text());
-    expect(names.some((n) => n.includes("Liquid Glass"))).toBe(true);
-    expect(names.some((n) => n.includes("Rice"))).toBe(true);
-    expect(names.some((n) => n.includes("Void"))).toBe(true);
-    expect(names.some((n) => n.includes("Endfield"))).toBe(true);
+    expect(radios.length).toBe(2);
+    const names = radios.map((radio) => radio.text());
+    expect(names.some((name) => name.includes("旧版本"))).toBe(true);
+    expect(names.some((name) => name.includes("新版本"))).toBe(true);
+    expect(names.some((name) => name.includes("Rice"))).toBe(false);
+    expect(names.some((name) => name.includes("Liquid Glass"))).toBe(false);
+    expect(names.some((name) => name.includes("Endfield"))).toBe(false);
   });
 
-  it("测试环境默认选中 VoidCat", async () => {
+  it("默认选中新版本", async () => {
     const wrapper = await mountAt("/about");
-    await nextTick();
-
-    const voidTheme = wrapper.find('[aria-label="切换到 VoidCat 主题"]');
-    expect(voidTheme.attributes("aria-checked")).toBe("true");
-    expect(document.documentElement.classList.contains(VOID_CLASS)).toBe(true);
-    expect(document.documentElement.classList.contains(LIQUID_GLASS_CLASS)).toBe(false);
-    expect(document.documentElement.classList.contains(ENDFIELD_CLASS)).toBe(false);
-  });
-
-  it("点击 Liquid Glass 后切换主题并持久化", async () => {
-    const wrapper = await mountAt("/about");
-    await nextTick();
-
-    await wrapper.find('[aria-label="切换到 Liquid Glass 主题"]').trigger("click");
-    await nextTick();
-
-    // Liquid Glass 使用原版 GlassTabs，切回该主题后由 React 岛接管选择器。
-    await vi.waitFor(() => {
-      expect(wrapper.find('[role="radiogroup"]').exists()).toBe(true);
-    });
-    expect(wrapper.text()).toContain("Liquid Glass");
-    expect(document.documentElement.classList.contains(LIQUID_GLASS_CLASS)).toBe(true);
-    expect(document.documentElement.classList.contains(VOID_CLASS)).toBe(false);
-    expect(document.documentElement.classList.contains(ENDFIELD_CLASS)).toBe(false);
-    expect(localStorage.getItem("theme-preset")).toBe("liquid-glass");
-  });
-
-  it("点击 VoidCat 后切换主题并持久化", async () => {
-    const wrapper = await mountAt("/about");
-    await nextTick();
-
-    await wrapper.find('[aria-label="切换到 VoidCat 主题"]').trigger("click");
     await nextTick();
 
     expect(
-      wrapper.find('[aria-label="切换到 VoidCat 主题"]').attributes("aria-checked"),
+      wrapper.find('[aria-label="切换到新版本"]').attributes("aria-checked"),
     ).toBe("true");
-    expect(document.documentElement.classList.contains(VOID_CLASS)).toBe(true);
-    expect(document.documentElement.classList.contains(LIQUID_GLASS_CLASS)).toBe(false);
-    expect(localStorage.getItem("theme-preset")).toBe("void");
+    expect(
+      wrapper.find('[aria-label="切换到旧版本"]').attributes("aria-checked"),
+    ).toBe("false");
+    expect(document.documentElement.classList.contains(LEGACY_VERSION_CLASS)).toBe(false);
   });
 
-  it("点击 Rice 切到浅色备用主题", async () => {
-    localStorage.setItem("theme-preset", "endfield");
-    const { setPreset } = useThemePreset();
-    setPreset("endfield");
-
+  it("点击旧版本后切换并持久化，再点击新版本可切换回来", async () => {
     const wrapper = await mountAt("/about");
     await nextTick();
 
-    await wrapper.find('[aria-label="切换到 Rice 主题"]').trigger("click");
+    await wrapper.find('[aria-label="切换到旧版本"]').trigger("click");
     await nextTick();
 
-    expect(document.documentElement.classList.contains("theme-endfield")).toBe(false);
-    expect(localStorage.getItem("theme-preset")).toBe("rice");
+    expect(document.documentElement.classList.contains(LEGACY_VERSION_CLASS)).toBe(true);
+    expect(localStorage.getItem(SITE_VERSION_KEY)).toBe("legacy");
+    expect(
+      wrapper.find('[aria-label="切换到旧版本"]').attributes("aria-checked"),
+    ).toBe("true");
+
+    await wrapper.find('[aria-label="切换到新版本"]').trigger("click");
+    await nextTick();
+
+    expect(document.documentElement.classList.contains(LEGACY_VERSION_CLASS)).toBe(false);
+    expect(localStorage.getItem(SITE_VERSION_KEY)).toBe("modern");
+    expect(
+      wrapper.find('[aria-label="切换到新版本"]').attributes("aria-checked"),
+    ).toBe("true");
   });
 });

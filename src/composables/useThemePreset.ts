@@ -1,96 +1,48 @@
 /**
- * 主题预设（composable）：Rice / Liquid Glass / Endfield / Void。
+ * 活动主题只保留 VoidCat。
  *
- * - 与明暗模式（App.vue 的 theme: dark/light）正交：每套预设都支持明/暗
- * - 选择记忆到 localStorage（theme-preset），刷新后保持
- * - 未保存过选择时：默认使用 VoidCat 的 Void 主题
- * - 预设通过 <html> 上的 theme-* class 呈现，由 index.css 定义
- * - 与 index.html 首屏内联脚本保持同步（后者负责首屏前防闪烁）
+ * 历史上的 Rice / Liquid Glass / Endfield 预设不再提供入口，旧 localStorage
+ * 值会被统一迁移为 Void。类型保留旧值是为了兼容仍读取 preset 的底层 UI 组件，
+ * 但运行时 preset 始终为 `void`。
  */
 import { ref } from "vue";
 
-/** 主题预设 */
-export type ThemePreset = "rice" | "liquid-glass" | "endfield" | "void";
+export type ThemePreset = "void" | "rice" | "liquid-glass" | "endfield";
 
-/** 保存主题预设的 localStorage key */
 export const THEME_PRESET_KEY = "theme-preset";
-
-/** 各非基础预设添加到 <html> 的 class */
-export const LIQUID_GLASS_CLASS = "theme-liquid-glass";
-export const ENDFIELD_CLASS = "theme-endfield";
 export const VOID_CLASS = "theme-void";
 
-const PRESET_CLASSES = [LIQUID_GLASS_CLASS, ENDFIELD_CLASS, VOID_CLASS] as const;
-const PRESET_CLASS: Partial<Record<ThemePreset, string>> = {
-  "liquid-glass": LIQUID_GLASS_CLASS,
-  endfield: ENDFIELD_CLASS,
-  void: VOID_CLASS,
-};
+const RETIRED_THEME_CLASSES = ["theme-liquid-glass", "theme-endfield"] as const;
 
-/** 判断是否为已支持的主题预设 */
-function isThemePreset(value: string | null): value is ThemePreset {
-  return (
-    value === "rice" ||
-    value === "liquid-glass" ||
-    value === "endfield" ||
-    value === "void"
-  );
-}
-
-/**
- * 判断是否为 Apple 系统（macOS / iOS / iPadOS）。
- *
- * iPadOS 13+ 请求桌面站点时 UA 会伪装成 macOS，因此还需结合
- * MacIntel 平台与多点触控能力识别。
- */
-export function isAppleSystem(
-  userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent,
-  platform = typeof navigator === "undefined" ? "" : navigator.platform,
-  maxTouchPoints = typeof navigator === "undefined" ? 0 : navigator.maxTouchPoints,
-): boolean {
-  return (
-    /iPad|iPhone|iPod|Macintosh|Mac OS X/.test(userAgent) ||
-    (platform === "MacIntel" && maxTouchPoints > 1)
-  );
-}
-
-/** 无保存选择时的默认预设：VoidCat 品牌主题 */
 export function getDefaultThemePreset(): ThemePreset {
   return "void";
 }
 
-/** 读取已保存的预设；无保存或值非法时使用当前系统的默认预设 */
 export function getInitialThemePreset(): ThemePreset {
-  let saved: string | null = null;
-  try {
-    saved = localStorage.getItem(THEME_PRESET_KEY);
-  } catch {
-    // 隐私模式等场景下存储不可用时，仍按系统默认主题启动
-  }
-  return isThemePreset(saved) ? saved : getDefaultThemePreset();
+  return "void";
 }
 
-/** 按预设给 <html> 添加对应 class，并清除其它预设 class（幂等） */
-export function applyThemePreset(preset: ThemePreset): void {
+/** 始终清除已删除主题的 class，并确保 VoidCat 主题生效。 */
+export function applyThemePreset(_preset: ThemePreset = "void"): void {
   const html = document.documentElement;
-  for (const className of PRESET_CLASSES) {
-    html.classList.toggle(className, PRESET_CLASS[preset] === className);
+  for (const className of RETIRED_THEME_CLASSES) {
+    html.classList.remove(className);
   }
+  html.classList.add(VOID_CLASS);
 }
 
-/**
- * 主题预设状态管理（单例共享，跨组件/页面同步）。
- *
- * @returns preset 当前预设；setPreset 切换并持久化
- */
-const preset = ref<ThemePreset>(getInitialThemePreset());
+const preset = ref<ThemePreset>("void");
 applyThemePreset(preset.value);
 
 export function useThemePreset() {
-  function setPreset(next: ThemePreset) {
-    preset.value = next;
-    applyThemePreset(next);
-    localStorage.setItem(THEME_PRESET_KEY, next);
+  function setPreset(_next: ThemePreset = "void") {
+    preset.value = "void";
+    applyThemePreset("void");
+    try {
+      localStorage.setItem(THEME_PRESET_KEY, "void");
+    } catch {
+      // 隐私模式下仅当前会话生效
+    }
   }
 
   return { preset, setPreset };

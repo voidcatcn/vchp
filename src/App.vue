@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { RouterLink, RouterView } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
@@ -17,6 +17,7 @@ import CookieConsentDialog from "@/components/CookieConsentDialog.vue";
 import { navItems } from "@/lib/nav";
 import { useBannerSettings } from "@/composables/useBannerSettings";
 import { useThemePreset } from "@/composables/useThemePreset";
+import { useSiteVersion } from "@/composables/useSiteVersion";
 import { siteConfig } from "virtual:site-config";
 import SilkBackground from "@/components/inspira/bg-silk/SilkBackground.vue";
 import FluidCursor from "@/components/inspira/fluid-cursor/FluidCursor.vue";
@@ -47,6 +48,8 @@ watch(theme, (val) => {
 });
 
 const { preset: themePreset } = useThemePreset();
+const { version: siteVersion } = useSiteVersion();
+const isLegacy = computed(() => siteVersion.value === "legacy");
 const { isVisible: isBannerVisible, dismiss: dismissBanner } = useBannerSettings();
 const nationalDayActive = isNationalDayActive();
 const laborDayActive = isLaborDayActive();
@@ -66,12 +69,12 @@ const motionAllowed = ref(
 );</script>
 
 <template>
-  <div class="site-frame" :data-theme-preset="themePreset">
+  <div class="site-frame" :data-theme-preset="themePreset" :data-site-version="siteVersion">
     <a href="#main-content" class="skip-link">跳到主要内容</a>
 
     <div class="site-silk" aria-hidden="true">
       <SilkBackground
-        v-if="motionAllowed"
+        v-if="motionAllowed && !isLegacy"
         :hue="0"
         :saturation="1"
         :brightness="1"
@@ -82,7 +85,7 @@ const motionAllowed = ref(
       />
     </div>
     <FluidCursor
-      v-if="motionAllowed"
+      v-if="motionAllowed && !isLegacy"
       class="site-fluid-cursor z-[1]"
       :sim-resolution="96"
       :dye-resolution="640"
@@ -98,7 +101,7 @@ const motionAllowed = ref(
       :transparent="true"
     />
 
-    <aside class="site-rail" aria-label="VoidCat 系统导航">
+    <aside v-if="!isLegacy" class="site-rail" aria-label="VoidCat 系统导航">
       <RouterLink to="/" class="rail-brand" aria-label="VoidCat 主页">
         <img
           :src="siteConfig.ogImage"
@@ -170,7 +173,7 @@ const motionAllowed = ref(
       </div>
     </aside>
 
-    <header class="site-mobile-bar">
+    <header v-if="!isLegacy" class="site-mobile-bar">
       <RouterLink to="/" class="mobile-brand" aria-label="VoidCat 主页">
         <img
           :src="siteConfig.ogImage"
@@ -198,7 +201,19 @@ const motionAllowed = ref(
       </div>
     </header>
 
-    <div class="site-main">
+    <Button
+      v-if="isLegacy"
+      variant="outline"
+      size="icon"
+      class="legacy-theme-toggle"
+      :aria-label="theme === 'dark' ? '切换到浅色模式' : '切换到暗色模式'"
+      @click="toggleTheme"
+    >
+      <Sun v-if="theme === 'dark'" class="size-4" />
+      <Moon v-else class="size-4" />
+    </Button>
+
+    <div class="site-main" :class="{ 'site-main--legacy': isLegacy }">
       <div
         v-if="
           (nationalDayActive && isBannerVisible('national-day')) ||
@@ -228,11 +243,251 @@ const motionAllowed = ref(
       </RouterView>
     </div>
 
+    <nav v-if="isLegacy" class="legacy-dock" aria-label="旧版主导航">
+      <RouterLink
+        v-for="item in navItems"
+        :key="item.to"
+        :to="item.to"
+        class="legacy-dock__link"
+        :aria-label="item.label"
+      >
+        <component :is="item.icon" class="size-4 shrink-0" />
+        <span class="legacy-dock__label">{{ item.label }}</span>
+      </RouterLink>
+    </nav>
+
     <CookieConsentDialog />
   </div>
 </template>
 
 <style>
+/* ===== Legacy site version ===== */
+html.version-legacy.theme-void body {
+  background-color: #08040e;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.95) 0 0.7px, rgb(253 186 116 / 0.88) 1.6px, transparent 9px),
+    radial-gradient(circle at 78% 14%, rgb(255 255 255 / 0.98) 0 0.8px, rgb(196 181 253 / 0.9) 1.8px, transparent 10px),
+    radial-gradient(circle at 91% 44%, rgb(253 186 116 / 0.76) 1.4px, transparent 8px),
+    radial-gradient(circle at 29% 63%, rgb(233 213 255 / 0.86) 1.6px, transparent 8px),
+    radial-gradient(circle at 67% 84%, rgb(253 186 116 / 0.7) 1.4px, transparent 7px),
+    linear-gradient(155deg, #050109 0%, #0d0518 54%, #10061e 100%);
+  background-attachment: fixed;
+}
+
+html.version-legacy.theme-void:not(.dark) body {
+  background-color: #f5efe7;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.9) 1.6px, rgb(253 186 116 / 0.5) 4px, transparent 9px),
+    radial-gradient(circle at 78% 14%, rgb(196 181 253 / 0.55) 1.8px, transparent 10px),
+    radial-gradient(circle at 91% 44%, rgb(253 186 116 / 0.45) 1.4px, transparent 8px),
+    linear-gradient(155deg, #fbf7f2 0%, #f2e9f3 54%, #fff8ef 100%);
+}
+
+.legacy-theme-toggle {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 60;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 9999px !important;
+  background: color-mix(in srgb, var(--card) 66%, transparent);
+  color: var(--foreground);
+  backdrop-filter: blur(16px);
+}
+
+.legacy-dock {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 60;
+  display: flex;
+  max-width: calc(100vw - 1rem);
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--border) 74%, transparent);
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  padding: 0.42rem;
+  transform: translateX(-50%);
+  backdrop-filter: blur(18px);
+}
+
+.legacy-dock__link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  padding: 0.52rem 0.8rem;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.legacy-dock__link:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.legacy-dock__link.router-link-active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.site-main--legacy {
+  margin-left: 0;
+  padding: 1.25rem 1rem 7rem;
+}
+
+html.version-legacy .void-page-shell {
+  min-height: auto;
+  padding: 0.5rem 0 1rem;
+}
+
+html.version-legacy .void-page-shell__content {
+  align-items: center;
+  gap: 1.45rem;
+  max-width: 64rem;
+}
+
+html.version-legacy .void-page-header {
+  align-items: center;
+  flex-direction: column;
+  border: 0;
+  background: transparent;
+  clip-path: none;
+  padding: 0 0 1rem;
+  text-align: center;
+}
+
+html.version-legacy .void-page-header__main {
+  align-items: center;
+}
+
+html.version-legacy .void-page-header__heading {
+  align-items: center;
+  flex-direction: column;
+}
+
+html.version-legacy .void-page-header__icon {
+  display: none;
+}
+
+html.version-legacy .void-page-header h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(2.35rem, 5vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-align: center;
+}
+
+html.version-legacy .void-page-header p {
+  margin-inline: auto;
+  text-align: center;
+}
+
+html.version-legacy .void-page-header__actions {
+  width: auto;
+  justify-content: center;
+}
+
+html.version-legacy .void-page-back {
+  align-self: center;
+}
+
+html.version-legacy .void-panel {
+  border-color: var(--border) !important;
+  border-radius: 1rem !important;
+  background: color-mix(in srgb, var(--card) 82%, transparent) !important;
+  clip-path: none !important;
+  backdrop-filter: blur(12px);
+}
+
+html.version-legacy .void-panel--interactive:hover {
+  transform: translateY(-2px) !important;
+}
+
+html.version-legacy .home-os {
+  min-height: auto;
+  align-items: flex-start;
+  padding: 0.5rem 0 1rem;
+}
+
+html.version-legacy .os-home {
+  display: flex;
+  max-width: 60rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+html.version-legacy .os-home__core {
+  order: -1;
+  justify-content: center;
+  padding: 0;
+}
+
+html.version-legacy .logo-core {
+  width: 12rem;
+}
+
+html.version-legacy .logo-core__ring {
+  display: none;
+}
+
+html.version-legacy .logo-core__frame {
+  width: 100%;
+  overflow: hidden;
+  border: 2px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 50%;
+  background: var(--card);
+  padding: 0.35rem;
+  clip-path: none;
+}
+
+html.version-legacy .logo-core__image {
+  border-radius: 50%;
+}
+
+html.version-legacy .os-home__copy {
+  align-items: center;
+}
+
+html.version-legacy .home-title {
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: clamp(2.8rem, 5vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-align: center;
+}
+
+html.version-legacy .home-title__cat {
+  color: var(--foreground);
+}
+
+html.version-legacy .home-motto {
+  border-left: 0;
+  padding-left: 0;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+html.version-legacy .guess-panel {
+  width: min(100%, 32rem);
+  margin-top: 1.25rem;
+}
+
 .site-frame {
   position: relative;
   min-height: 100dvh;
@@ -462,6 +717,11 @@ html:not(.dark) .site-fluid-cursor {
   margin-left: 10.75rem;
 }
 
+.site-main.site-main--legacy {
+  margin-left: 0;
+  padding: 1.25rem 1rem 7rem;
+}
+
 .site-banners {
   display: flex;
   justify-content: center;
@@ -562,6 +822,33 @@ html:not(.dark) .site-fluid-cursor {
   .site-tools-menu__group,
   .site-tools-menu__item {
     transition: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .site-main.site-main--legacy {
+    padding-top: 1.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .legacy-dock {
+    right: 0.5rem;
+    bottom: 0.75rem;
+    left: 0.5rem;
+    max-width: none;
+    justify-content: space-between;
+    transform: none;
+  }
+
+  .legacy-dock__link {
+    flex: 1;
+    justify-content: center;
+    padding: 0.68rem;
+  }
+
+  .legacy-dock__label {
+    display: none;
   }
 }
 </style>

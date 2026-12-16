@@ -3,12 +3,11 @@ import type { Component } from "vue";
 import { computed, h, onMounted, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Bell, Cookie, Info, Palette, Settings, ShieldCheck } from "@lucide/vue";
+import { Bell, Cookie, History, Info, Palette, Settings, ShieldCheck, Sparkles } from "@lucide/vue";
 import { useCookieConsent } from "@/composables/useCookieConsent";
 import { useBannerSettings, BANNER_METAS } from "@/composables/useBannerSettings";
 import { useHintSettings } from "@/composables/useHintSettings";
-import { useThemePreset, type ThemePreset } from "@/composables/useThemePreset";
-import ThemePresetTabs from "@/components/liquid-glass-bridge/ThemePresetTabs.vue";
+import { useSiteVersion, type SiteVersion } from "@/composables/useSiteVersion";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
 import VoidPageShell from "@/components/void/VoidPageShell.vue";
@@ -18,7 +17,7 @@ import VoidSectionHeader from "@/components/void/VoidSectionHeader.vue";
 
 useSeo({
   title: "设置",
-  description: `${siteConfig.name} 的站点设置：主题外观、提示横幅与 Cookie 偏好，全部本地保存。`,
+  description: `${siteConfig.name} 的站点设置：界面版本、提示横幅与 Cookie 偏好，全部本地保存。`,
   path: "/about",
 });
 
@@ -46,8 +45,12 @@ const GithubIcon: Component = {
 // Cookie 配置入口：主动打开全局 Cookie 选择弹窗（单例共享状态）
 const { openDialog } = useCookieConsent();
 
-// 主题预设切换：四套预设各自支持明暗模式，首次访问默认 VoidCat
-const { preset: themePreset, setPreset: setThemePreset } = useThemePreset();
+// 旧版 / 新版界面切换：默认使用当前 VoidCat OS
+const { version: siteVersion, setVersion } = useSiteVersion();
+const versionOptions: { id: SiteVersion; label: string; icon: Component }[] = [
+  { id: "legacy", label: "旧版本", icon: History },
+  { id: "modern", label: "新版本", icon: Sparkles },
+];
 
 // 提示与横幅：全站开关 + 按横幅单独启停（issue #253）
 const { prefs: bannerPrefs, setMaster, setEnabled } = useBannerSettings();
@@ -60,39 +63,6 @@ const {
 const hasDismissedHints = computed(
   () => Object.keys(hintPrefs.value.dismissed).length > 0,
 );
-
-/** 主题预设选项：名称 + 一句话描述 + 色板预览（固定色值，不随当前主题变化） */
-const themeOptions: {
-  id: ThemePreset;
-  name: string;
-  desc: string;
-  swatches: string[];
-}[] = [
-  {
-    id: "void",
-    name: "VoidCat",
-    desc: "虚空紫 × 橘猫橙 · 默认",
-    swatches: ["#08040e", "#f2a35b", "#9b7bf7"],
-  },
-  {
-    id: "rice",
-    name: "Rice",
-    desc: "米白纸张 · 简洁备用",
-    swatches: ["#fbfbfa", "#e8e7e2", "#1f1f1f"],
-  },
-  {
-    id: "liquid-glass",
-    name: "Liquid Glass",
-    desc: "折射玻璃 · 实验外观",
-    swatches: ["#f3f4f6", "#ffffff", "#3291ff"],
-  },
-  {
-    id: "endfield",
-    name: "Endfield",
-    desc: "终末地 · 工业纸墨",
-    swatches: ["#f4f4f2", "#fffa00", "#161616"],
-  },
-];
 
 // Cloudflare 官网
 const cloudflareUrl = "https://www.cloudflare.com";
@@ -164,53 +134,41 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
     <VoidPageHeader title="设置" :icon="Settings" />
 
     <div class="settings-sections">
-      <!-- 外观：四套主题预设切换（每套均支持明暗模式） -->
+      <!-- 界面版本：旧版 / 新版双向切换 -->
       <section aria-labelledby="appearance-heading">
-        <VoidSectionHeader id="appearance-heading" title="外观" :icon="Palette" />
+        <VoidSectionHeader id="appearance-heading" title="界面版本" :icon="Palette" />
         <VoidPanel tone="violet" class="mt-2">
-          <ThemePresetTabs v-if="themePreset === 'liquid-glass'" />
-
           <div
-            v-else
             role="radiogroup"
-            aria-label="选择主题"
-            class="grid w-full grid-cols-2 gap-3 sm:grid-cols-4"
+            aria-label="界面版本"
+            class="grid w-full grid-cols-2 gap-3"
           >
             <button
-              v-for="opt in themeOptions"
+              v-for="opt in versionOptions"
               :key="opt.id"
               type="button"
               role="radio"
-              :aria-checked="themePreset === opt.id"
-              :aria-label="`切换到 ${opt.name} 主题`"
-              class="theme-card group"
+              :aria-checked="siteVersion === opt.id"
+              :aria-label="`切换到${opt.label}`"
+              class="version-card"
               :class="
-                themePreset === opt.id
-                  ? 'border-[color-mix(in_srgb,var(--brand-cat)_58%,var(--border))] bg-[color-mix(in_srgb,var(--brand-cat)_12%,var(--card))]'
+                siteVersion === opt.id
+                  ? 'border-[color-mix(in_srgb,var(--brand-blue)_58%,var(--border))] bg-[color-mix(in_srgb,var(--brand-blue)_10%,var(--card))]'
                   : 'border-[color-mix(in_srgb,var(--border)_82%,transparent)] bg-background/25 hover:bg-muted/55'
               "
-              @click="setThemePreset(opt.id)"
+              @click="setVersion(opt.id)"
             >
-              <!-- 主题色板预览：固定色值，不受当前主题影响 -->
-              <span class="theme-card__swatches" aria-hidden="true">
-                <span
-                  v-for="(c, i) in opt.swatches"
-                  :key="i"
-                  class="h-full flex-1"
-                  :style="{ backgroundColor: c }"
-                />
-              </span>
-              <span class="flex items-center gap-1.5 text-sm font-semibold">
-                {{ opt.name }}
-                <span
-                  v-if="themePreset === opt.id"
-                  class="size-1.5 rounded-none bg-[var(--brand-cat)]"
-                  aria-hidden="true"
-                />
-              </span>
-              <span class="text-xs leading-5 text-muted-foreground">
-                {{ opt.desc }}
-              </span>
+              <component
+                :is="opt.icon"
+                class="size-5"
+                :class="
+                  siteVersion === opt.id
+                    ? 'text-[var(--brand-blue)]'
+                    : 'text-muted-foreground'
+                "
+                aria-hidden="true"
+              />
+              <span class="text-sm font-semibold">{{ opt.label }}</span>
             </button>
           </div>
         </VoidPanel>
@@ -403,15 +361,17 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
   background: color-mix(in srgb, var(--brand-cat) 5%, transparent);
 }
 
-.theme-card {
+.version-card {
   display: flex;
   width: 100%;
+  min-height: 5rem;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: center;
+  gap: 0.65rem;
   border: 1px solid;
   border-radius: 0;
-  padding: 0.9rem 0.65rem;
+  padding: 1rem 0.85rem;
   text-align: center;
   transition:
     background-color 160ms ease,
@@ -419,17 +379,8 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
     transform 160ms ease;
 }
 
-.theme-card:hover {
+.version-card:hover {
   transform: translateY(-1px);
-}
-
-.theme-card__swatches {
-  display: flex;
-  width: 100%;
-  height: 0.4rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-  border-radius: 0;
 }
 
 @media (max-width: 520px) {
