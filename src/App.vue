@@ -83,17 +83,17 @@ const motionAllowed = ref(
     </div>
     <FluidCursor
       v-if="motionAllowed"
-      class="site-fluid-cursor z-[45]"
+      class="site-fluid-cursor z-[1]"
       :sim-resolution="96"
-      :dye-resolution="720"
+      :dye-resolution="640"
       :capture-resolution="384"
-      :density-dissipation="4.2"
-      :velocity-dissipation="1.8"
-      :pressure-iterations="16"
-      :curl="5"
-      :splat-radius="0.18"
-      :splat-force="5200"
-      :color-update-speed="12"
+      :density-dissipation="5.8"
+      :velocity-dissipation="2.5"
+      :pressure-iterations="14"
+      :curl="2.4"
+      :splat-radius="0.13"
+      :splat-force="3000"
+      :color-update-speed="7"
       :shading="true"
       :transparent="true"
     />
@@ -260,13 +260,11 @@ html:not(.dark) .site-silk {
 }
 
 .site-fluid-cursor {
-  opacity: 0.7;
-  mix-blend-mode: screen;
+  opacity: 0.36;
 }
 
 html:not(.dark) .site-fluid-cursor {
-  opacity: 0.34;
-  mix-blend-mode: multiply;
+  opacity: 0.18;
 }
 .skip-link {
   position: fixed;
@@ -459,7 +457,7 @@ html:not(.dark) .site-fluid-cursor {
 
 .site-main {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   min-height: 100dvh;
   margin-left: 10.75rem;
 }
