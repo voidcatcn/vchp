@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onMounted, ref, watch } from "vue";
 import { RouterLink, RouterView } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
@@ -18,6 +18,8 @@ import { navItems } from "@/lib/nav";
 import { useBannerSettings } from "@/composables/useBannerSettings";
 import { useThemePreset } from "@/composables/useThemePreset";
 import { siteConfig } from "virtual:site-config";
+import SilkBackground from "@/components/inspira/bg-silk/SilkBackground.vue";
+import FluidCursor from "@/components/inspira/fluid-cursor/FluidCursor.vue";
 
 const THEME_KEY = "theme";
 type Theme = "dark" | "light";
@@ -58,106 +60,43 @@ onMounted(async () => {
 
 const railLinkClass = "rail-link";
 
-const ambientRef = ref<HTMLElement | null>(null);
-const clickRippleRef = ref<HTMLElement | null>(null);
-let pointerEnabled = false;
-let pointerRaf = 0;
-let hasPointer = false;
-let lastPointerX = 0;
-let lastPointerY = 0;
-let pendingX = 0;
-let pendingY = 0;
-let pendingAngle = 0;
-let pendingWake = 0;
-let wakeTimer: ReturnType<typeof setTimeout> | undefined;
-
-function applyPointer() {
-  const ambient = ambientRef.value;
-  if (ambient) {
-    ambient.style.setProperty("--pointer-x", `${pendingX}px`);
-    ambient.style.setProperty("--pointer-y", `${pendingY}px`);
-    ambient.style.setProperty("--pointer-angle", `${pendingAngle}deg`);
-    ambient.style.setProperty("--wake-strength", pendingWake.toFixed(2));
-  }
-  pointerRaf = 0;
-}
-
-function handlePointerMove(event: PointerEvent) {
-  if (!pointerEnabled || event.pointerType === "touch") return;
-
-  const dx = event.clientX - lastPointerX;
-  const dy = event.clientY - lastPointerY;
-  const distance = Math.hypot(dx, dy);
-
-  if (!hasPointer) {
-    hasPointer = true;
-    pendingWake = 0;
-  } else if (distance > 0.6) {
-    pendingAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
-    pendingWake = Math.min(0.9, Math.max(0.14, distance / 28));
-  }
-
-  lastPointerX = event.clientX;
-  lastPointerY = event.clientY;
-  pendingX = event.clientX;
-  pendingY = event.clientY;
-
-  if (!pointerRaf) pointerRaf = requestAnimationFrame(applyPointer);
-
-  clearTimeout(wakeTimer);
-  wakeTimer = setTimeout(() => {
-    ambientRef.value?.style.setProperty("--wake-strength", "0");
-  }, 140);
-}
-
-function handlePointerDown(event: PointerEvent) {
-  if (!pointerEnabled || event.pointerType === "touch") return;
-  const ripple = clickRippleRef.value;
-  if (!ripple) return;
-
-  ripple.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
-  ripple.classList.remove("is-active");
-  void ripple.offsetWidth;
-  ripple.classList.add("is-active");
-}
-
-function hidePointer() {
-  ambientRef.value?.style.setProperty("--wake-strength", "0");
-}
-
-onMounted(() => {
-  pointerEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!pointerEnabled) return;
-
-  window.addEventListener("pointermove", handlePointerMove, { passive: true });
-  window.addEventListener("pointerdown", handlePointerDown, { passive: true });
-  document.addEventListener("pointerleave", hidePointer);
-  window.addEventListener("blur", hidePointer);
-});
-onBeforeUnmount(() => {
-  cancelAnimationFrame(pointerRaf);
-  clearTimeout(wakeTimer);
-  window.removeEventListener("pointermove", handlePointerMove);
-  window.removeEventListener("pointerdown", handlePointerDown);
-  document.removeEventListener("pointerleave", hidePointer);
-  window.removeEventListener("blur", hidePointer);
-});
-</script>
+const motionAllowed = ref(
+  typeof window === "undefined" ||
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+);</script>
 
 <template>
   <div class="site-frame" :data-theme-preset="themePreset">
     <a href="#main-content" class="skip-link">跳到主要内容</a>
 
-    <div ref="ambientRef" class="site-ambient" aria-hidden="true">
-      <div class="site-ambient__flow" />
-      <span class="site-ambient__orb site-ambient__orb--blue" />
-      <span class="site-ambient__orb site-ambient__orb--violet" />
-      <span class="site-ambient__orb site-ambient__orb--orange" />
-      <div class="site-ambient__pointer" />
-      <div class="site-ambient__wake" />
-      <div class="site-ambient__ripple" />
-      <div ref="clickRippleRef" class="site-ambient__click-ripple" />
+    <div class="site-silk" aria-hidden="true">
+      <SilkBackground
+        v-if="motionAllowed"
+        :hue="0"
+        :saturation="1"
+        :brightness="1"
+        :speed="0.35"
+        :frame-rate="30"
+        :pixel-ratio="0.75"
+        :interactive="false"
+      />
     </div>
+    <FluidCursor
+      v-if="motionAllowed"
+      class="site-fluid-cursor z-[45]"
+      :sim-resolution="96"
+      :dye-resolution="720"
+      :capture-resolution="384"
+      :density-dissipation="4.2"
+      :velocity-dissipation="1.8"
+      :pressure-iterations="16"
+      :curl="5"
+      :splat-radius="0.18"
+      :splat-force="5200"
+      :color-update-speed="12"
+      :shading="true"
+      :transparent="true"
+    />
 
     <aside class="site-rail" aria-label="VoidCat 系统导航">
       <RouterLink to="/" class="rail-brand" aria-label="VoidCat 主页">
@@ -301,252 +240,34 @@ onBeforeUnmount(() => {
   isolation: isolate;
 }
 
-.site-ambient {
-  --pointer-x: 50vw;
-  --pointer-y: 50vh;
-  --ambient-blend: screen;
+.site-silk {
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  opacity: 0.9;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: screen;
+}
+
+.site-silk > * {
   pointer-events: none;
 }
 
-html:not(.dark) .site-ambient {
-  --ambient-blend: multiply;
-  opacity: 0.48;
+html:not(.dark) .site-silk {
+  opacity: 0.08;
+  mix-blend-mode: multiply;
 }
 
-.site-ambient__flow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 130vmax;
-  height: 130vmax;
-  margin: -65vmax;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg 15deg,
-    rgb(88 200 255 / 0.16) 40deg,
-    transparent 80deg,
-    rgb(139 108 207 / 0.14) 140deg,
-    transparent 190deg,
-    rgb(255 122 54 / 0.13) 235deg,
-    transparent 290deg,
-    rgb(88 200 255 / 0.12) 340deg,
-    transparent 360deg
-  );
-  -webkit-mask-image: radial-gradient(
-    circle,
-    transparent 0 28%,
-    black 42%,
-    black 58%,
-    transparent 74%
-  );
-  mask-image: radial-gradient(
-    circle,
-    transparent 0 28%,
-    black 42%,
-    black 58%,
-    transparent 74%
-  );
-  mix-blend-mode: var(--ambient-blend);
-  opacity: 0.8;
-  will-change: transform;
-  animation: ambient-spin 38s linear infinite;
+.site-fluid-cursor {
+  opacity: 0.7;
+  mix-blend-mode: screen;
 }
 
-.site-ambient__orb {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  mix-blend-mode: var(--ambient-blend);
-  will-change: transform;
+html:not(.dark) .site-fluid-cursor {
+  opacity: 0.34;
+  mix-blend-mode: multiply;
 }
-
-.site-ambient__orb--blue {
-  top: -18%;
-  right: -10%;
-  width: min(46vw, 52rem);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgb(88 200 255 / 0.22), transparent 68%);
-  animation: ambient-float-a 22s ease-in-out infinite alternate;
-}
-
-.site-ambient__orb--violet {
-  bottom: -24%;
-  left: -14%;
-  width: min(52vw, 60rem);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgb(139 108 207 / 0.2), transparent 68%);
-  animation: ambient-float-b 27s ease-in-out infinite alternate;
-}
-
-.site-ambient__orb--orange {
-  top: 32%;
-  left: 46%;
-  width: min(30vw, 36rem);
-  aspect-ratio: 1;
-  background: radial-gradient(circle, rgb(255 122 54 / 0.15), transparent 68%);
-  animation: ambient-float-c 20s ease-in-out infinite alternate;
-}
-
-.site-ambient__pointer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 34rem;
-  height: 34rem;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgb(88 200 255 / 0.14),
-    rgb(139 108 207 / 0.07) 38%,
-    transparent 68%
-  );
-  mix-blend-mode: var(--ambient-blend);
-  transform: translate3d(
-    calc(var(--pointer-x) - 17rem),
-    calc(var(--pointer-y) - 17rem),
-    0
-  );
-  will-change: transform;
-}
-
-.site-ambient__wake {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 28rem;
-  height: 8rem;
-  border-radius: 50%;
-  background: radial-gradient(
-    ellipse at 88% 50%,
-    rgb(88 200 255 / 0.27),
-    rgb(139 108 207 / 0.13) 38%,
-    transparent 72%
-  );
-  opacity: var(--wake-strength, 0);
-  pointer-events: none;
-  mix-blend-mode: var(--ambient-blend);
-  transform: translate3d(
-      calc(var(--pointer-x) - 28rem),
-      calc(var(--pointer-y) - 4rem),
-      0
-    )
-    rotate(var(--pointer-angle, 0deg));
-  transform-origin: 100% 50%;
-  transition: opacity 120ms ease;
-  will-change: transform, opacity;
-}
-
-.site-ambient__ripple {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 18rem;
-  height: 18rem;
-  border-radius: 48% 52% 58% 42% / 45% 48% 52% 55%;
-  background:
-    radial-gradient(
-      ellipse at 46% 48%,
-      transparent 0 22%,
-      rgb(88 200 255 / 0.2) 24%,
-      transparent 28%
-    ),
-    radial-gradient(
-      ellipse at 53% 51%,
-      transparent 0 36%,
-      rgb(139 108 207 / 0.15) 39%,
-      transparent 44%
-    ),
-    radial-gradient(
-      ellipse at 50% 50%,
-      transparent 0 51%,
-      rgb(255 122 54 / 0.11) 54%,
-      transparent 60%
-    );
-  -webkit-backdrop-filter: saturate(1.24) brightness(1.08) blur(0.6px);
-  backdrop-filter: saturate(1.24) brightness(1.08) blur(0.6px);
-  -webkit-mask-image: radial-gradient(circle, black 0 56%, transparent 74%);
-  mask-image: radial-gradient(circle, black 0 56%, transparent 74%);
-  opacity: 0.72;
-  pointer-events: none;
-  mix-blend-mode: var(--ambient-blend);
-  transform: translate3d(
-    calc(var(--pointer-x) - 9rem),
-    calc(var(--pointer-y) - 9rem),
-    0
-  );
-  will-change: transform;
-}
-
-.site-ambient__click-ripple {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 5rem;
-  height: 5rem;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    transparent 0 52%,
-    rgb(88 200 255 / 0.34) 56%,
-    transparent 64%,
-    transparent 71%,
-    rgb(255 122 54 / 0.18) 75%,
-    transparent 81%
-  );
-  opacity: 0;
-  pointer-events: none;
-  mix-blend-mode: var(--ambient-blend);
-  will-change: transform, scale, opacity;
-}
-
-.site-ambient__click-ripple.is-active {
-  animation: water-click-ripple 760ms cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-}
-
-html:not(.dark) .site-ambient__ripple {
-  opacity: 0.52;
-}
-
-@keyframes water-click-ripple {
-  0% {
-    opacity: 0.85;
-    scale: 0.2;
-  }
-  100% {
-    opacity: 0;
-    scale: 3.2;
-  }
-}
-@keyframes ambient-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes ambient-float-a {
-  to {
-    transform: translate3d(-4vw, 5vh, 0) scale(1.08);
-  }
-}
-
-@keyframes ambient-float-b {
-  to {
-    transform: translate3d(5vw, -4vh, 0) scale(1.06);
-  }
-}
-
-@keyframes ambient-float-c {
-  to {
-    transform: translate3d(-5vw, -5vh, 0) scale(1.12);
-  }
-}
-
 .skip-link {
   position: fixed;
   top: 0.75rem;
@@ -827,22 +548,14 @@ html:not(.dark) .site-ambient__ripple {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .site-ambient__wake,
-  .site-ambient__ripple,
-  .site-ambient__click-ripple {
+  .site-fluid-cursor {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .site-ambient__flow,
-  .site-ambient__orb,
-  .site-ambient__click-ripple {
-    animation: none;
-  }
-
-  .site-ambient__wake,
-  .site-ambient__ripple {
+  .site-silk,
+  .site-fluid-cursor {
     display: none;
   }
 
@@ -850,7 +563,6 @@ html:not(.dark) .site-ambient__ripple {
   .rail-link,
   .site-tools-menu__group,
   .site-tools-menu__item {
-    animation: none;
     transition: none;
   }
 }
