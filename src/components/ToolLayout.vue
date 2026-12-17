@@ -197,6 +197,21 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
   border-color: var(--primary);
 }
 
+/* 默认按钮在移除旧主题后应恢复主操作语义，覆盖页面里遗留的 bg-card 覆写。 */
+.tool-slot :deep([data-slot="button"][data-variant="default"][class~="bg-card"]) {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.tool-slot
+  :deep(
+    [data-slot="button"][data-variant="default"][class~="bg-card"]:hover:not(:disabled)
+  ) {
+  border-color: color-mix(in srgb, var(--primary) 86%, var(--foreground));
+  background: color-mix(in srgb, var(--primary) 86%, var(--foreground));
+}
+
 @media (max-width: 1023px) {
   .tool-page-layout {
     grid-template-columns: minmax(0, 1fr);

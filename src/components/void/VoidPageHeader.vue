@@ -92,6 +92,9 @@ const props = withDefaults(
   align-self: flex-start;
   gap: 0.35rem;
   width: fit-content;
+  min-height: 2rem;
+  margin: -0.35rem -0.45rem;
+  padding: 0.35rem 0.45rem;
   color: var(--brand-blue);
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -199,7 +202,7 @@ const props = withDefaults(
   }
 
   .void-page-header h1 {
-    font-size: clamp(1.9rem, 9vw, 2.75rem);
+    font-size: clamp(1.75rem, 7vw, 2.35rem);
   }
 }
 </style>

@@ -47,6 +47,25 @@ test.describe("工具页入口", () => {
     }
 
     const firstItem = submenu.locator('a[href="/tools/encryption/hash"]');
+    const viewport = page.viewportSize();
+    expect(viewport).not.toBeNull();
+    const menuBox = await submenu.boundingBox();
+    expect(menuBox).not.toBeNull();
+    expect(menuBox!.x).toBeGreaterThanOrEqual(0);
+    expect(menuBox!.y).toBeGreaterThanOrEqual(0);
+    expect(menuBox!.x + menuBox!.width).toBeLessThanOrEqual(viewport!.width);
+    expect(menuBox!.y + menuBox!.height).toBeLessThanOrEqual(viewport!.height);
+
+    const hitInsideMenu = await firstItem.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+      );
+      return Boolean(hit?.closest(".tool-dropdown"));
+    });
+    expect(hitInsideMenu).toBe(true);
+
     await toolsLink.hover();
     await expect(submenu).toBeVisible();
     await firstItem.click();
@@ -228,7 +247,7 @@ test.describe("转换工具页", () => {
 test.describe("网络工具页", () => {
   test("CIDR 展开：生产环境 Rust wasm 引擎批处理展开", async ({ page }) => {
     await page.goto("/tools/network/cidr");
-    await page.locator("textarea").first().fill("192.168.1.0/30\n10.0.0.128/29");
+    await page.getByLabel("CIDR 列表").fill("192.168.1.0/30\n10.0.0.128/29");
     await page.getByRole("button", { name: "展开", exact: true }).click();
     const out = page.locator('textarea[aria-label="CIDR 展开结果"]');
     await expect(out).toBeVisible({ timeout: 10_000 });

@@ -103,6 +103,13 @@ const glowColor = computed(() => {
   transform: translateY(-2px);
 }
 
+.void-panel--interactive:has(:focus-visible) {
+  border-color: var(--void-panel-accent);
+  background: color-mix(in srgb, var(--card) 92%, var(--void-panel-accent));
+  box-shadow: inset 0 0 0 2px
+    color-mix(in srgb, var(--void-panel-accent) 72%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .void-panel--interactive {
     transition: none;

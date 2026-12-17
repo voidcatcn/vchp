@@ -66,10 +66,15 @@ const railLinkClass = "rail-link";
 const motionAllowed = ref(
   typeof window === "undefined" ||
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-);</script>
+);
+</script>
 
 <template>
-  <div class="site-frame" :data-theme-preset="themePreset" :data-site-version="siteVersion">
+  <div
+    class="site-frame"
+    :data-theme-preset="themePreset"
+    :data-site-version="siteVersion"
+  >
     <a href="#main-content" class="skip-link">跳到主要内容</a>
 
     <div class="site-silk" aria-hidden="true">
@@ -152,7 +157,12 @@ const motionAllowed = ref(
             </div>
           </div>
 
-          <RouterLink v-else :to="item.to" :class="railLinkClass" :aria-label="item.label">
+          <RouterLink
+            v-else
+            :to="item.to"
+            :class="railLinkClass"
+            :aria-label="item.label"
+          >
             <component :is="item.icon" class="size-4 shrink-0" />
             <span>{{ item.label }}</span>
           </RouterLink>
@@ -265,8 +275,18 @@ const motionAllowed = ref(
 html.version-legacy.theme-void body {
   background-color: #08040e;
   background-image:
-    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.95) 0 0.7px, rgb(253 186 116 / 0.88) 1.6px, transparent 9px),
-    radial-gradient(circle at 78% 14%, rgb(255 255 255 / 0.98) 0 0.8px, rgb(196 181 253 / 0.9) 1.8px, transparent 10px),
+    radial-gradient(
+      circle at 12% 18%,
+      rgb(255 255 255 / 0.95) 0 0.7px,
+      rgb(253 186 116 / 0.88) 1.6px,
+      transparent 9px
+    ),
+    radial-gradient(
+      circle at 78% 14%,
+      rgb(255 255 255 / 0.98) 0 0.8px,
+      rgb(196 181 253 / 0.9) 1.8px,
+      transparent 10px
+    ),
     radial-gradient(circle at 91% 44%, rgb(253 186 116 / 0.76) 1.4px, transparent 8px),
     radial-gradient(circle at 29% 63%, rgb(233 213 255 / 0.86) 1.6px, transparent 8px),
     radial-gradient(circle at 67% 84%, rgb(253 186 116 / 0.7) 1.4px, transparent 7px),
@@ -277,7 +297,12 @@ html.version-legacy.theme-void body {
 html.version-legacy.theme-void:not(.dark) body {
   background-color: #f5efe7;
   background-image:
-    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 0.9) 1.6px, rgb(253 186 116 / 0.5) 4px, transparent 9px),
+    radial-gradient(
+      circle at 12% 18%,
+      rgb(255 255 255 / 0.9) 1.6px,
+      rgb(253 186 116 / 0.5) 4px,
+      transparent 9px
+    ),
     radial-gradient(circle at 78% 14%, rgb(196 181 253 / 0.55) 1.8px, transparent 10px),
     radial-gradient(circle at 91% 44%, rgb(253 186 116 / 0.45) 1.4px, transparent 8px),
     linear-gradient(155deg, #fbf7f2 0%, #f2e9f3 54%, #fff8ef 100%);
@@ -656,9 +681,14 @@ html:not(.dark) .site-fluid-cursor {
 }
 
 .site-tools-menu {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   background: var(--popover);
   padding: 0.65rem;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
 }
 
 .site-tools-menu__group,
@@ -738,11 +768,17 @@ html:not(.dark) .site-fluid-cursor {
 }
 
 .tool-dropdown {
+  position: fixed;
+  top: 1rem;
+  left: calc(10.75rem - 1rem);
+  width: min(25rem, calc(100vw - 9.75rem));
+  height: calc(100dvh - 2rem);
+  padding: 0 0 0 1rem;
+  box-sizing: border-box;
   transition-property: opacity, transform, scale;
   transition-duration: 180ms;
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-
 
 @media (max-width: 1023px) {
   .site-rail {
@@ -796,12 +832,6 @@ html:not(.dark) .site-fluid-cursor {
 
   .site-banners {
     padding-top: 0.75rem;
-  }
-}
-
-@media (max-width: 420px) {
-  .mobile-brand span {
-    display: none;
   }
 }
 

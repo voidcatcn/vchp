@@ -79,6 +79,7 @@ async function handleExpand() {
         </div>
         <Textarea
           v-model="input"
+          aria-label="CIDR 列表"
           rows="6"
           placeholder="例如：&#10;192.168.1.0/30&#10;10.0.0.0/24"
           class="w-full resize-y rounded-lg border border-input bg-background px-3 py-2 font-mono text-sm leading-relaxed outline-none placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"

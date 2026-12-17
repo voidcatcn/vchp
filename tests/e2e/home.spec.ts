@@ -38,6 +38,36 @@ test("首页展示名称、格言和 Top3 工具列表", async ({ page }) => {
   expect(remaining.trim()).toBe("");
 });
 
+test("桌面端主框架铺满视口且不留旧版空白带", async ({ page, isMobile }) => {
+  test.skip(isMobile, "桌面端布局检查");
+  await page.goto(BASE + "/");
+
+  const layout = await page.evaluate(() => {
+    const app = document.querySelector("#app")!.getBoundingClientRect();
+    const frame = document.querySelector(".site-frame")!.getBoundingClientRect();
+    const main = document.querySelector(".site-main")!.getBoundingClientRect();
+    return {
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      appLeft: app.left,
+      appWidth: app.width,
+      frameLeft: frame.left,
+      frameWidth: frame.width,
+      mainLeft: main.left,
+      scrollWidth: document.documentElement.scrollWidth,
+      scrollHeight: document.documentElement.scrollHeight,
+    };
+  });
+
+  expect(layout.appLeft).toBe(0);
+  expect(layout.appWidth).toBe(layout.viewportWidth);
+  expect(layout.frameLeft).toBe(0);
+  expect(layout.frameWidth).toBe(layout.viewportWidth);
+  expect(layout.mainLeft).toBeCloseTo(172, 0);
+  expect(layout.scrollWidth).toBe(layout.viewportWidth);
+  expect(layout.scrollHeight).toBe(layout.viewportHeight);
+});
+
 test("点击 Top3 中的工具进入对应页面", async ({ page }) => {
   await page.goto(BASE + "/");
   const first = page.locator(".guess-item").first();

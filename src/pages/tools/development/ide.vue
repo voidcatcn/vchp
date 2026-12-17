@@ -392,7 +392,6 @@ onBeforeUnmount(() => {
     back-label="返回开发工具"
   >
     <div class="flex w-full max-w-4xl flex-col gap-4">
-
       <section
         class="overflow-hidden rounded-2xl border border-border bg-card dark:bg-input/30"
       >
@@ -470,6 +469,7 @@ onBeforeUnmount(() => {
               type="file"
               multiple
               class="sr-only"
+              aria-label="导入项目文件"
               @change="handleImport"
             />
 

@@ -88,8 +88,7 @@
   --font-display: var(--font-sans);
   --brand-blue: #58c8ff;
   --font-mono:
-    ui-monospace, "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas,
-    monospace;
+    ui-monospace, "SFMono-Regular", "Cascadia Code", "Roboto Mono", Consolas, monospace;
   --background: oklch(0.98 0.005 95);
   --foreground: oklch(0.2 0 0);
   --card: oklch(0.995 0.003 95);
@@ -162,14 +161,18 @@
     @apply border-border outline-ring/50;
   }
   #app {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0.5rem 2rem 4.5rem;
+    width: 100%;
+    min-height: 100dvh;
+  }
+  html.version-legacy #app {
     display: flex;
+    max-width: 1280px;
+    min-height: 100dvh;
     flex-direction: column;
     align-items: center;
     gap: 0.5rem;
-    min-height: 100dvh;
+    margin: 0 auto;
+    padding: 0.5rem 2rem 4.5rem;
     box-sizing: border-box;
   }
   body {
@@ -293,8 +296,7 @@
   --sidebar-ring: #a9471d;
   --void-sky:
     radial-gradient(circle at 82% 0%, rgb(28 143 190 / 0.09), transparent 28%),
-    radial-gradient(circle at 10% 100%, rgb(111 84 181 / 0.07), transparent 30%),
-    #edf0f5;
+    radial-gradient(circle at 10% 100%, rgb(111 84 181 / 0.07), transparent 30%), #edf0f5;
   color-scheme: light;
 }
 
@@ -337,8 +339,7 @@
   --sidebar-ring: #58c8ff;
   --void-sky:
     radial-gradient(circle at 82% 0%, rgb(88 200 255 / 0.09), transparent 28%),
-    radial-gradient(circle at 8% 100%, rgb(139 108 207 / 0.09), transparent 30%),
-    #09080d;
+    radial-gradient(circle at 8% 100%, rgb(139 108 207 / 0.09), transparent 30%), #09080d;
   color-scheme: dark;
 }
 
@@ -353,6 +354,11 @@
 .theme-void :where(a, button, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
+}
+
+.theme-void ::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
 }
 
 .theme-void ::selection {
