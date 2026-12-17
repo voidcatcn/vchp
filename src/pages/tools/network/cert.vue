@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import VoidSegmented from "@/components/VoidSegmented.vue";
 import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
@@ -181,7 +181,7 @@ function sourceLabel(source: LiveCert["source"]): string {
   >
     <div class="flex w-full max-w-2xl flex-col gap-4">
       <!-- 模式切换 -->
-      <LiquidGlassSegmented
+      <VoidSegmented
         :model-value="mode"
         label="证书查询方式"
         :options="[

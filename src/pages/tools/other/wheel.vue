@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import VoidSegmented from "@/components/VoidSegmented.vue";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import Input from "@/components/ui/input/Input.vue";
-import {
-  ListPlus, Plus, RefreshCcw, Sparkles, Trash } from "@lucide/vue";
+import { ListPlus, Plus, RefreshCcw, Sparkles, Trash } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import {
   addItemBalanced,
@@ -155,7 +154,7 @@ function nameText(name: string): string {
   >
     <div class="flex w-full max-w-2xl flex-col gap-4">
       <!-- 模式切换：抽取 / 大转盘 -->
-      <LiquidGlassSegmented
+      <VoidSegmented
         v-model="tab"
         label="随机转盘模式"
         :options="[

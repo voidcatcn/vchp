@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import VoidSegmented from "@/components/VoidSegmented.vue";
 import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
@@ -101,16 +101,14 @@ async function handleConvert() {
           <ArrowLeftRight class="size-4" />
           <h2 class="text-sm font-medium">转换方向</h2>
         </div>
-        <LiquidGlassSegmented
+        <VoidSegmented
           :model-value="direction"
           label="转换方向"
           :options="[
             { value: 'md2docx', label: 'Markdown → DOCX' },
             { value: 'docx2md', label: 'DOCX → Markdown' },
           ]"
-          @update:model-value="
-            (value) => setDirection(value as 'md2docx' | 'docx2md')
-          "
+          @update:model-value="(value) => setDirection(value as 'md2docx' | 'docx2md')"
         />
       </section>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import VoidSegmented from "@/components/VoidSegmented.vue";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { computed, ref } from "vue";
@@ -195,7 +195,7 @@ function downloadToml() {
   >
     <div class="flex w-full max-w-3xl flex-col gap-4">
       <!-- 模式切换：编辑 / 导入导出 -->
-      <LiquidGlassSegmented
+      <VoidSegmented
         v-model="tab"
         label="排名生成模式"
         :options="[

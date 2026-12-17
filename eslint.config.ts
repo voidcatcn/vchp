@@ -13,8 +13,6 @@ export default defineConfigWithVueTs(
       "dist/**",
       "node_modules/**",
       "src/generated/**",
-      // 原版 liquid-glass 组件按上游字节一致保留，不套用本项目风格规则
-      "src/components/liquid-glass/**",
       "scripts/*.mjs",
       ".wrangler/**",
       "public/**",

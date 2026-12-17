@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import VoidSegmented from "@/components/VoidSegmented.vue";
 import { computed, ref, watch } from "vue";
 import { RouterLink, useRoute } from "vue-router";
 import { Award, Crown, Medal, Trophy } from "@lucide/vue";
@@ -61,7 +61,7 @@ const sortedItems = computed(() =>
       />
 
       <div class="flex w-full justify-start sm:justify-end">
-        <LiquidGlassSegmented
+        <VoidSegmented
           :model-value="mode"
           label="排名展示模式"
           :options="[

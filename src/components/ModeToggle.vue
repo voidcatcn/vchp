@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import VoidSegmented from "@/components/VoidSegmented.vue";
 
 const props = defineProps<{
   modelValue: "text" | "file";
@@ -16,7 +16,7 @@ const options = [
 </script>
 
 <template>
-  <LiquidGlassSegmented
+  <VoidSegmented
     :model-value="props.modelValue"
     label="输入方式"
     :options="options"

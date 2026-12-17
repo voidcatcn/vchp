@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LiquidGlassSegmented from "@/components/liquid-glass-bridge/LiquidGlassSegmented.vue";
+import VoidSegmented from "@/components/VoidSegmented.vue";
 import { Input } from "@/components/ui/input";
 import { computed, ref } from "vue";
 import { Button } from "@/components/ui/button";
@@ -113,16 +113,14 @@ function fmtBytes(bytes: number): string {
       <section
         class="flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
       >
-        <LiquidGlassSegmented
+        <VoidSegmented
           :model-value="mode"
           label="测速方向"
           :options="[
             { value: 'download', label: '下载测速' },
             { value: 'upload', label: '上传测速' },
           ]"
-          @update:model-value="
-            (value) => switchMode(value as 'download' | 'upload')
-          "
+          @update:model-value="(value) => switchMode(value as 'download' | 'upload')"
         />
 
         <div class="flex flex-col gap-2">
