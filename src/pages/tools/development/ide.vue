@@ -33,7 +33,7 @@ import {
   normalizeVirtualPath,
   type VirtualFile,
 } from "@/lib/development/ide";
-import { loadMonaco, type MonacoApi } from "@/lib/development/monaco";
+import { loadEditorFont, loadMonaco, type MonacoApi } from "@/lib/development/monaco";
 import { useSeo } from "@/composables/useSeo";
 
 useSeo({
@@ -173,6 +173,18 @@ function updateMonacoTheme() {
   );
 }
 
+function scheduleEditorFontLoad(editor: Monaco.editor.IStandaloneCodeEditor) {
+  const load = () => {
+    void loadEditorFont().then(() => {
+      if (editorInstance.value !== editor) return;
+      monacoApi?.editor.remeasureFonts();
+      editor.layout();
+    });
+  };
+
+  window.setTimeout(load, 0);
+}
+
 async function initializeEditor() {
   if (!editorHost.value) return;
 
@@ -216,6 +228,7 @@ async function initializeEditor() {
 
     editorReady.value = true;
     activateModel(activePath.value);
+    scheduleEditorFontLoad(editor);
 
     themeObserver = new MutationObserver(updateMonacoTheme);
     themeObserver.observe(document.documentElement, {
@@ -379,6 +392,7 @@ onBeforeUnmount(() => {
   persistNow();
   themeObserver?.disconnect();
   editorInstance.value?.dispose();
+  editorInstance.value = null;
   for (const model of models.values()) model.dispose();
 });
 </script>
