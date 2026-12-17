@@ -97,11 +97,7 @@ watch(
                 <time :datetime="post.createTime">{{ post.createTime }}</time>
                 <span aria-hidden="true">·</span>
                 <span>{{ post.wordCount }} 字</span>
-                <span
-                  v-for="t in post.tag"
-                  :key="t"
-                  class="article-tag"
-                >
+                <span v-for="t in post.tag" :key="t" class="article-tag">
                   {{ t }}
                 </span>
               </div>
@@ -241,7 +237,7 @@ watch(
 .comments-frame {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--brand-violet) 18%, var(--border));
-  border-radius: 1rem;
+  border-radius: 0;
   background: color-mix(in srgb, var(--card) 58%, transparent);
   padding: 0.8rem;
 }

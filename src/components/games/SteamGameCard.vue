@@ -65,7 +65,7 @@ const imageFailed = ref(false);
           >
             {{ formatPrice(props.game.originalPrice, props.game.currency) }}
           </span>
-          <span class="ml-auto text-[11px] text-muted-foreground">
+          <span class="ml-auto text-xs text-muted-foreground">
             {{ props.game.discounted ? "折扣中" : "新品" }}
           </span>
         </div>

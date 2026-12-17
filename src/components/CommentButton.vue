@@ -22,7 +22,7 @@ const emit = defineEmits<{
   <Button
     variant="outline"
     size="default"
-    class="z-10 gap-2 rounded-lg border-border bg-card/90 px-5 py-2 text-sm shadow-lg backdrop-blur hover:bg-card"
+    class="z-10 gap-2 rounded-lg border-border bg-card/90 px-5 py-2 text-sm backdrop-blur hover:bg-card"
     :aria-label="open ? '关闭评论区' : '打开评论区'"
     @click="emit('update:open', !open)"
   >

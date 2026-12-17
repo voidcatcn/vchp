@@ -113,9 +113,9 @@ const sortedItems = computed(() =>
               </span>
               <span
                 v-if="item.comment"
-                class="text-xs leading-relaxed text-muted-foreground/80"
+                class="text-xs leading-relaxed text-muted-foreground"
               >
-                <span class="text-muted-foreground/50">评价：</span>{{ item.comment }}
+                <span class="text-muted-foreground">评价：</span>{{ item.comment }}
               </span>
               <div
                 class="mt-1 h-1.5 w-full overflow-hidden rounded-none bg-muted/70"

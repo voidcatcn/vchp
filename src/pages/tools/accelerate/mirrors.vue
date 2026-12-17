@@ -259,13 +259,7 @@ onMounted(fetchMirrors);
                     {{ m.size }}
                     <span
                       v-if="m.syncedAt"
-                      class="shrink-0 text-xs text-muted-foreground/70"
-                    >
-                      同步于 {{ formatRelativeTime(m.syncedAt) }}
-                    </span>
-                    <span
-                      v-if="m.syncedAt"
-                      class="shrink-0 text-xs text-muted-foreground/70"
+                      class="shrink-0 text-xs text-muted-foreground"
                     >
                       同步于 {{ formatRelativeTime(m.syncedAt) }}
                     </span>

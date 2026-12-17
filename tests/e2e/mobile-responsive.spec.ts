@@ -25,6 +25,22 @@ test.beforeEach(async ({ context }) => {
 test.describe("移动端响应式", () => {
   // 断言依赖 375 视口宽度；desktop project 视口 1280+ 必然失败。
   // 用 isMobile 限制只在 mobile-iphone-se project 跑。
+  test("博客页长标题在移动端保持单行", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "仅在 mobile 视口运行");
+    await page.goto("/posts");
+    await page.evaluate(() => document.fonts.ready);
+
+    const metrics = await page.locator(".void-page-header h1").evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        height: element.getBoundingClientRect().height,
+        lineHeight: Number.parseFloat(style.lineHeight),
+      };
+    });
+
+    expect(metrics.height).toBeLessThan(metrics.lineHeight * 1.5);
+  });
+
   test("联系页单列卡片间距保持一致", async ({ page, isMobile }) => {
     test.skip(!isMobile, "仅在 mobile 视口运行（375px 断言）");
     await page.goto("/contact");

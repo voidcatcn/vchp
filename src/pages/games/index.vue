@@ -244,7 +244,7 @@ onBeforeUnmount(() => {
           color-from="var(--brand-cat)"
           color-to="var(--brand-violet)"
         />
-      >
+        >
         <div class="relative flex flex-col gap-4">
           <div class="flex items-start justify-between gap-4">
             <div>
@@ -255,7 +255,9 @@ onBeforeUnmount(() => {
                 Epic Games · Free Now
               </div>
               <h2 class="text-2xl font-semibold">本周免费游戏</h2>
-              <p class="mt-1 text-sm text-muted-foreground">领取后永久入库，别错过限时窗口。</p>
+              <p class="mt-1 text-sm text-muted-foreground">
+                领取后永久入库，别错过限时窗口。
+              </p>
             </div>
             <a
               href="https://store.epicgames.com/zh-CN/free-games"
@@ -311,7 +313,7 @@ onBeforeUnmount(() => {
                   <Gift class="size-8" aria-hidden="true" />
                 </div>
                 <span
-                  class="absolute top-2.5 left-2.5 rounded-none px-2.5 py-1 text-[11px] font-bold"
+                  class="absolute top-2.5 left-2.5 rounded-none px-2.5 py-1 text-xs font-bold"
                   :class="
                     game.status === 'active'
                       ? 'bg-[var(--brand-cat)] text-[#1c0f06]'
@@ -331,7 +333,7 @@ onBeforeUnmount(() => {
                   <span>{{ promoLabel(game) }}</span>
                 </div>
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs text-muted-foreground/80">
+                  <span class="text-xs text-muted-foreground">
                     原价
                     <span class="line-through">
                       {{ formatPrice(game.originalPrice, game.currency) }}
@@ -361,7 +363,7 @@ onBeforeUnmount(() => {
 
           <div
             v-else
-            class="flex min-h-48 flex-col items-center justify-center gap-2 rounded-none border border-dashed border-border bg-white/[0.03] text-center"
+            class="flex min-h-48 flex-col items-center justify-center gap-2 rounded-none border border-dashed border-border bg-card/40 text-center"
           >
             <Gift class="size-6 text-muted-foreground/55" aria-hidden="true" />
             <p class="text-sm text-muted-foreground">当前暂无 Epic 免费游戏</p>
@@ -398,14 +400,16 @@ onBeforeUnmount(() => {
             <div class="rounded-none border border-border bg-muted/55 p-4">
               <div class="flex items-end justify-between gap-3">
                 <div>
-                  <span class="text-xs text-muted-foreground/80">正式版</span>
+                  <span class="text-xs text-muted-foreground">正式版</span>
                   <div
                     class="mt-1 text-4xl font-semibold tracking-tight text-[var(--brand-cat-soft)]"
                   >
                     {{ data.minecraft.release.id }}
                   </div>
                 </div>
-                <span class="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground/80">
+                <span
+                  class="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground"
+                >
                   <Clock3 class="size-3.5" aria-hidden="true" />
                   {{ formatDate(data.minecraft.release.releaseTime) }}
                 </span>
@@ -414,19 +418,19 @@ onBeforeUnmount(() => {
 
             <div class="grid grid-cols-2 gap-2.5">
               <div class="rounded-none border border-border bg-background/45 p-3">
-                <span class="text-[11px] text-muted-foreground/75">开发版</span>
+                <span class="text-xs text-muted-foreground">开发版</span>
                 <p class="mt-1 truncate text-sm font-semibold text-foreground">
                   {{ data.minecraft.snapshot.id }}
                 </p>
               </div>
               <div class="rounded-none border border-border bg-background/45 p-3">
-                <span class="text-[11px] text-muted-foreground/75">版本类型</span>
+                <span class="text-xs text-muted-foreground">版本类型</span>
                 <p class="mt-1 text-sm font-semibold text-foreground">Java Edition</p>
               </div>
             </div>
 
             <div v-if="data.minecraft.recentReleases.length" class="flex flex-col gap-2">
-              <span class="flex items-center gap-1.5 text-[11px] text-muted-foreground/75">
+              <span class="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <History class="size-3.5" aria-hidden="true" />
                 最近正式版
               </span>
@@ -466,7 +470,7 @@ onBeforeUnmount(() => {
 
           <div
             v-else
-            class="flex flex-1 flex-col items-center justify-center gap-2 rounded-none border border-dashed border-border bg-white/[0.03] p-5 text-center"
+            class="flex flex-1 flex-col items-center justify-center gap-2 rounded-none border border-dashed border-border bg-card/40 p-5 text-center"
           >
             <Boxes class="size-6 text-muted-foreground/55" aria-hidden="true" />
             <p class="text-sm text-muted-foreground">版本信息暂时不可用</p>
@@ -484,12 +488,12 @@ onBeforeUnmount(() => {
 
     <section class="flex w-full flex-col gap-3">
       <div class="flex items-end justify-between gap-4">
-        <VoidSectionHeader title="新品上架" :icon="Sparkles" />
+        <VoidSectionHeader title="新品上架" :icon="Sparkles" class="min-w-0 flex-1" />
         <a
           href="https://store.steampowered.com/explore/new/"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          class="inline-flex min-h-8 shrink-0 items-center gap-1 px-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           探索更多
           <ArrowUpRight class="size-3.5" aria-hidden="true" />
@@ -519,12 +523,12 @@ onBeforeUnmount(() => {
 
     <section class="flex w-full flex-col gap-3">
       <div class="flex items-end justify-between gap-4">
-        <VoidSectionHeader title="限时特惠" :icon="Clock3" />
+        <VoidSectionHeader title="限时特惠" :icon="Clock3" class="min-w-0 flex-1" />
         <a
           href="https://store.steampowered.com/specials/"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          class="inline-flex min-h-8 shrink-0 items-center gap-1 px-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
           全部特惠
           <ArrowUpRight class="size-3.5" aria-hidden="true" />
@@ -556,7 +560,7 @@ onBeforeUnmount(() => {
     </section>
 
     <footer
-      class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-muted-foreground/60"
+      class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-muted-foreground"
     >
       <span>Steam Store</span>
       <span aria-hidden="true">·</span>

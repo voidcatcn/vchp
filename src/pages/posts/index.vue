@@ -56,17 +56,20 @@ const filteredPosts = computed<PostMeta[]>(() => {
     <!-- 搜索区 -->
     <VoidPanel tone="violet" :padded="false">
       <div class="flex flex-col gap-3 p-4 sm:p-5">
-        <div class="relative">
+        <div class="relative" role="search" aria-label="搜索博客">
           <Search
             class="absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-[var(--brand-cat)]"
           />
           <Input
             v-model="searchQuery"
+            aria-label="搜索博客标题或简介"
             placeholder="搜索博客标题或简介..."
             class="h-11 rounded-xl border-[color-mix(in_srgb,var(--brand-violet)_24%,var(--border))] bg-background/35 pl-10"
           />
         </div>
-        <label class="flex w-fit items-center gap-2 text-sm text-muted-foreground">
+        <label
+          class="flex min-h-7 w-fit cursor-pointer items-center gap-2 text-sm text-muted-foreground"
+        >
           <Checkbox v-model="deepSearch" />
           详细搜索（含正文）
         </label>
@@ -121,7 +124,10 @@ const filteredPosts = computed<PostMeta[]>(() => {
             >
               {{ post.name }}
             </h2>
-            <p v-if="post.desc" class="line-clamp-2 text-sm leading-6 text-muted-foreground">
+            <p
+              v-if="post.desc"
+              class="line-clamp-2 text-sm leading-6 text-muted-foreground"
+            >
               {{ post.desc }}
             </p>
             <div class="flex flex-wrap items-center gap-1.5">

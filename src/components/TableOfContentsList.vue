@@ -54,7 +54,7 @@ function handleClick(e: MouseEvent, slug: string) {
         :key="h.slug"
         :class="
           cn(
-            'truncate rounded px-2 py-1 transition-colors',
+            'truncate rounded pr-2 transition-colors',
             h.level === 2 && 'pl-2',
             h.level === 3 && 'pl-4',
             h.level >= 4 && 'pl-6',
@@ -66,7 +66,7 @@ function handleClick(e: MouseEvent, slug: string) {
       >
         <a
           :href="'#user-content-' + h.slug"
-          class="block truncate"
+          class="flex min-h-7 items-center truncate"
           @click="handleClick($event, h.slug)"
         >
           {{ h.text }}

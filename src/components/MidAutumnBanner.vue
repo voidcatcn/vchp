@@ -30,7 +30,7 @@ import { HKO_LUNAR_API_DOC } from "@/lib/festival";
       :href="HKO_LUNAR_API_DOC"
       target="_blank"
       rel="noopener noreferrer"
-      class="text-xs text-muted-foreground/70 underline-offset-2 transition-colors hover:text-foreground hover:underline"
+      class="text-xs text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline"
     >
       农历数据来源：香港天文台
     </a>

@@ -31,6 +31,11 @@ describe("/posts 博客列表页", () => {
     expect(wrapper.text()).toContain("2026-07-16");
   });
 
+  it("搜索输入框带可访问名称", async () => {
+    const { wrapper } = await mountAt("/posts");
+    expect(wrapper.find('input[aria-label="搜索博客标题或简介"]').exists()).toBe(true);
+  });
+
   it("渲染标签", async () => {
     const { wrapper } = await mountAt("/posts");
     expect(wrapper.text()).toContain("网页");

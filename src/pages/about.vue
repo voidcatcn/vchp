@@ -3,7 +3,16 @@ import type { Component } from "vue";
 import { computed, h, onMounted, ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Bell, Cookie, History, Info, Palette, Settings, ShieldCheck, Sparkles } from "@lucide/vue";
+import {
+  Bell,
+  Cookie,
+  History,
+  Info,
+  Palette,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+} from "@lucide/vue";
 import { useCookieConsent } from "@/composables/useCookieConsent";
 import { useBannerSettings, BANNER_METAS } from "@/composables/useBannerSettings";
 import { useHintSettings } from "@/composables/useHintSettings";
@@ -225,11 +234,7 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
 
             <div class="my-1 h-px bg-border" aria-hidden="true" />
 
-            <label
-              v-for="meta in BANNER_METAS"
-              :key="meta.id"
-              class="settings-row"
-            >
+            <label v-for="meta in BANNER_METAS" :key="meta.id" class="settings-row">
               <span class="flex flex-col gap-0.5">
                 <span class="text-sm font-medium">{{ meta.name }}</span>
                 <span class="text-xs text-muted-foreground">{{ meta.description }}</span>
@@ -285,12 +290,12 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
               :href="cloudflareUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              class="flex min-h-6 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               <span>性能与安全由</span>
               <img
                 :src="cfLogo"
-                alt="Cloudflare"
+                alt=""
                 class="h-5 w-auto shrink-0"
                 decoding="async"
                 width="118"
@@ -327,7 +332,7 @@ const cfLogo = "https://esaimg.cdn1.vip/i/6ac7a1ece60b8_1791468012.webp";
                 :href="`${repoUrl}/commit/${buildCommitId}`"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="underline decoration-dotted underline-offset-4 transition-colors hover:text-foreground"
+                class="inline-flex min-h-6 items-center underline decoration-dotted underline-offset-4 transition-colors hover:text-foreground"
               >
                 <code>{{ buildCommitId }}</code>
               </a>

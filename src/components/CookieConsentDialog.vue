@@ -42,7 +42,7 @@ onMounted(() => {
       <div class="flex flex-col gap-3">
         <!-- 必要 Cookies：父级始终勾选不可取消，子项同步开启 -->
         <div class="rounded-lg border border-border bg-card p-3">
-          <div class="flex items-start gap-3">
+          <label class="flex min-h-6 cursor-pointer items-start gap-3">
             <Checkbox
               :model-value="true"
               disabled
@@ -53,9 +53,9 @@ onMounted(() => {
               <span class="text-sm font-medium">必要 Cookies</span>
               <span class="text-xs text-muted-foreground"> 维持网站运行的 Cookies </span>
             </div>
-          </div>
+          </label>
           <div class="mt-2 flex flex-col gap-2 pl-7">
-            <label class="flex cursor-pointer items-center gap-3">
+            <label class="flex min-h-6 cursor-pointer items-center gap-3">
               <Checkbox :model-value="true" disabled label="状态记录" />
               <span class="text-sm">状态记录</span>
             </label>
@@ -64,7 +64,7 @@ onMounted(() => {
 
         <!-- 统计 Cookies：子项（Umami / Clarity）各自独立选择 -->
         <div class="rounded-lg border border-border bg-card p-3">
-          <div class="flex items-start gap-3">
+          <label class="flex min-h-6 cursor-pointer items-start gap-3">
             <Checkbox
               :model-value="statisticsPartial ? 'indeterminate' : statisticsAll"
               aria-label="统计 Cookies"
@@ -75,13 +75,13 @@ onMounted(() => {
               <span class="text-sm font-medium">统计 Cookies</span>
               <span class="text-xs text-muted-foreground"> 优化用户体验的 Cookies </span>
             </div>
-          </div>
+          </label>
           <div class="mt-2 flex flex-col gap-2 pl-7">
-            <label class="flex cursor-pointer items-center gap-3">
+            <label class="flex min-h-6 cursor-pointer items-center gap-3">
               <Checkbox v-model="statistics.umami" label="自建 Umami" />
               <span class="text-sm">自建 Umami</span>
             </label>
-            <label class="flex cursor-pointer items-center gap-3">
+            <label class="flex min-h-6 cursor-pointer items-center gap-3">
               <Checkbox v-model="statistics.clarity" label="Microsoft Clarity" />
               <span class="text-sm">Microsoft Clarity</span>
             </label>
