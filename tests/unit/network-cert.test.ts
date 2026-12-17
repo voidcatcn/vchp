@@ -7,7 +7,11 @@
  * - 全部失败：抛错
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchLiveCertificate, queryCrtSh } from "@/lib/network/cert";
+import {
+  fetchLiveCertificate,
+  parseCertificatePem,
+  queryCrtSh,
+} from "@/lib/network/cert";
 
 const originalFetch = globalThis.fetch;
 
@@ -18,6 +22,16 @@ function jsonResponse(payload: unknown): Response {
 afterEach(() => {
   globalThis.fetch = originalFetch;
   vi.restoreAllMocks();
+});
+
+describe("parseCertificatePem 按需解析", () => {
+  it("空输入直接拒绝", async () => {
+    await expect(parseCertificatePem("   ")).rejects.toThrow("请输入证书 PEM 内容");
+  });
+
+  it("非法 PEM 在动态加载 x509 后抛错", async () => {
+    await expect(parseCertificatePem("not a certificate")).rejects.toThrow();
+  });
 });
 
 describe("fetchLiveCertificate 实时证书查询", () => {

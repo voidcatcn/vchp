@@ -31,6 +31,7 @@ export class InspiraShaderToy {
   private mesh: Mesh | null = null;
   private resizeObserver?: ResizeObserver;
   private animationFrameId = 0;
+  private timerId: number | undefined;
   private removeEventListeners: (() => void)[] = [];
 
   // Timing
@@ -39,7 +40,6 @@ export class InspiraShaderToy {
   private prevDrawTime: number = 0;
   private targetFPS: number = 60;
   private frameInterval: number = 1000 / 60;
-  private lastFrameTime: number = 0;
 
   // Callback
   private onDrawCallback?: () => void;
@@ -151,8 +151,8 @@ export class InspiraShaderToy {
       alpha: true,
       depth: false,
       stencil: false,
-      antialias: true,
-      powerPreference: "high-performance",
+      antialias: false,
+      powerPreference: "low-power",
     });
 
     // Ensure WebGL 2 context
@@ -166,7 +166,6 @@ export class InspiraShaderToy {
     // Setup camera (orthographic for full-screen quad)
     this.camera = new Camera(this.renderer.gl);
     this.camera.position.z = 1;
-
 
     // Setup geometry (full-screen quad)
     this.geometry = new Geometry(this.renderer.gl, {
@@ -253,8 +252,10 @@ export class InspiraShaderToy {
       const { x: newX, y: newY } = getScaledMousePos(mouseEvent);
 
       // Apply damping with configurable factor
-      this.iMouse.x = this.iMouse.x * this._mouseDamping + newX * (1 - this._mouseDamping);
-      this.iMouse.y = this.iMouse.y * this._mouseDamping + newY * (1 - this._mouseDamping);
+      this.iMouse.x =
+        this.iMouse.x * this._mouseDamping + newX * (1 - this._mouseDamping);
+      this.iMouse.y =
+        this.iMouse.y * this._mouseDamping + newY * (1 - this._mouseDamping);
 
       // Handle click coordinates based on mode
       if (this._mouseMode === "hover" && !isMouseDown) {
@@ -394,7 +395,12 @@ export class InspiraShaderToy {
 
     const iTimeDelta = (now - this.prevDrawTime) * 0.001 * this._speed;
     const iTime = (now - this.firstDrawTime) * 0.001 * this._speed;
-    const iDate = [date.getFullYear(), date.getMonth(), date.getDate(), date.getTime() * 0.001];
+    const iDate = [
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      date.getTime() * 0.001,
+    ];
 
     if (this.program && this.mesh) {
       // Update uniforms
@@ -410,7 +416,11 @@ export class InspiraShaderToy {
         this.iMouse.clickY,
       ];
       this.program.uniforms.iDate.value = iDate;
-      this.program.uniforms.iHSV.value = [this.hsv.hue, this.hsv.saturation, this.hsv.brightness];
+      this.program.uniforms.iHSV.value = [
+        this.hsv.hue,
+        this.hsv.saturation,
+        this.hsv.brightness,
+      ];
       this.program.uniforms.iSpeed.value = this._speed;
 
       // Render
@@ -421,29 +431,22 @@ export class InspiraShaderToy {
     this.iFrame++;
   }
 
+  private scheduleNextFrame(): void {
+    if (!this.isPlaying) return;
+    if (this.targetFPS < 60) {
+      // 低帧率背景用定时器节流，避免在 120Hz 屏幕上每秒空跑上百次 rAF。
+      this.timerId = window.setTimeout(this.animate, this.frameInterval);
+    } else {
+      this.animationFrameId = requestAnimationFrame(this.animate);
+    }
+  }
+
   private animate = (): void => {
     this.animationFrameId = 0;
-
+    this.timerId = undefined;
     if (!this.isPlaying) return;
-
-    let shouldDraw = true;
-
-    if (this.targetFPS < 60) {
-      const now = Date.now();
-      const elapsed = now - this.lastFrameTime;
-
-      if (elapsed < this.frameInterval) {
-        shouldDraw = false;
-      } else {
-        this.lastFrameTime = now - (elapsed % this.frameInterval);
-      }
-    }
-
-    if (shouldDraw) {
-      this.draw();
-    }
-
-    this.animationFrameId = requestAnimationFrame(this.animate);
+    this.draw();
+    this.scheduleNextFrame();
   };
 
   // Public methods
@@ -575,7 +578,6 @@ export class InspiraShaderToy {
     const now = Date.now();
     this.firstDrawTime = now;
     this.prevDrawTime = now;
-    this.lastFrameTime = now;
     this.iFrame = 0;
     this.draw();
   }
@@ -586,6 +588,10 @@ export class InspiraShaderToy {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = 0;
     }
+    if (this.timerId !== undefined) {
+      window.clearTimeout(this.timerId);
+      this.timerId = undefined;
+    }
   }
 
   public play(): void {
@@ -595,9 +601,8 @@ export class InspiraShaderToy {
       const elapsed = this.prevDrawTime - this.firstDrawTime;
       this.firstDrawTime = now - elapsed;
       this.prevDrawTime = now;
-      this.lastFrameTime = now;
       this.draw();
-      this.animationFrameId = requestAnimationFrame(this.animate);
+      this.scheduleNextFrame();
     }
   }
 

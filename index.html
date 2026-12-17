@@ -2,9 +2,9 @@
 <html lang="zh-Hans">
   <head>
     <meta charset="UTF-8" />
-    <!-- @peculiar/x509 依赖 tsyringe 需要 reflect-metadata polyfill；用 script 标签在应用 JS 之前加载（绕过打包器 tree-shake） -->
-    <script defer src="%BASE_URL%reflect-metadata.js"></script>
     <script src="%BASE_URL%theme-init.js"></script>
+    <link rel="preconnect" href="https://weavatar.com" crossorigin />
+    <link rel="dns-prefetch" href="https://weavatar.com" />
     <link
       rel="icon"
       type="image/webp"
@@ -25,10 +25,6 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09080d" />
     <link rel="preconnect" href="https://fontsapi.zeoseven.com" crossorigin />
     <link rel="dns-prefetch" href="https://fontsapi.zeoseven.com" />
-    <link rel="preconnect" href="https://data.weather.gov.hk" crossorigin />
-    <link rel="dns-prefetch" href="https://data.weather.gov.hk" />
-    <link rel="preconnect" href="https://weavatar.com" crossorigin />
-    <link rel="dns-prefetch" href="https://weavatar.com" />
     <link rel="stylesheet" href="https://fontsapi.zeoseven.com/66/main/result.css" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>%SITE_TITLE%</title>

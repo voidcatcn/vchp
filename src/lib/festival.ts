@@ -154,7 +154,8 @@ export async function fetchLunarDate(
 
 /**
  * 是否命中秋彩蛋：URL 参数 egg=<mid-autumn.egg>（短路，不发请求），
- * 否则请求香港天文台 API 判断当日是否为配置的农历标记。
+ * 否则仅在公历 9 月上旬至 10 月中旬的候选窗口请求香港天文台 API，
+ * 避免全年每次访问都发起一次第三方请求。
  */
 export async function isMidAutumnActive(
   search: string = typeof window === "undefined" ? "" : window.location.search,
@@ -162,6 +163,7 @@ export async function isMidAutumnActive(
   fetcher: typeof fetch = fetch,
 ): Promise<boolean> {
   if (isMidAutumnParamActive(search)) return true;
+  if (!isDateInWindow(now, "09-05", "10-12")) return false;
   const data = await fetchLunarDate(now, fetcher);
   return data ? isMidAutumnLunarDate(data.LunarDate) : false;
 }

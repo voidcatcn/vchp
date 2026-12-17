@@ -5,7 +5,21 @@
  * - 本地解析：粘贴 PEM 证书，用 @peculiar/x509 解析（主题、颁发者、有效期、SAN 等），纯本地可靠
  * - 在线查询：crt.sh 证书透明度日志按域名查询（可能受浏览器 CORS 限制，失败会提示）
  */
-import { SubjectAlternativeNameExtension, X509Certificate } from "@peculiar/x509";
+let x509Promise: Promise<typeof import("@peculiar/x509")> | null = null;
+
+/** @peculiar/x509 及 reflect-metadata 仅在用户真正解析 PEM 时按需加载。 */
+async function loadX509Modules(): Promise<typeof import("@peculiar/x509")> {
+  x509Promise ??= (async () => {
+    await import("@/lib/network/reflect-metadata");
+    return import("@peculiar/x509");
+  })();
+  try {
+    return await x509Promise;
+  } catch (error) {
+    x509Promise = null;
+    throw error;
+  }
+}
 
 export interface ParsedCert {
   subject: string;
@@ -24,9 +38,10 @@ export interface ParsedCert {
 }
 
 /** 解析 PEM 证书文本；非法输入抛错 */
-export function parseCertificatePem(pem: string): ParsedCert {
+export async function parseCertificatePem(pem: string): Promise<ParsedCert> {
   const trimmed = pem.trim();
   if (!trimmed) throw new Error("请输入证书 PEM 内容");
+  const { SubjectAlternativeNameExtension, X509Certificate } = await loadX509Modules();
   const cert = new X509Certificate(trimmed);
   let subjectAltNames: string[] = [];
   try {

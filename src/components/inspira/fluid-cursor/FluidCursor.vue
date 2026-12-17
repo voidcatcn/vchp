@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { cn } from "@inspira-ui/plugins";
-import { onMounted, ref, watch } from "vue";
+import { cn } from "@/lib/utils";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 
 interface ColorRGB {
   r: number;
@@ -73,6 +73,7 @@ function pointerPrototype(): Pointer {
 }
 
 const canvasRef = ref<HTMLCanvasElement | null>(null);
+let cleanup: (() => void) | undefined;
 
 onMounted(() => {
   const canvas = canvasRef.value;
@@ -245,7 +246,13 @@ onMounted(() => {
     if (!fbo) return false;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.TEXTURE_2D,
+      texture,
+      0,
+    );
     const status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
     return status === gl.FRAMEBUFFER_COMPLETE;
   }
@@ -667,10 +674,18 @@ onMounted(() => {
   const blit = (() => {
     const buffer = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]),
+      gl.STATIC_DRAW,
+    );
     const elemBuffer = gl.createBuffer()!;
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elemBuffer);
-    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ELEMENT_ARRAY_BUFFER,
+      new Uint16Array([0, 1, 2, 0, 2, 3]),
+      gl.STATIC_DRAW,
+    );
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(0);
 
@@ -750,7 +765,13 @@ onMounted(() => {
     gl.texImage2D(gl.TEXTURE_2D, 0, internalFormat, w, h, 0, format, type, null);
     const fbo = gl.createFramebuffer()!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    gl.framebufferTexture2D(
+      gl.FRAMEBUFFER,
+      gl.COLOR_ATTACHMENT0,
+      gl.TEXTURE_2D,
+      texture,
+      0,
+    );
     gl.viewport(0, 0, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -894,7 +915,14 @@ onMounted(() => {
       texType,
       gl.NEAREST,
     );
-    curl = createFBO(simRes.width, simRes.height, r.internalFormat, r.format, texType, gl.NEAREST);
+    curl = createFBO(
+      simRes.width,
+      simRes.height,
+      r.internalFormat,
+      r.format,
+      texType,
+      gl.NEAREST,
+    );
     pressure = createDoubleFBO(
       simRes.width,
       simRes.height,
@@ -935,15 +963,44 @@ onMounted(() => {
 
   let lastUpdateTime = Date.now();
   let colorUpdateTimer = 0.0;
+  let animationFrameId = 0;
+  let idleTimer: ReturnType<typeof setTimeout> | undefined;
+  let isRunning = false;
+  const IDLE_PAUSE_MS = 900;
+
+  function start() {
+    if (isRunning || document.hidden) return;
+    isRunning = true;
+    lastUpdateTime = Date.now();
+    animationFrameId = requestAnimationFrame(updateFrame);
+  }
+
+  function stop() {
+    isRunning = false;
+    if (animationFrameId) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = 0;
+    }
+  }
+
+  function scheduleIdlePause() {
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      idleTimer = undefined;
+      stop();
+    }, IDLE_PAUSE_MS);
+  }
 
   function updateFrame() {
+    animationFrameId = 0;
+    if (!isRunning || document.hidden) return;
     const dt = calcDeltaTime();
     if (resizeCanvas()) initFramebuffers();
     updateColors(dt);
     applyInputs();
     step(dt);
     render(null);
-    requestAnimationFrame(updateFrame);
+    animationFrameId = requestAnimationFrame(updateFrame);
   }
 
   function calcDeltaTime() {
@@ -990,7 +1047,11 @@ onMounted(() => {
     // Curl
     curlProgram.bind();
     if (curlProgram.uniforms.texelSize) {
-      gl.uniform2f(curlProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+      gl.uniform2f(
+        curlProgram.uniforms.texelSize,
+        velocity.texelSizeX,
+        velocity.texelSizeY,
+      );
     }
     if (curlProgram.uniforms.uVelocity) {
       gl.uniform1i(curlProgram.uniforms.uVelocity, velocity.read.attach(0));
@@ -1000,7 +1061,11 @@ onMounted(() => {
     // Vorticity
     vorticityProgram.bind();
     if (vorticityProgram.uniforms.texelSize) {
-      gl.uniform2f(vorticityProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+      gl.uniform2f(
+        vorticityProgram.uniforms.texelSize,
+        velocity.texelSizeX,
+        velocity.texelSizeY,
+      );
     }
     if (vorticityProgram.uniforms.uVelocity) {
       gl.uniform1i(vorticityProgram.uniforms.uVelocity, velocity.read.attach(0));
@@ -1020,7 +1085,11 @@ onMounted(() => {
     // Divergence
     divergenceProgram.bind();
     if (divergenceProgram.uniforms.texelSize) {
-      gl.uniform2f(divergenceProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+      gl.uniform2f(
+        divergenceProgram.uniforms.texelSize,
+        velocity.texelSizeX,
+        velocity.texelSizeY,
+      );
     }
     if (divergenceProgram.uniforms.uVelocity) {
       gl.uniform1i(divergenceProgram.uniforms.uVelocity, velocity.read.attach(0));
@@ -1041,7 +1110,11 @@ onMounted(() => {
     // Pressure
     pressureProgram.bind();
     if (pressureProgram.uniforms.texelSize) {
-      gl.uniform2f(pressureProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+      gl.uniform2f(
+        pressureProgram.uniforms.texelSize,
+        velocity.texelSizeX,
+        velocity.texelSizeY,
+      );
     }
     if (pressureProgram.uniforms.uDivergence) {
       gl.uniform1i(pressureProgram.uniforms.uDivergence, divergence.attach(0));
@@ -1075,7 +1148,11 @@ onMounted(() => {
     // Advection - velocity
     advectionProgram.bind();
     if (advectionProgram.uniforms.texelSize) {
-      gl.uniform2f(advectionProgram.uniforms.texelSize, velocity.texelSizeX, velocity.texelSizeY);
+      gl.uniform2f(
+        advectionProgram.uniforms.texelSize,
+        velocity.texelSizeX,
+        velocity.texelSizeY,
+      );
     }
     if (!ext.supportLinearFiltering && advectionProgram.uniforms.dyeTexelSize) {
       gl.uniform2f(
@@ -1102,7 +1179,11 @@ onMounted(() => {
 
     // Advection - dye
     if (!ext.supportLinearFiltering && advectionProgram.uniforms.dyeTexelSize) {
-      gl.uniform2f(advectionProgram.uniforms.dyeTexelSize, dye.texelSizeX, dye.texelSizeY);
+      gl.uniform2f(
+        advectionProgram.uniforms.dyeTexelSize,
+        dye.texelSizeX,
+        dye.texelSizeY,
+      );
     }
     if (advectionProgram.uniforms.uVelocity) {
       gl.uniform1i(advectionProgram.uniforms.uVelocity, velocity.read.attach(0));
@@ -1168,7 +1249,10 @@ onMounted(() => {
       gl.uniform3f(splatProgram.uniforms.color, dx, dy, 0);
     }
     if (splatProgram.uniforms.radius) {
-      gl.uniform1f(splatProgram.uniforms.radius, correctRadius(config.SPLAT_RADIUS / 100)!);
+      gl.uniform1f(
+        splatProgram.uniforms.radius,
+        correctRadius(config.SPLAT_RADIUS / 100)!,
+      );
     }
     blit(velocity.write);
     velocity.swap();
@@ -1190,7 +1274,12 @@ onMounted(() => {
     return radius;
   }
 
-  function updatePointerDownData(pointer: Pointer, id: number, posX: number, posY: number) {
+  function updatePointerDownData(
+    pointer: Pointer,
+    id: number,
+    posX: number,
+    posY: number,
+  ) {
     pointer.id = id;
     pointer.down = true;
     pointer.moved = false;
@@ -1203,7 +1292,12 @@ onMounted(() => {
     pointer.color = generateColor();
   }
 
-  function updatePointerMoveData(pointer: Pointer, posX: number, posY: number, color: ColorRGB) {
+  function updatePointerMoveData(
+    pointer: Pointer,
+    posX: number,
+    posY: number,
+    color: ColorRGB,
+  ) {
     pointer.prevTexcoordX = pointer.texcoordX;
     pointer.prevTexcoordY = pointer.texcoordY;
     pointer.texcoordX = posX / canvas!.width;
@@ -1290,83 +1384,97 @@ onMounted(() => {
   }
 
   // -------------------- Event Listeners --------------------
-  window.addEventListener("mousedown", (e) => {
+  const cleanupCallbacks: (() => void)[] = [];
+  function addListener(
+    target: EventTarget,
+    type: string,
+    listener: EventListener,
+    options?: AddEventListenerOptions,
+  ) {
+    target.addEventListener(type, listener, options);
+    cleanupCallbacks.push(() => target.removeEventListener(type, listener, options));
+  }
+
+  let hasPointerColor = false;
+  function activate() {
+    start();
+    scheduleIdlePause();
+  }
+
+  const onMouseDown = (event: Event) => {
+    const e = event as MouseEvent;
     const pointer = pointers[0];
     const posX = scaleByPixelRatio(e.clientX);
     const posY = scaleByPixelRatio(e.clientY);
     updatePointerDownData(pointer, -1, posX, posY);
     clickSplat(pointer);
-  });
+    activate();
+  };
 
-  // Start rendering on first mouse move
-  function handleFirstMouseMove(e: MouseEvent) {
+  const onMouseMove = (event: Event) => {
+    const e = event as MouseEvent;
     const pointer = pointers[0];
+    if (!hasPointerColor) {
+      pointer.color = generateColor();
+      hasPointerColor = true;
+    }
     const posX = scaleByPixelRatio(e.clientX);
     const posY = scaleByPixelRatio(e.clientY);
-    const color = generateColor();
-    updateFrame();
-    updatePointerMoveData(pointer, posX, posY, color);
-    document.body.removeEventListener("mousemove", handleFirstMouseMove);
-  }
-  document.body.addEventListener("mousemove", handleFirstMouseMove);
+    updatePointerMoveData(pointer, posX, posY, pointer.color);
+    activate();
+  };
 
-  window.addEventListener("mousemove", (e) => {
-    const pointer = pointers[0];
-    const posX = scaleByPixelRatio(e.clientX);
-    const posY = scaleByPixelRatio(e.clientY);
-    const color = pointer.color;
-    updatePointerMoveData(pointer, posX, posY, color);
-  });
-
-  // Start rendering on first touch
-  function handleFirstTouchStart(e: TouchEvent) {
+  const onTouchStart = (event: Event) => {
+    const e = event as TouchEvent;
     const touches = e.targetTouches;
     const pointer = pointers[0];
     for (let i = 0; i < touches.length; i++) {
       const posX = scaleByPixelRatio(touches[i].clientX);
       const posY = scaleByPixelRatio(touches[i].clientY);
-      updateFrame();
       updatePointerDownData(pointer, touches[i].identifier, posX, posY);
     }
-    document.body.removeEventListener("touchstart", handleFirstTouchStart);
-  }
-  document.body.addEventListener("touchstart", handleFirstTouchStart);
+    if (touches.length > 0) activate();
+  };
 
-  window.addEventListener(
-    "touchstart",
-    (e) => {
-      const touches = e.targetTouches;
-      const pointer = pointers[0];
-      for (let i = 0; i < touches.length; i++) {
-        const posX = scaleByPixelRatio(touches[i].clientX);
-        const posY = scaleByPixelRatio(touches[i].clientY);
-        updatePointerDownData(pointer, touches[i].identifier, posX, posY);
-      }
-    },
-    false,
-  );
+  const onTouchMove = (event: Event) => {
+    const e = event as TouchEvent;
+    const touches = e.targetTouches;
+    const pointer = pointers[0];
+    for (let i = 0; i < touches.length; i++) {
+      const posX = scaleByPixelRatio(touches[i].clientX);
+      const posY = scaleByPixelRatio(touches[i].clientY);
+      updatePointerMoveData(pointer, posX, posY, pointer.color);
+    }
+    if (touches.length > 0) activate();
+  };
 
-  window.addEventListener(
-    "touchmove",
-    (e) => {
-      const touches = e.targetTouches;
-      const pointer = pointers[0];
-      for (let i = 0; i < touches.length; i++) {
-        const posX = scaleByPixelRatio(touches[i].clientX);
-        const posY = scaleByPixelRatio(touches[i].clientY);
-        updatePointerMoveData(pointer, posX, posY, pointer.color);
-      }
-    },
-    false,
-  );
-
-  window.addEventListener("touchend", (e) => {
+  const onTouchEnd = (event: Event) => {
+    const e = event as TouchEvent;
     const touches = e.changedTouches;
     const pointer = pointers[0];
     for (let i = 0; i < touches.length; i++) {
       updatePointerUpData(pointer);
     }
-  });
+  };
+
+  const onVisibilityChange = () => {
+    if (document.hidden) stop();
+  };
+
+  addListener(window, "mousedown", onMouseDown, { passive: true });
+  addListener(window, "mousemove", onMouseMove, { passive: true });
+  addListener(window, "touchstart", onTouchStart, { passive: true });
+  addListener(window, "touchmove", onTouchMove, { passive: true });
+  addListener(window, "touchend", onTouchEnd, { passive: true });
+  addListener(window, "touchcancel", onTouchEnd, { passive: true });
+  addListener(document, "visibilitychange", onVisibilityChange);
+
+  cleanup = () => {
+    stop();
+    if (idleTimer) clearTimeout(idleTimer);
+    for (const remove of cleanupCallbacks) remove();
+  };
+
   // ------------------------------------------------------------
   // Add watchers for prop changes
   watch(
@@ -1392,18 +1500,15 @@ onMounted(() => {
       updateKeywords();
     },
   );
+});
 
-  // Start the animation
-  updateFrame();
+onBeforeUnmount(() => {
+  cleanup?.();
 });
 </script>
 
 <template>
   <div :class="cn(`pointer-events-none fixed top-0 left-0 z-50 size-full`, props.class)">
-    <canvas
-      id="fluid"
-      ref="canvasRef"
-      class="block h-screen w-screen"
-    />
+    <canvas id="fluid" ref="canvasRef" class="block h-screen w-screen" />
   </div>
 </template>

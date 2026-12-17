@@ -93,25 +93,22 @@ describe("App shell", () => {
   });
 });
 
-describe("移动端悬浮导航（MobileNav）", () => {
-  it("渲染左下角悬浮按钮，带「打开导航菜单」无障碍标签", async () => {
+describe("移动端导航（MobileNav）", () => {
+  it("渲染顶部导航按钮，带「打开导航菜单」无障碍标签", async () => {
     const { wrapper } = await mountAt("/");
     const trigger = wrapper.find('button[aria-label="打开导航菜单"]');
     expect(trigger.exists()).toBe(true);
   });
 
-  it("点击按钮展开菜单：纵向排列五个导航项", async () => {
+  it("点击按钮展开垂直导航菜单", async () => {
     const { wrapper } = await mountAt("/");
     await wrapper.find('button[aria-label="打开导航菜单"]').trigger("click");
     await nextTick();
     await flushPromises();
 
-    // Popover 内容传送到 document.body
-    const dialog = document.body.querySelector('[role="dialog"]');
-    expect(dialog).not.toBeNull();
-    const labels = Array.from(dialog!.querySelectorAll("a")).map(
-      (a) => a.textContent?.trim() ?? "",
-    );
+    const menu = wrapper.find('nav[aria-label="移动端主导航"]');
+    expect(menu.exists()).toBe(true);
+    const labels = menu.findAll("a").map((a) => a.text().trim());
     expect(labels).toEqual([
       "主页",
       "联系",
@@ -130,17 +127,10 @@ describe("移动端悬浮导航（MobileNav）", () => {
     await nextTick();
     await flushPromises();
 
-    const dialog = document.body.querySelector('[role="dialog"]')!;
-    const link = Array.from(dialog.querySelectorAll("a")).find((a) =>
-      a.textContent?.includes("联系"),
-    )!;
-    // RouterLink 渲染出 href，保证点击目标路由正确
-    expect(link.getAttribute("href")).toBe("/contact");
+    const menu = wrapper.find('nav[aria-label="移动端主导航"]');
+    const link = menu.findAll("a").find((a) => a.text().includes("联系"))!;
+    expect(link.attributes("href")).toBe("/contact");
 
-    // 点击菜单项后菜单自动收起（回退为悬浮按钮）
-    // reka-ui 2.12+ 将 Popover 内容改为异步组件，Teleport 后的原生 DOM
-    // 不保证首帧已挂载 RouterLink 的 click 监听器。通过组件树触发点击，
-    // 同时验证路由跳转和菜单关闭，避免依赖首帧 DOM 的同步卸载行为。
     const contactLink = wrapper
       .findComponent(MobileNav)
       .findAllComponents(RouterLink)
@@ -149,19 +139,18 @@ describe("移动端悬浮导航（MobileNav）", () => {
     await vi.waitFor(async () => {
       await contactLink.trigger("click");
       await nextTick();
-      expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+      expect(wrapper.find('nav[aria-label="移动端主导航"]').exists()).toBe(false);
     });
     expect(router.currentRoute.value.path).toBe("/contact");
   });
 
-  it("点击弹出层之外的地方：菜单收起，导航不跳转", async () => {
+  it("点击菜单之外：菜单收起且导航不跳转", async () => {
     const { wrapper, router } = await mountAt("/");
     await wrapper.find('button[aria-label="打开导航菜单"]').trigger("click");
     await nextTick();
     await flushPromises();
-    expect(document.body.querySelector('[role="dialog"]')).not.toBeNull();
+    expect(wrapper.find('nav[aria-label="移动端主导航"]').exists()).toBe(true);
 
-    // 模拟点击主题切换按钮（弹出层外部）：pointerdown 触发 dismissable 关闭
     wrapper
       .find('button[aria-label*="模式"]')
       .element.dispatchEvent(
@@ -171,7 +160,7 @@ describe("移动端悬浮导航（MobileNav）", () => {
     await flushPromises();
     await nextTick();
 
-    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(wrapper.find('nav[aria-label="移动端主导航"]').exists()).toBe(false);
     expect(router.currentRoute.value.path).toBe("/");
   });
 });

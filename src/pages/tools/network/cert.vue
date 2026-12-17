@@ -86,7 +86,7 @@ async function handleParse() {
   parsed.value = null;
   busy.value = true;
   try {
-    parsed.value = parseCertificatePem(pemInput.value);
+    parsed.value = await parseCertificatePem(pemInput.value);
   } catch (err) {
     errorMessage.value =
       err instanceof Error ? err.message : "证书解析失败，请检查 PEM 内容";
@@ -189,9 +189,7 @@ function sourceLabel(source: LiveCert["source"]): string {
           { value: 'live', label: '实时证书' },
           { value: 'history', label: '历史证书' },
         ]"
-        @update:model-value="
-          (value) => switchMode(value as 'parse' | 'live' | 'history')
-        "
+        @update:model-value="(value) => switchMode(value as 'parse' | 'live' | 'history')"
       />
 
       <!-- 本地解析 -->

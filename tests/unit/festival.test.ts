@@ -244,7 +244,13 @@ describe("isMidAutumnActive（参数短路或 API 日期命中）", () => {
 
   it("API 不可用：不激活（静默降级）", async () => {
     const fetcher = vi.fn().mockRejectedValue(new Error("network down"));
-    expect(await isMidAutumnActive("", new Date(), fetcher)).toBe(false);
+    expect(await isMidAutumnActive("", new Date(2026, 8, 25), fetcher)).toBe(false);
+  });
+
+  it("非中秋候选窗口：不请求 API", async () => {
+    const fetcher = vi.fn();
+    expect(await isMidAutumnActive("", new Date(2026, 11, 17), fetcher)).toBe(false);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });
 

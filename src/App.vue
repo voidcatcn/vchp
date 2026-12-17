@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from "vue";
 import { RouterLink, RouterView } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
@@ -13,14 +20,23 @@ import {
   isMidAutumnActive,
   isNationalDayActive,
 } from "@/lib/festival";
-import CookieConsentDialog from "@/components/CookieConsentDialog.vue";
 import { navItems } from "@/lib/nav";
 import { useBannerSettings } from "@/composables/useBannerSettings";
 import { useThemePreset } from "@/composables/useThemePreset";
 import { useSiteVersion } from "@/composables/useSiteVersion";
+import { useCookieConsent } from "@/composables/useCookieConsent";
 import { siteConfig } from "virtual:site-config";
-import SilkBackground from "@/components/inspira/bg-silk/SilkBackground.vue";
-import FluidCursor from "@/components/inspira/fluid-cursor/FluidCursor.vue";
+import { isTestRuntime } from "@/lib/runtime";
+
+const SilkBackground = defineAsyncComponent(
+  () => import("@/components/inspira/bg-silk/SilkBackground.vue"),
+);
+const FluidCursor = defineAsyncComponent(
+  () => import("@/components/inspira/fluid-cursor/FluidCursor.vue"),
+);
+const CookieConsentDialog = defineAsyncComponent(
+  () => import("@/components/CookieConsentDialog.vue"),
+);
 
 const THEME_KEY = "theme";
 type Theme = "dark" | "light";
@@ -51,22 +67,123 @@ const { preset: themePreset } = useThemePreset();
 const { version: siteVersion } = useSiteVersion();
 const isLegacy = computed(() => siteVersion.value === "legacy");
 const { isVisible: isBannerVisible, dismiss: dismissBanner } = useBannerSettings();
+const { open: cookieDialogOpen, needsPrompt: needsCookiePrompt } = useCookieConsent();
 const nationalDayActive = isNationalDayActive();
 const laborDayActive = isLaborDayActive();
 
 const midAutumnActive = ref(false);
 onMounted(async () => {
+  // 关闭中秋横幅时不请求外部农历 API；非中秋月份由 festival.ts 的日期窗口短路。
+  if (!isBannerVisible("mid-autumn")) return;
   const active = await isMidAutumnActive();
   midAutumnActive.value = active;
   applyMidAutumnClass(active);
 });
 
+const cookieDialogRequested = ref(false);
+let cookiePromptTimer: number | undefined;
+let cookiePromptLoadListener: (() => void) | undefined;
+
+function cancelCookiePrompt() {
+  if (cookiePromptTimer !== undefined) {
+    window.clearTimeout(cookiePromptTimer);
+    cookiePromptTimer = undefined;
+  }
+  if (cookiePromptLoadListener) {
+    window.removeEventListener("load", cookiePromptLoadListener);
+    cookiePromptLoadListener = undefined;
+  }
+}
+
+function scheduleCookiePrompt() {
+  if (!needsCookiePrompt || cookieDialogRequested.value) return;
+  const show = () => {
+    cookiePromptTimer = window.setTimeout(() => {
+      cookiePromptTimer = undefined;
+      cookieDialogRequested.value = true;
+    }, 700);
+  };
+  if (document.readyState === "complete") {
+    show();
+  } else {
+    cookiePromptLoadListener = () => {
+      cookiePromptLoadListener = undefined;
+      show();
+    };
+    window.addEventListener("load", cookiePromptLoadListener, { once: true });
+  }
+}
+
+watch(cookieDialogOpen, (isOpen) => {
+  if (!isOpen) return;
+  cookieDialogRequested.value = true;
+  cancelCookiePrompt();
+});
+
 const railLinkClass = "rail-link";
 
-const motionAllowed = ref(
-  typeof window === "undefined" ||
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-);
+// 装饰性 WebGL 只在桌面精细指针设备、页面加载完成且首屏稳定后启用；
+// 触屏设备不创建 WebGL 上下文，改用已有 --void-sky 渐变背景。
+const effectsReady = ref(false);
+let effectsScheduled = false;
+let effectsTimeout: number | undefined;
+let loadListener: (() => void) | undefined;
+
+function cancelScheduledEffects() {
+  if (effectsTimeout !== undefined) {
+    window.clearTimeout(effectsTimeout);
+    effectsTimeout = undefined;
+  }
+  if (loadListener) {
+    window.removeEventListener("load", loadListener);
+    loadListener = undefined;
+  }
+}
+
+function scheduleEffects() {
+  if (isTestRuntime || effectsScheduled || isLegacy.value) return;
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+    .connection;
+  if (reduceMotion || connection?.saveData) return;
+
+  effectsScheduled = true;
+  const enable = () => {
+    if (isLegacy.value) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    effectsReady.value = true;
+  };
+  const queueEnable = () => {
+    effectsTimeout = window.setTimeout(enable, 700);
+  };
+
+  if (document.readyState === "complete") {
+    queueEnable();
+  } else {
+    loadListener = () => {
+      loadListener = undefined;
+      queueEnable();
+    };
+    window.addEventListener("load", loadListener, { once: true });
+  }
+}
+
+onMounted(() => {
+  scheduleEffects();
+  scheduleCookiePrompt();
+});
+
+onBeforeUnmount(() => {
+  cancelScheduledEffects();
+  cancelCookiePrompt();
+});
+
+watch(isLegacy, (legacy) => {
+  if (legacy || effectsReady.value) return;
+  effectsScheduled = false;
+  scheduleEffects();
+});
 </script>
 
 <template>
@@ -79,25 +196,25 @@ const motionAllowed = ref(
 
     <div class="site-silk" aria-hidden="true">
       <SilkBackground
-        v-if="motionAllowed && !isLegacy"
+        v-if="effectsReady && !isLegacy"
         :hue="0"
         :saturation="1"
         :brightness="1"
         :speed="0.35"
-        :frame-rate="30"
-        :pixel-ratio="0.75"
+        :frame-rate="24"
+        :pixel-ratio="0.5"
         :interactive="false"
       />
     </div>
     <FluidCursor
-      v-if="motionAllowed && !isLegacy"
+      v-if="effectsReady && !isLegacy"
       class="site-fluid-cursor z-[1]"
       :sim-resolution="96"
-      :dye-resolution="640"
-      :capture-resolution="384"
+      :dye-resolution="512"
+      :capture-resolution="320"
       :density-dissipation="5.8"
       :velocity-dissipation="2.5"
-      :pressure-iterations="14"
+      :pressure-iterations="10"
       :curl="2.4"
       :splat-radius="0.13"
       :splat-force="3000"
@@ -266,7 +383,7 @@ const motionAllowed = ref(
       </RouterLink>
     </nav>
 
-    <CookieConsentDialog />
+    <CookieConsentDialog v-if="cookieDialogRequested" />
   </div>
 </template>
 

@@ -25,6 +25,14 @@ test.beforeEach(async ({ context }) => {
 test.describe("移动端响应式", () => {
   // 断言依赖 375 视口宽度；desktop project 视口 1280+ 必然失败。
   // 用 isMobile 限制只在 mobile-iphone-se project 跑。
+  test("触屏设备不初始化 WebGL 装饰层", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "仅在 mobile 视口运行");
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+
+    expect(await page.locator("canvas").count()).toBe(0);
+  });
+
   test("博客页长标题在移动端保持单行", async ({ page, isMobile }) => {
     test.skip(!isMobile, "仅在 mobile 视口运行");
     await page.goto("/posts");
