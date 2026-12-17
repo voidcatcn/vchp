@@ -52,7 +52,7 @@ describe("/tools/other 其他分组", () => {
 describe("/tools/other/wheel 随机转盘", () => {
   it("渲染抽取 / 大转盘两个 tab 与默认列表", async () => {
     const wrapper = await mountAt(WheelPage, "/tools/other/wheel");
-    const tabs = wrapper.findAll('button[role="tab"]');
+    const tabs = wrapper.findAll('button[role="radio"]');
     expect(tabs.map((t) => t.text().trim())).toEqual(["抽取", "大转盘"]);
     // 默认三个选项，默认平分（33.34 / 33.33 / 33.33）
     const names = wrapper.findAll('input[aria-label^="选项名称"]');
@@ -111,7 +111,7 @@ describe("/tools/other/wheel 随机转盘", () => {
     vi.spyOn(Math, "random").mockReturnValue(0); // 力度固定为 720，命中第一个扇区
     const wrapper = await mountAt(WheelPage, "/tools/other/wheel");
 
-    await wrapper.find('button[role="tab"]:nth-child(2)').trigger("click");
+    await wrapper.find('button[role="radio"]:nth-child(2)').trigger("click");
     await settle();
 
     const spinBtn = wrapper.find('button[aria-label="转"]');

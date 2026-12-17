@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { computed } from "vue";
 import { X } from "@lucide/vue";
 import { Button } from "@/components/ui/button";
-import LiquidGlassSurface from "@/components/liquid-glass-bridge/LiquidGlassSurface.vue";
-import { useThemePreset } from "@/composables/useThemePreset";
-import { isTestRuntime } from "@/lib/runtime";
 import { useHintSettings } from "@/composables/useHintSettings";
 import { cn } from "@/lib/utils";
 import type { AlertVariants } from ".";
@@ -23,8 +19,6 @@ const props = defineProps<{
 }>();
 
 const { isHintVisible, dismissHint } = useHintSettings();
-const { preset } = useThemePreset();
-const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 </script>
 
 <!--
@@ -44,10 +38,6 @@ const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid
     "
     role="alert"
   >
-    <LiquidGlassSurface
-      v-if="useLiquidGlass"
-      glass-class="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
-    />
     <slot />
     <Button
       v-if="hintId"

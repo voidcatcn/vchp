@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { cn } from "@inspira-ui/plugins";
+import { cn } from "@/lib/utils";
 
 const props = withDefaults(
   defineProps<{
@@ -15,7 +15,10 @@ const props = withDefaults(
 </script>
 
 <template>
-  <main id="main-content" :class="cn('void-page-shell', `void-page-shell--${props.width}`, props.class)">
+  <main
+    id="main-content"
+    :class="cn('void-page-shell', `void-page-shell--${props.width}`, props.class)"
+  >
     <div class="void-page-shell__content">
       <slot />
     </div>

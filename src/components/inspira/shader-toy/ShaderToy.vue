@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
 import type { MouseMode, ShaderUniforms } from "./InspiraShaderToy";
-import { cn } from "@inspira-ui/plugins";
+import { cn } from "@/lib/utils";
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { InspiraShaderToy } from "./InspiraShaderToy";
 
@@ -57,9 +57,13 @@ let shader: InspiraShaderToy | undefined;
 let intersectionObserver: IntersectionObserver | undefined;
 
 const backgroundSize = computed(() => `${(props.noise?.scale || 0) * 200}%`);
-const noiseOpacity = computed(() => Math.min(1, Math.max(0, (props.noise?.opacity ?? 0) / 2)));
+const noiseOpacity = computed(() =>
+  Math.min(1, Math.max(0, (props.noise?.opacity ?? 0) / 2)),
+);
 const shouldPlay = computed(
-  () => !props.paused && (!props.autoPause || (isInViewport.value && isDocumentVisible.value)),
+  () =>
+    !props.paused &&
+    (!props.autoPause || (isInViewport.value && isDocumentVisible.value)),
 );
 
 function updatePlayback() {

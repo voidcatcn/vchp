@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { cn } from "@inspira-ui/plugins";
+import { cn } from "@/lib/utils";
 defineProps({
   count: {
     type: Number,

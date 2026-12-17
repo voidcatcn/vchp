@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { computed, useAttrs } from "vue";
 import { SwitchRoot, SwitchThumb } from "reka-ui";
 import { cn } from "@/lib/utils";
-import LiquidGlassSwitch from "@/components/liquid-glass-bridge/LiquidGlassSwitch.vue";
-import { useThemePreset } from "@/composables/useThemePreset";
-import { isTestRuntime } from "@/lib/runtime";
 
 /**
  * shadcn 风格开关。
@@ -19,24 +15,10 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ "update:checked": [value: boolean] }>();
-
-const { preset } = useThemePreset();
-const attrs = useAttrs();
-const useLiquidGlass = computed(() => !isTestRuntime && preset.value === "liquid-glass");
 </script>
 
 <template>
-  <LiquidGlassSwitch
-    v-if="useLiquidGlass"
-    :checked="checked"
-    :disabled="disabled"
-    size="sm"
-    :glass-class="cn(props.class, attrs.class)"
-    @update:checked="emit('update:checked', $event)"
-  />
-
   <SwitchRoot
-    v-else
     :model-value="checked"
     :disabled="disabled"
     :class="

@@ -88,7 +88,7 @@ describe("/rankings/[id] 详情页", () => {
     expect(wrapper.text()).not.toContain(topTier);
 
     const tierTab = wrapper
-      .findAll('button[role="tab"]')
+      .findAll('button[role="radio"]')
       .find((t) => t.text().includes("等级"))!;
     await tierTab.trigger("click");
     await settle();

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
 import { computed } from "vue";
-import { cn } from "@inspira-ui/plugins";
+import { cn } from "@/lib/utils";
 import CardSpotlight from "@/components/inspira/CardSpotlight.vue";
 import BorderBeam from "@/components/inspira/BorderBeam.vue";
 

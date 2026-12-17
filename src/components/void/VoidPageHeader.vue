@@ -2,7 +2,7 @@
 import type { Component, HTMLAttributes } from "vue";
 import { RouterLink } from "vue-router";
 import { ArrowLeft } from "@lucide/vue";
-import { cn } from "@inspira-ui/plugins";
+import { cn } from "@/lib/utils";
 
 const props = withDefaults(
   defineProps<{

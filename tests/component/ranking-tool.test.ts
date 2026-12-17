@@ -55,12 +55,23 @@ afterEach(() => {
 describe("/tools/other/ranking 排名生成", () => {
   it("渲染编辑 / 导入导出两个 tab，默认展示示例数据", async () => {
     const wrapper = await mountAt("/tools/other/ranking");
-    const tabs = wrapper.findAll('button[role="tab"]');
+    const tabs = wrapper.findAll('button[role="radio"]');
     expect(tabs.map((t) => t.text().trim())).toEqual(["编辑", "导入导出"]);
     // 示例数据：美食 / 游戏 两个分类，美食 3 条 + 游戏 2 条
     expect(wrapper.text()).toContain("美食");
     expect(wrapper.text()).toContain("游戏");
     expect(wrapper.findAll('input[aria-label="条目名称"]')).toHaveLength(3);
+  });
+
+  it("分段控件支持方向键切换", async () => {
+    const wrapper = await mountAt("/tools/other/ranking");
+    const radios = wrapper.findAll('button[role="radio"]');
+    await radios[0].trigger("keydown", { key: "ArrowRight" });
+    await settle();
+
+    expect(wrapper.find('button[role="radio"][aria-checked="true"]').text()).toBe(
+      "导入导出",
+    );
   });
 
   it("新增分类 / 新增条目后条目数增加", async () => {
@@ -89,7 +100,7 @@ describe("/tools/other/ranking 排名生成", () => {
   it("导入合法 TOML 替换数据并提示成功", async () => {
     const wrapper = await mountAt("/tools/other/ranking");
     // 切到导入导出
-    const ioTab = wrapper.findAll('button[role="tab"]')[1];
+    const ioTab = wrapper.findAll('button[role="radio"]')[1];
     await ioTab.trigger("click");
     await settle();
 
@@ -104,7 +115,7 @@ describe("/tools/other/ranking 排名生成", () => {
     expect(wrapper.text()).toContain("导入成功：1 个分类");
 
     // 回到编辑页，只剩电影分类的 1 条
-    const editTab = wrapper.findAll('button[role="tab"]')[0];
+    const editTab = wrapper.findAll('button[role="radio"]')[0];
     await editTab.trigger("click");
     await settle();
     expect(wrapper.text()).toContain("电影");
@@ -113,7 +124,7 @@ describe("/tools/other/ranking 排名生成", () => {
 
   it("导入非法 TOML 报错（不改动现有数据）", async () => {
     const wrapper = await mountAt("/tools/other/ranking");
-    const ioTab = wrapper.findAll('button[role="tab"]')[1];
+    const ioTab = wrapper.findAll('button[role="radio"]')[1];
     await ioTab.trigger("click");
     await settle();
 
@@ -129,7 +140,7 @@ describe("/tools/other/ranking 排名生成", () => {
 
   it("导出 TOML 包含 [[categories]] 结构与分数", async () => {
     const wrapper = await mountAt("/tools/other/ranking");
-    const ioTab = wrapper.findAll('button[role="tab"]')[1];
+    const ioTab = wrapper.findAll('button[role="radio"]')[1];
     await ioTab.trigger("click");
     await settle();
 
@@ -143,7 +154,7 @@ describe("/tools/other/ranking 排名生成", () => {
 
   it("点击复制调用剪贴板写入导出的 TOML", async () => {
     const wrapper = await mountAt("/tools/other/ranking");
-    const ioTab = wrapper.findAll('button[role="tab"]')[1];
+    const ioTab = wrapper.findAll('button[role="radio"]')[1];
     await ioTab.trigger("click");
     await settle();
 

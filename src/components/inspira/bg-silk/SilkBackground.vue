@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { HTMLAttributes } from "vue";
-import { cn } from "@inspira-ui/plugins";
+import { cn } from "@/lib/utils";
 import ShaderToy from "@/components/inspira/shader-toy/ShaderToy.vue";
 
 interface Props {
@@ -92,9 +92,6 @@ void mainImage(out vec4 fragColor, vec2 fragCoord) {
 
 <template>
   <div :class="cn(`absolute inset-0`, props.class)">
-    <ShaderToy
-      :shader-code="shaderCode"
-      v-bind="props"
-    />
+    <ShaderToy :shader-code="shaderCode" v-bind="props" />
   </div>
 </template>

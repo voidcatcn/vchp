@@ -156,45 +156,11 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
+        // 自动按真实动态 import 边界拆分：避免 lucide / reka / vendor 大分组
+        // 把懒加载路由才需要的图标、OGL、Giscus 等模块提前塞入首屏。
         entryFileNames: "assets/[name].[hash].js",
         chunkFileNames: "assets/[name].[hash].js",
         assetFileNames: "assets/[name].[hash].[ext]",
-        manualChunks(id) {
-          if (id.includes("node_modules")) {
-            // 顺序敏感：从最具体到最通用，避免子串误匹配
-            // @jsquash 编解码器按需懒加载：强制归并会让加载器进入 vendor，
-            // 全站首屏都下载且 wasm 资产重复两份
-            if (id.includes("@jsquash") || id.includes("wasm-feature-detect"))
-              return undefined;
-            // Monaco 仅在线 IDE 路由动态加载，交给 Rollup 保持独立异步块。
-            if (id.includes("monaco-editor")) return undefined;
-            if (id.includes("reka-ui")) return "reka";
-            if (id.includes("@vueuse/core")) return "vueuse";
-            if (id.includes("shiki") || id.includes("@shikijs")) {
-              // shiki 细粒度打包：核心/引擎合并为一个 chunk；
-              // 各语言/主题由动态 import 自然拆分为独立 chunk
-              if (id.includes("/langs/") || id.includes("/themes/")) return undefined;
-              return "shiki";
-            }
-            if (id.includes("markdown-it")) return "md";
-            // @peculiar（x509 asn1 库）只被证书工具使用：拆出懒加载 chunk，
-            // vendor 体积显著下降，仅访问证书页时才下载（issue：速度优化）
-            if (
-              id.includes("@peculiar") ||
-              id.includes("tsyringe") ||
-              id.includes("reflect-metadata")
-            )
-              return "cert-libs";
-            if (id.includes("@noble/ciphers")) return "crypto";
-            if (id.includes("unhead")) return "unhead";
-            if (id.includes("@lucide")) return "lucide";
-            if (id.includes("yaml")) return "md";
-            // 匹配 vue / @vue/* 路径（但不匹配 vueuse、reka-ui）
-            if (/[\\/]node_modules[\\/](@vue[\\/]|vue[\\/]|vue$|vue@)/.test(id))
-              return "vue";
-            return "vendor";
-          }
-        },
       },
     },
   },

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from "vue";
-import { cn } from "@inspira-ui/plugins";
+import { cn } from "@/lib/utils";
 import { computed, onMounted, ref } from "vue";
 
 const props = withDefaults(
