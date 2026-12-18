@@ -81,7 +81,7 @@ const addSteps = [
       <template #actions>
         <ShimmerButton
           class="!text-[#1c0f06]"
-          border-radius="0"
+          border-radius="1rem"
           background="var(--brand-cat)"
           shimmer-color="rgba(255,255,255,.72)"
           @click="addDialogOpen = true"

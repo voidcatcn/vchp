@@ -66,4 +66,13 @@ describe("/links 页面", () => {
     // 提供直接编辑 data.toml 的入口
     expect(body).toContain("直接编辑 links.toml");
   });
+
+  it("添加友链按钮使用一致的圆角层级", async () => {
+    const wrapper = await mountAt("/links");
+    const button = wrapper
+      .findAll("button")
+      .find((item) => item.text().includes("添加友链"));
+    expect(button?.attributes("style")).toContain("--radius: 1rem");
+    expect(button?.find(".rounded-2xl").exists()).toBe(false);
+  });
 });
