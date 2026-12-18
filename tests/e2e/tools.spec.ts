@@ -70,6 +70,20 @@ test.describe("工具页入口", () => {
     await expect(submenu).toBeVisible();
     await firstItem.click();
     await expect(page).toHaveURL(/\/tools\/encryption\/hash$/);
+    await expect(submenu).toBeHidden();
+  });
+
+  test("桌面端：进入工具总览页后详细导航自动收起", async ({ page, isMobile }) => {
+    test.skip(isMobile, "桌面端专属交互（移动端用悬浮菜单）");
+    await page.goto("/");
+
+    const toolsLink = page.getByRole("link", { name: "工具" });
+    const submenu = page.locator(".tool-dropdown");
+    await toolsLink.hover();
+    await expect(submenu).toBeVisible();
+    await toolsLink.click();
+    await expect(page).toHaveURL(/\/tools$/);
+    await expect(submenu).toBeHidden();
   });
 
   test("移动端：悬浮菜单包含「工具」入口并指向总览页", async ({ page, isMobile }) => {

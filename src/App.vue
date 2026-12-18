@@ -7,7 +7,7 @@ import {
   ref,
   watch,
 } from "vue";
-import { RouterLink, RouterView } from "vue-router";
+import { RouterLink, RouterView, useRoute } from "vue-router";
 import { Button } from "@/components/ui/button";
 import { Sun, Moon } from "@lucide/vue";
 import MobileNav from "@/components/MobileNav.vue";
@@ -121,6 +121,29 @@ watch(cookieDialogOpen, (isOpen) => {
 });
 
 const railLinkClass = "rail-link";
+const route = useRoute();
+const openToolGroup = ref<string | null>(null);
+
+function openToolsGroup(path: string) {
+  openToolGroup.value = path;
+}
+
+function closeToolsGroup(path?: string) {
+  if (path && openToolGroup.value !== path) return;
+  openToolGroup.value = null;
+}
+
+function onToolsGroupFocusOut(event: FocusEvent, path: string) {
+  const group = event.currentTarget as HTMLElement | null;
+  const next = event.relatedTarget;
+  if (group && next instanceof Node && group.contains(next)) return;
+  closeToolsGroup(path);
+}
+
+watch(
+  () => route.fullPath,
+  () => closeToolsGroup(),
+);
 
 // 装饰性 WebGL 只在桌面精细指针设备、页面加载完成且首屏稳定后启用；
 // 触屏设备不创建 WebGL 上下文，改用已有 --void-sky 渐变背景。
@@ -238,14 +261,31 @@ watch(isLegacy, (legacy) => {
 
       <nav class="rail-nav" aria-label="主导航">
         <template v-for="item in navItems" :key="item.to">
-          <div v-if="item.groups?.length" class="rail-nav__group group">
-            <RouterLink :to="item.to" :class="railLinkClass" :aria-label="item.label">
+          <div
+            v-if="item.groups?.length"
+            class="rail-nav__group"
+            @mouseenter="openToolsGroup(item.to)"
+            @mouseleave="closeToolsGroup(item.to)"
+            @focusin="openToolsGroup(item.to)"
+            @focusout="onToolsGroupFocusOut($event, item.to)"
+          >
+            <RouterLink
+              :to="item.to"
+              :class="railLinkClass"
+              :aria-label="item.label"
+              @click="closeToolsGroup(item.to)"
+            >
               <component :is="item.icon" class="size-4 shrink-0" />
               <span>{{ item.label }}</span>
             </RouterLink>
 
             <div
-              class="tool-dropdown invisible absolute top-0 left-full z-50 w-64 origin-left translate-x-1 scale-[0.98] pl-3 opacity-0 group-hover:visible group-hover:translate-x-0 group-hover:scale-100 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-x-0 group-focus-within:scale-100 group-focus-within:opacity-100"
+              class="tool-dropdown absolute top-0 left-full z-50 w-64 origin-left pl-3"
+              :class="
+                openToolGroup === item.to
+                  ? 'visible translate-x-0 scale-100 opacity-100'
+                  : 'invisible translate-x-1 scale-[0.98] opacity-0'
+              "
             >
               <div class="site-tools-menu">
                 <template v-for="groupItem in item.groups" :key="groupItem.to">
@@ -253,6 +293,7 @@ watch(isLegacy, (legacy) => {
                     :to="groupItem.to"
                     class="site-tools-menu__group"
                     :aria-label="groupItem.label"
+                    @click="closeToolsGroup(item.to)"
                   >
                     <component :is="groupItem.icon" class="size-3.5 shrink-0" />
                     {{ groupItem.label }}
@@ -264,6 +305,7 @@ watch(isLegacy, (legacy) => {
                       :to="child.to"
                       class="site-tools-menu__item"
                       :aria-label="child.label"
+                      @click="closeToolsGroup(item.to)"
                     >
                       <component :is="child.icon" class="size-3.5 shrink-0" />
                       {{ child.label }}

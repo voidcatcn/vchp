@@ -73,7 +73,7 @@ describe("App shell", () => {
     for (const href of ["/tools/encryption", "/tools/conversion"]) {
       expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true);
     }
-    // 六个工具链接常驻 DOM（显示/隐藏由 CSS group-hover 控制）
+    // 六个工具链接常驻 DOM（显示/隐藏由悬停、焦点与路由状态控制）
     for (const href of [
       "/tools/encryption/hash",
       "/tools/encryption/symmetric",
@@ -84,6 +84,20 @@ describe("App shell", () => {
     ]) {
       expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true);
     }
+  });
+
+  it("路由切换后收起桌面工具子菜单", async () => {
+    const { wrapper, router } = await mountAt("/");
+    const group = wrapper.find(".rail-nav__group");
+    const submenu = wrapper.find(".tool-dropdown");
+
+    await group.trigger("mouseenter");
+    expect(submenu.classes()).toContain("visible");
+
+    await router.push("/tools");
+    await nextTick();
+    expect(submenu.classes()).toContain("invisible");
+    expect(submenu.classes()).not.toContain("visible");
   });
   it("调 router.push('/contact') 切换到联系页面", async () => {
     const { wrapper, router } = await mountAt("/");
