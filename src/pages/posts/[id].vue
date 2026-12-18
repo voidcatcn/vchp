@@ -234,6 +234,21 @@ watch(
   margin-inline: auto;
 }
 
+.article-content-panel :deep(.table-scroll) {
+  max-width: 100%;
+  margin-block: 1.25rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+.article-content-panel :deep(.table-scroll table) {
+  width: max-content;
+  min-width: 100%;
+  margin-block: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .comments-frame {
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--brand-violet) 18%, var(--border));

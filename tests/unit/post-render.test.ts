@@ -61,6 +61,19 @@ describe("构建期渲染器 post-render", () => {
     expect(content).not.toContain("/rewritten/");
   });
 
+  it("表格渲染在独立横向滚动容器内", async () => {
+    const md = await createMarkdownRenderer(() => null);
+    const { content } = renderPostContent(
+      md,
+      "| A | B |\n| --- | --- |\n| 1 | 2 |",
+      "p1",
+    );
+    expect(content).toContain(
+      '<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0"><table>',
+    );
+    expect(content).toMatch(/<\/table>\s*<\/div>$/);
+  });
+
   it("跨文章 slug 计数互不污染（结果 / 结果-1 独立）", async () => {
     const md = await createMarkdownRenderer(() => null);
     const render = (id: string) => renderPostContent(md, "# 结果\n\n# 结果", id);

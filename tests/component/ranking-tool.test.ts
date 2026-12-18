@@ -92,6 +92,7 @@ describe("/tools/other/ranking 排名生成", () => {
     const gameChip = wrapper
       .findAll("button")
       .find((b) => b.text().trim().startsWith("游戏"))!;
+    expect(gameChip.attributes("data-variant")).toBe("outline");
     await gameChip.trigger("click");
     await settle();
     expect(wrapper.findAll('input[aria-label="条目名称"]')).toHaveLength(2);

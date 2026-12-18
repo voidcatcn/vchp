@@ -73,6 +73,8 @@ describe("/links 页面", () => {
       .findAll("button")
       .find((item) => item.text().includes("添加友链"));
     expect(button?.attributes("style")).toContain("--radius: 1rem");
+    expect(button?.attributes("style")).toContain("--bg: var(--primary)");
+    expect(button?.classes()).toContain("!text-[var(--primary-foreground)]");
     expect(button?.find(".rounded-2xl").exists()).toBe(false);
   });
 });

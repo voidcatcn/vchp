@@ -45,6 +45,12 @@ describe("/contact 页面", () => {
     expect(text).toContain("微信");
     expect(text).toContain("点击查看");
     expect(text).toContain("解密所有");
+
+    const decryptButton = wrapper
+      .findAll("button")
+      .find((button) => button.text().includes("解密所有"));
+    expect(decryptButton?.attributes("style")).toContain("--bg: var(--primary)");
+    expect(decryptButton?.classes()).toContain("!text-[var(--primary-foreground)]");
   });
 
   it("所有联系卡片共用同一个网格", async () => {
@@ -94,7 +100,11 @@ describe("/contact 页面", () => {
     expect(wrapper.text()).toMatch(/[^\s@]+@[^\s@]+\.[^\s@]+/);
     expect(wrapper.text()).toContain("微信");
     // 解密后出现「发封邮件」快捷按钮
-    expect(wrapper.text()).toContain("发封邮件");
+    const mailButton = wrapper
+      .findAll("a")
+      .find((link) => link.text().includes("发封邮件"));
+    expect(mailButton?.attributes("data-variant")).toBe("outline");
+    expect(mailButton?.classes()).toContain("text-card-foreground");
   });
 
   it("公开卡片（GitHub）无需验证：点击直接跳转 GitHub 外链", async () => {

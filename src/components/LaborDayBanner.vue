@@ -16,7 +16,9 @@ const emit = defineEmits<{ close: [] }>();
 
     <Button
       type="button"
-      class="-mr-1 rounded-none p-0.5 transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+      variant="ghost"
+      size="icon-xs"
+      class="-mr-1 rounded-none text-current transition-colors hover:bg-white/20 hover:text-current focus-visible:ring-2 focus-visible:ring-white/60"
       aria-label="关闭横幅"
       @click="emit('close')"
     >

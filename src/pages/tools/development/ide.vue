@@ -531,10 +531,11 @@ onBeforeUnmount(() => {
                   <Button
                     v-else
                     type="button"
+                    variant="ghost"
                     class="flex h-7 w-full items-center gap-1.5 rounded-md pr-1.5 text-left text-xs transition-colors hover:bg-muted"
                     :class="
                       activePath === row.path
-                        ? 'bg-primary/10 text-primary'
+                        ? 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary dark:hover:bg-primary/20'
                         : 'text-foreground/80'
                     "
                     :style="{ paddingLeft: `${6 + row.depth * 14}px` }"

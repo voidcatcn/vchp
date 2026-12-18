@@ -109,6 +109,26 @@ export async function createMarkdownRenderer(
       return self.renderToken(tokens, idx, options);
     };
 
+  // 宽表格在移动端独立横向滚动，避免撑破正文面板后被外层裁切。
+  const defaultTableOpen =
+    instance.renderer.rules.table_open ??
+    function (tokens, idx, options, _env, self) {
+      return self.renderToken(tokens, idx, options);
+    };
+  const defaultTableClose =
+    instance.renderer.rules.table_close ??
+    function (tokens, idx, options, _env, self) {
+      return self.renderToken(tokens, idx, options);
+    };
+
+  instance.renderer.rules.table_open = function (tokens, idx, options, env, self) {
+    return `<div class="table-scroll" role="region" aria-label="表格，可横向滚动" tabindex="0">${defaultTableOpen(tokens, idx, options, env, self)}`;
+  };
+
+  instance.renderer.rules.table_close = function (tokens, idx, options, env, self) {
+    return `${defaultTableClose(tokens, idx, options, env, self)}</div>`;
+  };
+
   instance.renderer.rules.heading_open = function (tokens, idx, options, env, self) {
     const token = tokens[idx];
     const level = Number(token.tag.slice(1)) as Heading["level"];

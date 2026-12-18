@@ -50,6 +50,12 @@ describe("开发工具分组", () => {
     expect(wrapper.text()).toContain("正在加载 Monaco Editor");
     expect(wrapper.find('button[aria-label="新建文件"]').exists()).toBe(true);
     expect(wrapper.find('button[aria-label="导入文本文件"]').exists()).toBe(true);
+
+    const styleFileButton = wrapper
+      .findAll("button")
+      .find((button) => button.text().trim() === "style.css");
+    expect(styleFileButton?.attributes("data-variant")).toBe("ghost");
+    expect(styleFileButton?.classes()).not.toContain("bg-primary");
   });
 
   it("可以新建文件并切换为当前文件", async () => {

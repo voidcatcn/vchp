@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
                   class="absolute top-2.5 left-2.5 rounded-none px-2.5 py-1 text-xs font-bold"
                   :class="
                     game.status === 'active'
-                      ? 'bg-[var(--brand-cat)] text-[#1c0f06]'
+                      ? 'bg-primary text-primary-foreground'
                       : 'bg-white/15 text-muted-foreground backdrop-blur'
                   "
                 >
@@ -476,7 +476,9 @@ onBeforeUnmount(() => {
             <p class="text-sm text-muted-foreground">版本信息暂时不可用</p>
             <Button
               type="button"
-              class="text-xs text-[var(--brand-cat)] underline-offset-4 hover:underline"
+              variant="ghost"
+              size="sm"
+              class="text-xs text-[var(--brand-cat)] underline-offset-4 hover:bg-transparent hover:text-[var(--brand-cat)] hover:underline"
               @click="refresh"
             >
               重新获取

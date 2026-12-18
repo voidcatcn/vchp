@@ -38,7 +38,7 @@ const imageFailed = ref(false);
 
         <span
           v-if="props.game.discounted"
-          class="absolute top-2.5 left-2.5 rounded-md bg-[var(--brand-cat)] px-2 py-1 text-xs font-bold text-[#1c0f06] shadow-sm"
+          class="absolute top-2.5 left-2.5 rounded-md bg-primary px-2 py-1 text-xs font-bold text-primary-foreground shadow-sm"
         >
           -{{ props.game.discountPercent }}%
         </span>

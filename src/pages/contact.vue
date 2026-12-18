@@ -185,9 +185,9 @@ function resetDialog() {
       <!-- 解锁按钮：一次性验证解开全部受保护联系 -->
       <ShimmerButton
         v-if="revealState === 'locked' && secretContacts.length > 0"
-        class="w-full !text-[#1c0f06]"
+        class="w-full !text-[var(--primary-foreground)]"
         border-radius="0"
-        background="var(--brand-cat)"
+        background="var(--primary)"
         shimmer-color="rgba(255,255,255,.72)"
         @click="openDialog('全部')"
       >
@@ -288,10 +288,7 @@ function resetDialog() {
             <span class="contact-card__icon">
               <component :is="item.icon" class="size-5" />
             </span>
-            <Check
-              v-if="copiedKey === item.label"
-              class="size-4 text-emerald-400"
-            />
+            <Check v-if="copiedKey === item.label" class="size-4 text-emerald-400" />
           </div>
           <span class="text-xs font-medium tracking-wide text-muted-foreground">
             {{ item.label }}
@@ -315,7 +312,8 @@ function resetDialog() {
       as="a"
       :href="`mailto:${revealed.email}`"
       size="lg"
-      class="w-fit border-[color-mix(in_srgb,var(--brand-cat)_38%,var(--border))] bg-card/70"
+      variant="outline"
+      class="w-fit border-[color-mix(in_srgb,var(--brand-cat)_38%,var(--border))] bg-card/70 text-card-foreground hover:bg-card"
     >
       <Send class="size-4" />
       发封邮件

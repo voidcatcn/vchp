@@ -67,6 +67,25 @@ test.describe("移动端响应式", () => {
     }
   });
 
+  test("文章宽表格在移动端内部横向滚动且不裁切正文", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "仅在 mobile 视口运行（375px 断言）");
+    await page.goto("/posts/ai-agent");
+
+    const scrollers = page.locator(".table-scroll");
+    await expect(scrollers).toHaveCount(2);
+    const metrics = await scrollers.nth(1).evaluate((element) => ({
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+      right: element.getBoundingClientRect().right,
+      viewport: window.innerWidth,
+      pageOverflow: document.documentElement.scrollWidth > window.innerWidth,
+    }));
+
+    expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+    expect(metrics.right).toBeLessThanOrEqual(metrics.viewport);
+    expect(metrics.pageOverflow).toBe(false);
+  });
+
   test("联系页对话框输入框在 375px 视口下不溢出", async ({ page, isMobile }) => {
     test.skip(!isMobile, "仅在 mobile 视口运行（375px 断言）");
     await page.goto("/contact");
