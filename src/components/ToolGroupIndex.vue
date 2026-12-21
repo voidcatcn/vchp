@@ -30,7 +30,13 @@ useSeo({
     <!-- 分组内工具卡片 -->
     <div
       class="grid w-full gap-4"
-      :class="group.items.length === 1 ? 'max-w-xl sm:grid-cols-1' : 'sm:grid-cols-3'"
+      :class="
+        group.items.length === 1
+          ? 'max-w-xl sm:grid-cols-1'
+          : group.items.length === 4
+            ? 'sm:grid-cols-2 xl:grid-cols-4'
+            : 'sm:grid-cols-3'
+      "
     >
       <VoidPanel
         v-for="tool in group.items"

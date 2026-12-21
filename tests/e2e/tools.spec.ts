@@ -283,9 +283,9 @@ test.describe("转换工具页", () => {
     }
 
     await page.getByLabel("公历日期").fill("2020-05-23");
-    const lunarCard = page.locator(".calendar-result-card--lunar");
-    await expect(lunarCard).toContainText("庚子年");
-    await expect(lunarCard).toContainText("闰四月初一");
+    const lunarSide = page.locator(".calendar-result__side--lunar");
+    await expect(lunarSide).toContainText("庚子年");
+    await expect(lunarSide).toContainText("闰四月初一");
 
     await page.getByRole("radio", { name: "农历 → 公历" }).click();
     await expect(page.getByLabel("农历年份")).toHaveValue("2020");
@@ -293,7 +293,7 @@ test.describe("转换工具页", () => {
       "aria-checked",
       "true",
     );
-    await expect(page.locator(".calendar-result-card").first()).toContainText(
+    await expect(page.locator(".calendar-result__side--solar")).toContainText(
       "2020年5月23日",
     );
 
@@ -301,7 +301,7 @@ test.describe("转换工具页", () => {
     await page.getByLabel("农历月份").selectOption("2");
     await page.getByRole("checkbox", { name: "闰月" }).click();
     await page.getByLabel("农历日期").selectOption("1");
-    await expect(page.locator(".calendar-result-card").first()).toContainText(
+    await expect(page.locator(".calendar-result__side--solar")).toContainText(
       "2023年3月22日",
     );
   });

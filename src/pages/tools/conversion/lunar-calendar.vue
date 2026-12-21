@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { ArrowLeftRight, CalendarDays, RotateCcw } from "@lucide/vue";
+import { ArrowLeftRight, CalendarDays } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import VoidSegmented from "@/components/VoidSegmented.vue";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -177,17 +177,11 @@ function useToday() {
   >
     <div class="flex w-full max-w-2xl flex-col gap-4">
       <section
-        class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
       >
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <ArrowLeftRight class="size-4" />
-            <h2 class="text-sm font-medium">换算方向</h2>
-          </div>
-          <Button type="button" variant="outline" size="sm" @click="useToday">
-            <RotateCcw class="size-3.5" />
-            今天
-          </Button>
+        <div class="flex items-center gap-2">
+          <ArrowLeftRight class="size-4 text-primary" />
+          <h2 class="text-sm font-medium">换算方向</h2>
         </div>
         <VoidSegmented
           :model-value="direction"
@@ -206,24 +200,38 @@ function useToday() {
         class="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
       >
         <div class="flex items-center gap-2">
-          <CalendarDays class="size-4" />
+          <CalendarDays class="size-4 text-primary" />
           <h2 class="text-sm font-medium">
             {{ direction === "solar-to-lunar" ? "输入公历日期" : "输入农历日期" }}
           </h2>
         </div>
 
         <template v-if="direction === 'solar-to-lunar'">
-          <label class="flex flex-col gap-1.5">
-            <span class="text-xs text-muted-foreground">公历日期</span>
-            <Input
-              v-model="solarValue"
-              type="date"
-              :min="SOLAR_MIN_KEY"
-              :max="SOLAR_MAX_KEY"
-              aria-label="公历日期"
-              class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-            />
-          </label>
+          <div class="flex flex-col gap-1.5">
+            <label for="lunar-solar-date" class="text-xs text-muted-foreground">
+              公历日期
+            </label>
+            <div class="flex items-center gap-2">
+              <Input
+                id="lunar-solar-date"
+                v-model="solarValue"
+                type="date"
+                :min="SOLAR_MIN_KEY"
+                :max="SOLAR_MAX_KEY"
+                aria-label="公历日期"
+                class="calendar-field h-10 min-w-0 flex-1"
+              />
+              <Button
+                type="button"
+                variant="outline"
+                class="calendar-control h-10 shrink-0 px-3"
+                @click="useToday"
+              >
+                <CalendarDays class="size-3.5" />
+                今天
+              </Button>
+            </div>
+          </div>
           <p class="text-xs text-muted-foreground">
             支持 1900-01-31 至 2101-01-28，日期按公历自然日换算。
           </p>
@@ -241,7 +249,7 @@ function useToday() {
                 step="1"
                 inputmode="numeric"
                 aria-label="农历年份"
-                class="h-10 w-full rounded-lg border border-input bg-transparent px-3 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]"
+                class="calendar-field h-10 w-full"
               />
             </label>
             <label class="flex flex-col gap-1.5">
@@ -303,138 +311,180 @@ function useToday() {
 
       <section
         v-else-if="conversion"
-        class="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 dark:bg-input/30"
+        class="calendar-result overflow-hidden rounded-2xl border border-border bg-card dark:bg-input/30"
         aria-live="polite"
       >
-        <div class="calendar-result-grid">
-          <div class="calendar-result-card">
-            <span class="calendar-result-card__label">公历 · GREGORIAN</span>
-            <strong class="calendar-result-card__value">
+        <div class="calendar-result__header">
+          <h2 class="calendar-result__title">换算结果</h2>
+          <CopyButton :text="resultText" class="calendar-control" />
+        </div>
+
+        <div class="calendar-result__body">
+          <div class="calendar-result__side calendar-result__side--solar">
+            <span class="calendar-result__label">公历日期</span>
+            <strong class="calendar-result__value">
               {{ conversion.solar.year }}年{{ conversion.solar.month }}月{{
                 conversion.solar.day
               }}日
             </strong>
-            <span class="calendar-result-card__meta">
-              {{ conversion.solar.weekdayName }} ·
-              {{ conversion.solar.dateKey.replaceAll("-", ".") }}
+            <span class="calendar-result__meta">
+              <span>{{ conversion.solar.weekdayName }}</span>
+              <span aria-hidden="true">·</span>
+              <span>{{ conversion.solar.dateKey.replaceAll("-", ".") }}</span>
             </span>
           </div>
 
-          <div class="calendar-result-divider" aria-hidden="true">
+          <div class="calendar-result__connector" aria-hidden="true">
             <ArrowLeftRight class="size-4" />
           </div>
 
-          <div class="calendar-result-card calendar-result-card--lunar">
-            <span class="calendar-result-card__label">农历 · LUNAR</span>
-            <strong class="calendar-result-card__value">
+          <div class="calendar-result__side calendar-result__side--lunar">
+            <span class="calendar-result__label">农历日期</span>
+            <strong class="calendar-result__value">
               {{ conversion.lunar.yearGanZhi }}年 · {{ conversion.lunar.monthName
               }}{{ conversion.lunar.dayName }}
             </strong>
-            <span class="calendar-result-card__meta">
-              {{ conversion.lunar.zodiac }}年 · 农历 {{ conversion.lunar.year }} 年{{
-                conversion.lunar.isLeap ? " · 闰月" : ""
-              }}
+            <span class="calendar-result__meta">
+              <span>{{ conversion.lunar.zodiac }}年</span>
+              <span aria-hidden="true">·</span>
+              <span>农历 {{ conversion.lunar.year }} 年</span>
+              <template v-if="conversion.lunar.isLeap">
+                <span aria-hidden="true">·</span>
+                <span>闰月</span>
+              </template>
             </span>
           </div>
         </div>
 
-        <div
-          class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3"
-        >
-          <span class="text-xs text-muted-foreground">
-            公历与农历结果同步换算，全程本地计算喵～
-          </span>
-          <CopyButton :text="resultText" />
-        </div>
+        <p class="calendar-result__note">公历与农历结果同步换算，全程本地计算喵～</p>
       </section>
     </div>
   </ToolLayout>
 </template>
 
 <style scoped>
+.calendar-field,
 .calendar-select {
   width: 100%;
   height: 2.5rem;
   border: 1px solid var(--input);
   border-radius: 0.5rem;
   background: transparent;
-  padding: 0 0.75rem;
   color: var(--foreground);
   font: inherit;
   font-size: 0.875rem;
   outline: none;
+  box-shadow: none;
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
 }
 
-.calendar-select:focus-visible {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+.calendar-select {
+  padding: 0 0.75rem;
 }
 
-.calendar-result-grid {
+.calendar-field:focus-visible,
+.calendar-select:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 32%, transparent);
+}
+
+.calendar-control:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 32%, transparent);
+}
+
+.calendar-result__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0.65rem 1rem;
+}
+
+.calendar-result__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.calendar-result__body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: 0.85rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
 }
 
-.calendar-result-card {
+.calendar-result__side {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 0.35rem;
-  border: 1px solid color-mix(in srgb, var(--brand-cat) 28%, var(--border));
-  background: color-mix(in srgb, var(--brand-cat) 5%, transparent);
-  padding: 0.9rem;
+  gap: 0.3rem;
 }
 
-.calendar-result-card--lunar {
-  border-color: color-mix(in srgb, var(--brand-violet) 28%, var(--border));
-  background: color-mix(in srgb, var(--brand-violet) 5%, transparent);
-}
-
-.calendar-result-card__label {
-  color: var(--muted-foreground);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
+.calendar-result__label {
+  font-size: 0.7rem;
   font-weight: 650;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.03em;
 }
 
-.calendar-result-card__value {
+.calendar-result__side--solar .calendar-result__label {
+  color: color-mix(in srgb, var(--brand-cat) 78%, var(--foreground));
+}
+
+.calendar-result__side--lunar .calendar-result__label {
+  color: color-mix(in srgb, var(--brand-violet) 78%, var(--foreground));
+}
+
+.calendar-result__value {
   color: var(--foreground);
-  font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+  font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+  font-variant-numeric: tabular-nums;
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.25;
   text-wrap: balance;
 }
 
-.calendar-result-card__meta {
+.calendar-result__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
   color: var(--muted-foreground);
   font-family: var(--font-mono);
   font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
 }
 
-.calendar-result-divider {
+.calendar-result__connector {
   display: grid;
-  align-self: center;
   place-items: center;
-  width: 2.15rem;
-  height: 2.15rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: 1px solid var(--border);
-  color: var(--brand-cat);
+  color: var(--primary);
+}
+
+.calendar-result__note {
+  border-top: 1px solid var(--border);
+  padding: 0.65rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.72rem;
+  line-height: 1.5;
 }
 
 @media (max-width: 640px) {
-  .calendar-result-grid {
+  .calendar-result__body {
     grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
   }
 
-  .calendar-result-divider {
+  .calendar-result__connector {
     justify-self: center;
     transform: rotate(90deg);
   }
