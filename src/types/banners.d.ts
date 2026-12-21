@@ -22,6 +22,8 @@ declare module "virtual:banners" {
     lunar?: string;
     /** 农历 API 地址（lunar 型） */
     api?: string;
+    /** 二十四节气动态彩蛋 */
+    solarTerm?: boolean;
   }
 
   export const banners: BannerConfig[];

@@ -9,7 +9,7 @@
 import { ref } from "vue";
 
 /** 横幅标识：对应 App.vue 中可出现的各个顶部横幅 */
-export type BannerId = "national-day" | "mid-autumn" | "labor-day";
+export type BannerId = "national-day" | "mid-autumn" | "labor-day" | "solar-term";
 
 /** 设置页展示用的横幅元信息 */
 export interface BannerMeta {
@@ -22,6 +22,11 @@ export const BANNER_METAS: BannerMeta[] = [
   { id: "national-day", name: "国庆彩蛋", description: "10.1-10.7 顶部红金横幅" },
   { id: "mid-autumn", name: "中秋彩蛋", description: "农历八月十五顶部金色横幅" },
   { id: "labor-day", name: "劳动节彩蛋", description: "5.1-5.5 顶部红橙横幅" },
+  {
+    id: "solar-term",
+    name: "二十四节气彩蛋",
+    description: "交节日显示专属物候、配色与节气笺",
+  },
 ];
 
 interface BannerPrefs {
@@ -29,8 +34,8 @@ interface BannerPrefs {
   master: boolean;
   /** 设置页里按横幅单独关闭：bannerId → true */
   disabled: Partial<Record<BannerId, boolean>>;
-  /** 横幅上的关闭记忆：bannerId → 关闭时年份（跨年自动重新出现） */
-  dismissed: Partial<Record<BannerId, number>>;
+  /** 横幅上的关闭记忆：bannerId → 关闭时年份 / 节气交节日期键 */
+  dismissed: Partial<Record<BannerId, number | string>>;
 }
 
 const STORAGE_KEY = "ui:banner-prefs";
@@ -81,17 +86,17 @@ function currentYear(): number {
  * 横幅是否可见：命中节日 + 全站开启 + 未在设置页关闭 + 今年未手动关闭。
  */
 export function useBannerSettings() {
-  function isVisible(id: BannerId): boolean {
+  function isVisible(id: BannerId, occurrence: number | string = currentYear()): boolean {
     return (
       prefs.value.master &&
       !prefs.value.disabled[id] &&
-      prefs.value.dismissed[id] !== currentYear()
+      prefs.value.dismissed[id] !== occurrence
     );
   }
 
-  /** 横幅上的关闭按钮：记入当年已读，跨年自动重置 */
-  function dismiss(id: BannerId): void {
-    prefs.value.dismissed[id] = currentYear();
+  /** 横幅关闭记忆：常规横幅按年过期；节气按交节日期，下一次节气重新出现 */
+  function dismiss(id: BannerId, occurrence: number | string = currentYear()): void {
+    prefs.value.dismissed[id] = occurrence;
     save();
   }
 

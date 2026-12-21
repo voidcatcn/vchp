@@ -366,6 +366,78 @@
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
 }
+/* ===== 二十四节气彩蛋主题（html.egg-solar-term）=====
+   当日自动触发，或 URL 使用 ?egg=cn_jieqi_<id> 预览。
+   当令色板以 --solar-primary / --solar-primary-dark 注入，零外部请求。 */
+.egg-solar-term {
+  --solar-line: var(--solar-primary, #a9471d);
+  --solar-accent: var(--solar-line);
+  --solar-accent-foreground: #fffaf3;
+  --primary: var(--solar-line);
+  --primary-foreground: #fffaf3;
+  --ring: var(--solar-line);
+  --brand-cat: var(--solar-line);
+  --chart-1: var(--solar-line);
+}
+
+.egg-solar-term.dark {
+  --solar-line: var(--solar-primary-dark, #ff7a36);
+  --solar-accent-foreground: #17100c;
+  --primary-foreground: #17100c;
+}
+
+.egg-solar-term body {
+  background-color: color-mix(in srgb, var(--solar-line) 7%, var(--background));
+  background-image:
+    radial-gradient(
+      65rem 42rem at 10% -10%,
+      color-mix(in srgb, var(--solar-line) 13%, transparent),
+      transparent 64%
+    ),
+    radial-gradient(
+      50rem 34rem at 94% 108%,
+      color-mix(in srgb, var(--solar-line) 8%, transparent),
+      transparent 62%
+    );
+}
+
+/* 节气彩框：比节日边框更轻的 3px 四边渐变。 */
+.egg-solar-term body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background:
+    linear-gradient(
+        to right,
+        color-mix(in srgb, var(--solar-line) 64%, var(--brand-violet)),
+        var(--solar-line),
+        color-mix(in srgb, var(--solar-line) 64%, var(--brand-violet))
+      )
+      top / 100% 3px no-repeat,
+    linear-gradient(
+        to right,
+        color-mix(in srgb, var(--solar-line) 64%, var(--brand-violet)),
+        var(--solar-line),
+        color-mix(in srgb, var(--solar-line) 64%, var(--brand-violet))
+      )
+      bottom / 100% 3px no-repeat,
+    linear-gradient(
+        to bottom,
+        var(--solar-line),
+        color-mix(in srgb, var(--solar-line) 58%, var(--brand-blue)),
+        var(--solar-line)
+      )
+      left / 3px 100% no-repeat,
+    linear-gradient(
+        to bottom,
+        var(--solar-line),
+        color-mix(in srgb, var(--solar-line) 58%, var(--brand-blue)),
+        var(--solar-line)
+      )
+      right / 3px 100% no-repeat;
+}
 /* ===== 劳动节彩蛋主题（html.egg-labor-day）=====
    由 src/lib/festival.ts 与 index.html 内联脚本触发：
    日期命中 5.1-5.5，或 URL 携带 ?egg=cn_labor_day。

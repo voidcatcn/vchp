@@ -16,6 +16,8 @@ import MidAutumnBanner from "@/components/MidAutumnBanner.vue";
 import LaborDayBanner from "@/components/LaborDayBanner.vue";
 import {
   applyMidAutumnClass,
+  applySolarTermTheme,
+  getActiveSolarTerm,
   isLaborDayActive,
   isMidAutumnActive,
   isNationalDayActive,
@@ -36,6 +38,9 @@ const FluidCursor = defineAsyncComponent(
 );
 const CookieConsentDialog = defineAsyncComponent(
   () => import("@/components/CookieConsentDialog.vue"),
+);
+const SolarTermBanner = defineAsyncComponent(
+  () => import("@/components/SolarTermBanner.vue"),
 );
 
 const THEME_KEY = "theme";
@@ -70,6 +75,20 @@ const { isVisible: isBannerVisible, dismiss: dismissBanner } = useBannerSettings
 const { open: cookieDialogOpen, needsPrompt: needsCookiePrompt } = useCookieConsent();
 const nationalDayActive = isNationalDayActive();
 const laborDayActive = isLaborDayActive();
+const solarTerm = getActiveSolarTerm();
+const solarTermVisible = computed(
+  () => solarTerm !== null && isBannerVisible("solar-term", solarTerm.dateKey),
+);
+
+watch(
+  () => solarTermVisible.value,
+  (visible) => applySolarTermTheme(visible ? solarTerm : null),
+  { immediate: true },
+);
+
+function dismissSolarTerm() {
+  if (solarTerm) dismissBanner("solar-term", solarTerm.dateKey);
+}
 
 const midAutumnActive = ref(false);
 onMounted(async () => {
@@ -387,7 +406,8 @@ watch(isLegacy, (legacy) => {
         v-if="
           (nationalDayActive && isBannerVisible('national-day')) ||
           (midAutumnActive && isBannerVisible('mid-autumn')) ||
-          (laborDayActive && isBannerVisible('labor-day'))
+          (laborDayActive && isBannerVisible('labor-day')) ||
+          solarTermVisible
         "
         class="site-banners"
       >
@@ -402,6 +422,11 @@ watch(isLegacy, (legacy) => {
         <LaborDayBanner
           v-if="laborDayActive && isBannerVisible('labor-day')"
           @close="dismissBanner('labor-day')"
+        />
+        <SolarTermBanner
+          v-if="solarTermVisible && solarTerm"
+          :term="solarTerm"
+          @close="dismissSolarTerm"
         />
       </div>
 
@@ -913,8 +938,10 @@ html:not(.dark) .site-fluid-cursor {
 
 .site-banners {
   display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding-top: 0.75rem;
+  padding: 0.75rem 1rem 0;
 }
 
 .rail-brand:focus-visible,

@@ -11,7 +11,9 @@ beforeEach(() => {
   // 单例状态经公开 API 重置
   const { setMaster, setEnabled } = useBannerSettings();
   setMaster(true);
-  for (const id of ["national-day", "mid-autumn", "labor-day"]) setEnabled(id, true);
+  for (const id of ["national-day", "mid-autumn", "labor-day", "solar-term"]) {
+    setEnabled(id, true);
+  }
 });
 
 describe("useBannerSettings", () => {
@@ -20,6 +22,7 @@ describe("useBannerSettings", () => {
     expect(isVisible("national-day")).toBe(true);
     expect(isVisible("mid-autumn")).toBe(true);
     expect(isVisible("labor-day")).toBe(true);
+    expect(isVisible("solar-term", "2026-02-04")).toBe(true);
   });
 
   it("全站开关：关闭后所有横幅隐藏（忽略单横幅设置）", () => {
@@ -41,6 +44,7 @@ describe("useBannerSettings", () => {
     expect(isVisible("mid-autumn")).toBe(false);
     expect(isVisible("national-day")).toBe(true);
     expect(isVisible("labor-day")).toBe(true);
+    expect(isVisible("solar-term", "2026-02-04")).toBe(true);
   });
 
   it("关闭按钮：当年隐藏，模拟跨年后重新出现", () => {
@@ -51,6 +55,15 @@ describe("useBannerSettings", () => {
     expect(isVisible("national-day")).toBe(false);
     const raw = JSON.parse(localStorage.getItem("ui:banner-prefs") ?? "{}");
     expect(raw.dismissed["national-day"]).toBe(new Date().getFullYear());
+  });
+
+  it("节气关闭记忆绑定交节日期，下一次节气自动重新出现", () => {
+    const { isVisible, dismiss } = useBannerSettings();
+    dismiss("solar-term", "2026-02-04");
+    expect(isVisible("solar-term", "2026-02-04")).toBe(false);
+    expect(isVisible("solar-term", "2026-02-18")).toBe(true);
+    const raw = JSON.parse(localStorage.getItem("ui:banner-prefs") ?? "{}");
+    expect(raw.dismissed["solar-term"]).toBe("2026-02-04");
   });
 
   it("状态持久化到 localStorage", () => {

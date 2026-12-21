@@ -43,6 +43,41 @@ api = "https://data.weather.gov.hk/weatherAPI/opendata/lunardate.php"
     );
   });
 
+  it("解析二十四节气动态横幅：solarTerm = true", () => {
+    const banners = parseBannersToml(`
+[[banners]]
+id = "solar-term"
+egg = "cn_jieqi"
+cssClass = "egg-solar-term"
+name = "二十四节气"
+solarTerm = true
+`);
+    expect(banners).toEqual([
+      {
+        id: "solar-term",
+        egg: "cn_jieqi",
+        cssClass: "egg-solar-term",
+        name: "二十四节气",
+        solarTerm: true,
+      },
+    ]);
+  });
+
+  it("solarTerm 与固定日期不能混用", () => {
+    expect(() =>
+      parseBannersToml(`
+[[banners]]
+id = "solar-term"
+egg = "cn_jieqi"
+cssClass = "egg-solar-term"
+name = "二十四节气"
+solarTerm = true
+start = "01-01"
+end = "01-02"
+`),
+    ).toThrow(/不能与日期范围/);
+  });
+
   it("无日期范围且非农历时抛错", () => {
     expect(() =>
       parseBannersToml(`

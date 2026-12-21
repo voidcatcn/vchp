@@ -29,6 +29,8 @@ export interface BannerConfig {
   lunar?: string;
   /** 农历 API 地址（lunar 型必填） */
   api?: string;
+  /** 二十四节气动态彩蛋（由 src/lib/solar-terms.ts 按北京时间推算） */
+  solarTerm?: boolean;
 }
 
 /** 解析并校验 banners.toml（构建期快速失败，不静默吞格式问题） */
@@ -67,9 +69,18 @@ export function parseBannersToml(raw: string): BannerConfig[] {
     const isLunar =
       record.lunar === true ||
       (typeof record.lunar === "string" && record.lunar.trim() !== "");
-    if (!hasRange && !isLunar) {
+    if (record.solarTerm !== undefined && typeof record.solarTerm !== "boolean") {
+      throw new Error(`banners[${index}]（${id}）solarTerm 必须是布尔值`);
+    }
+    const isSolarTerm = record.solarTerm === true;
+    if (isSolarTerm && (hasRange || isLunar)) {
       throw new Error(
-        `banners[${index}]（${id}）需要日期范围（start + end，MM-DD）或 lunar 标记（天文台 API 动态判断）`,
+        `banners[${index}]（${id}）solarTerm 不能与日期范围或 lunar 同时使用`,
+      );
+    }
+    if (!hasRange && !isLunar && !isSolarTerm) {
+      throw new Error(
+        `banners[${index}]（${id}）需要日期范围（start + end，MM-DD）、lunar 标记或 solarTerm = true`,
       );
     }
     const banner: BannerConfig = {
@@ -90,6 +101,7 @@ export function parseBannersToml(raw: string): BannerConfig[] {
       }
       banner.api = api.trim();
     }
+    if (isSolarTerm) banner.solarTerm = true;
     return banner;
   });
 }

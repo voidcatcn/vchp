@@ -11,6 +11,7 @@
  * 配置，新增横幅只需追加一个 [[banners]] 条目。
  */
 import { banners, type BannerConfig } from "virtual:banners";
+import { resolveSolarTermFromSearch, type SolarTermOccurrence } from "./solar-terms";
 
 /** 全部横幅配置（config/banners.toml 单一数据源） */
 export const bannerConfigs: readonly BannerConfig[] = banners;
@@ -171,4 +172,47 @@ export async function isMidAutumnActive(
 /** 按命中状态给 <html> 添加/移除中秋彩蛋 class（幂等）。 */
 export function applyMidAutumnClass(active: boolean): void {
   document.documentElement.classList.toggle(MID_AUTUMN_CLASS, active);
+}
+
+/* ===== 二十四节气（太阳黄经本地推算，零外部请求）===== */
+
+const solarTermBanner = bannerById("solar-term");
+
+/** 彩蛋参数前缀：?egg=<SOLAR_TERM_EGG> 预览最近节气；追加 _<id> 预览指定节气 */
+export const SOLAR_TERM_EGG = solarTermBanner.egg;
+
+/** 命中节气彩蛋时添加到 <html> 的 class */
+export const SOLAR_TERM_CLASS = solarTermBanner.cssClass;
+
+/** 解析当前生效的节气：当日自动命中，或通过 egg 参数预览。 */
+export function getActiveSolarTerm(
+  search: string = typeof window === "undefined" ? "" : window.location.search,
+  now: Date = new Date(),
+): SolarTermOccurrence | null {
+  return resolveSolarTermFromSearch(search, SOLAR_TERM_EGG, now);
+}
+
+/** 是否命中二十四节气彩蛋。 */
+export function isSolarTermActive(
+  search: string = typeof window === "undefined" ? "" : window.location.search,
+  now: Date = new Date(),
+): boolean {
+  return getActiveSolarTerm(search, now) !== null;
+}
+
+/** 同步节气主题 class 与当令色板；传入 null 时完整清理。 */
+export function applySolarTermTheme(term: SolarTermOccurrence | null): void {
+  const root = document.documentElement;
+  root.classList.toggle(SOLAR_TERM_CLASS, term !== null);
+
+  if (!term) {
+    delete root.dataset.solarTerm;
+    root.style.removeProperty("--solar-primary");
+    root.style.removeProperty("--solar-primary-dark");
+    return;
+  }
+
+  root.dataset.solarTerm = term.id;
+  root.style.setProperty("--solar-primary", term.lightColor);
+  root.style.setProperty("--solar-primary-dark", term.darkColor);
 }
