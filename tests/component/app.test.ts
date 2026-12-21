@@ -73,7 +73,7 @@ describe("App shell", () => {
     for (const href of ["/tools/encryption", "/tools/conversion"]) {
       expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true);
     }
-    // 六个工具链接常驻 DOM（显示/隐藏由悬停、焦点与路由状态控制）
+    // 七个工具链接常驻 DOM（显示/隐藏由悬停、焦点与路由状态控制）
     for (const href of [
       "/tools/encryption/hash",
       "/tools/encryption/symmetric",
@@ -81,6 +81,7 @@ describe("App shell", () => {
       "/tools/conversion/image",
       "/tools/conversion/video",
       "/tools/conversion/document",
+      "/tools/conversion/lunar-calendar",
     ]) {
       expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true);
     }

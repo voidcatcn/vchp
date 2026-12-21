@@ -256,6 +256,55 @@ test.describe("转换工具页", () => {
     await expect(page.getByRole("radio", { name: /Markdown → DOCX/ })).toBeVisible();
     await expect(page.getByRole("radio", { name: /DOCX → Markdown/ })).toBeVisible();
   });
+
+  test("农历公历转换：公历闰月换算并支持反向转换", async ({ page, isMobile }) => {
+    await page.goto("/tools/conversion/lunar-calendar");
+    await expect(page.getByRole("heading", { name: "农历公历转换" })).toBeVisible();
+
+    if (isMobile) {
+      await page.waitForTimeout(100);
+      const navState = await page.locator(".tool-mobile-nav").evaluate((nav) => {
+        const active = nav.querySelector<HTMLElement>(".router-link-active");
+        if (!active) return null;
+        const navRect = nav.getBoundingClientRect();
+        const activeRect = active.getBoundingClientRect();
+        return {
+          left: activeRect.left,
+          right: activeRect.right,
+          navLeft: navRect.left,
+          navRight: navRect.right,
+          scrollLeft: nav.scrollLeft,
+        };
+      });
+      expect(navState).not.toBeNull();
+      expect(navState!.scrollLeft).toBeGreaterThan(0);
+      expect(navState!.left).toBeGreaterThanOrEqual(navState!.navLeft - 1);
+      expect(navState!.right).toBeLessThanOrEqual(navState!.navRight + 1);
+    }
+
+    await page.getByLabel("公历日期").fill("2020-05-23");
+    const lunarCard = page.locator(".calendar-result-card--lunar");
+    await expect(lunarCard).toContainText("庚子年");
+    await expect(lunarCard).toContainText("闰四月初一");
+
+    await page.getByRole("radio", { name: "农历 → 公历" }).click();
+    await expect(page.getByLabel("农历年份")).toHaveValue("2020");
+    await expect(page.getByRole("checkbox", { name: "闰月" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await expect(page.locator(".calendar-result-card").first()).toContainText(
+      "2020年5月23日",
+    );
+
+    await page.getByLabel("农历年份").fill("2023");
+    await page.getByLabel("农历月份").selectOption("2");
+    await page.getByRole("checkbox", { name: "闰月" }).click();
+    await page.getByLabel("农历日期").selectOption("1");
+    await expect(page.locator(".calendar-result-card").first()).toContainText(
+      "2023年3月22日",
+    );
+  });
 });
 
 test.describe("网络工具页", () => {

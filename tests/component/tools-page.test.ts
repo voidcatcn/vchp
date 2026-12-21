@@ -18,6 +18,7 @@ import AsymmetricPage from "@/pages/tools/encryption/asymmetric.vue";
 import ImagePage from "@/pages/tools/conversion/image.vue";
 import VideoPage from "@/pages/tools/conversion/video.vue";
 import DocumentPage from "@/pages/tools/conversion/document.vue";
+import LunarCalendarPage from "@/pages/tools/conversion/lunar-calendar.vue";
 import { Select } from "@/components/ui/select";
 import { symmetricEncrypt } from "@/lib/crypto/symmetric";
 import { encryptWithPublicKey, generateKeyPairText } from "@/lib/crypto/asymmetric";
@@ -121,15 +122,17 @@ describe("/tools/encryption 加密分组页", () => {
 });
 
 describe("/tools/conversion 转换分组页", () => {
-  it("渲染三张转换工具卡片并链接到对应路由", async () => {
+  it("渲染四张转换工具卡片并链接到对应路由", async () => {
     const wrapper = await mountAt(ConversionIndexPage, "/tools/conversion");
     expect(wrapper.text()).toContain("图片转换");
     expect(wrapper.text()).toContain("视频转换");
     expect(wrapper.text()).toContain("文档转换");
+    expect(wrapper.text()).toContain("农历公历转换");
     for (const href of [
       "/tools/conversion/image",
       "/tools/conversion/video",
       "/tools/conversion/document",
+      "/tools/conversion/lunar-calendar",
     ]) {
       expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true);
     }
@@ -510,6 +513,29 @@ describe("转换工具页", () => {
     expect(wrapper.text()).toContain("WASM");
   });
 
+  it("农历公历转换：公历闰月换算并可反向切回公历", async () => {
+    const wrapper = await mountAt(LunarCalendarPage, "/tools/conversion/lunar-calendar");
+    const normalizedText = () => wrapper.text().replace(/\s+/g, "");
+
+    await wrapper.find('input[aria-label="公历日期"]').setValue("2020-05-23");
+    await nextTick();
+    await flushPromises();
+    expect(normalizedText()).toContain("庚子年·闰四月初一");
+
+    const directions = wrapper.findAll('button[role="radio"]');
+    await directions[1].trigger("click");
+    await nextTick();
+    await flushPromises();
+
+    expect(
+      (wrapper.find('input[aria-label="农历年份"]').element as HTMLInputElement).value,
+    ).toBe("2020");
+    expect(wrapper.find('button[aria-label="闰月"]').attributes("aria-checked")).toBe(
+      "true",
+    );
+    expect(normalizedText()).toContain("2020年5月23日");
+  });
+
   it("文档转换：Markdown → DOCX 时 WASM 引擎不可用给出提示", async () => {
     const wrapper = await mountAt(DocumentPage, "/tools/conversion/document");
     await wrapper.find("textarea").setValue("# 标题");
@@ -539,6 +565,7 @@ describe("工具页左侧工具栏", () => {
       "/tools/conversion/image",
       "/tools/conversion/video",
       "/tools/conversion/document",
+      "/tools/conversion/lunar-calendar",
     ]) {
       expect(wrapper.find(`a[href="${href}"]`).exists()).toBe(true);
     }

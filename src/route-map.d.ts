@@ -157,6 +157,13 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/tools/conversion/lunar-calendar': RouteRecordInfo<
+      '/tools/conversion/lunar-calendar',
+      '/tools/conversion/lunar-calendar',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/tools/conversion/video': RouteRecordInfo<
       '/tools/conversion/video',
       '/tools/conversion/video',
@@ -435,6 +442,14 @@ declare module 'vue-router/auto-routes' {
     'src/pages/tools/conversion/image.vue': {
       routes:
         | '/tools/conversion/image'
+      views:
+        | never
+      pathParamNames:
+        | never
+    }
+    'src/pages/tools/conversion/lunar-calendar.vue': {
+      routes:
+        | '/tools/conversion/lunar-calendar'
       views:
         | never
       pathParamNames:

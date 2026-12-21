@@ -1,6 +1,7 @@
 import type { Component } from "vue";
 import {
   Activity,
+  CalendarDays,
   CodeXml,
   Disc3,
   FileBadge,
@@ -90,6 +91,12 @@ const conversionTools: ToolInfo[] = [
     label: "文档转换",
     description: "Markdown 与 DOCX 双向转换，pandoc-wasm 驱动",
     icon: FileCode,
+  },
+  {
+    to: "/tools/conversion/lunar-calendar",
+    label: "农历公历转换",
+    description: "公历与农历双向换算，自动处理闰月、大小月、干支生肖",
+    icon: CalendarDays,
   },
 ];
 
@@ -181,7 +188,7 @@ export const toolGroups: ToolGroup[] = [
   {
     to: "/tools/conversion",
     label: "转换",
-    description: "图片 / 视频 / 文档格式转换，WASM 引擎按需加载",
+    description: "图片 / 视频 / 文档格式转换与农历公历换算，WASM 引擎按需加载",
     icon: Repeat,
     items: conversionTools,
   },

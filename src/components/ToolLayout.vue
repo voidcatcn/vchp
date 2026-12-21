@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { RouterLink } from "vue-router";
+import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
 import { Wrench } from "@lucide/vue";
 import { toolGroups } from "@/lib/tools";
 import VoidPageShell from "@/components/void/VoidPageShell.vue";
@@ -30,6 +30,36 @@ const props = withDefaults(
 
 /** 当前工具所属分组；分组页之外默认无侧栏 */
 const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
+const route = useRoute();
+const mobileNav = ref<HTMLElement | null>(null);
+
+/** 移动端横向工具条较窄时，把当前工具滚到可见区域中央。 */
+function revealActiveMobileTool() {
+  const nav = mobileNav.value;
+  const active = nav?.querySelector<HTMLElement>(
+    ".tool-mobile-nav__item.router-link-active",
+  );
+  if (!nav || !active) return;
+
+  const navRect = nav.getBoundingClientRect();
+  const activeRect = active.getBoundingClientRect();
+  if (activeRect.left >= navRect.left && activeRect.right <= navRect.right) return;
+
+  const activeCenter =
+    activeRect.left - navRect.left + nav.scrollLeft + activeRect.width / 2;
+  nav.scrollLeft = Math.max(0, activeCenter - nav.clientWidth / 2);
+}
+
+onMounted(() => {
+  void nextTick(revealActiveMobileTool);
+});
+
+watch(
+  () => route.fullPath,
+  () => {
+    void nextTick(revealActiveMobileTool);
+  },
+);
 </script>
 
 <template>
@@ -69,6 +99,7 @@ const group = computed(() => toolGroups.find((g) => g.to === props.backTo));
         <!-- 移动端：横向工具切换 -->
         <nav
           v-if="group"
+          ref="mobileNav"
           class="tool-mobile-nav flex w-full gap-1.5 overflow-x-auto pb-1 lg:hidden"
           aria-label="当前分组工具"
         >
