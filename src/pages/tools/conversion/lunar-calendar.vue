@@ -1,21 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import { ArrowLeftRight, CalendarDays } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
 import VoidSegmented from "@/components/VoidSegmented.vue";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import CopyButton from "@/components/CopyButton.vue";
 import VoidDatePicker from "@/components/VoidDatePicker.vue";
+import VoidLunarDatePicker from "@/components/VoidLunarDatePicker.vue";
 import {
   getLeapMonth,
   getLunarMonthDays,
-  LUNAR_DAY_NAMES,
   LUNAR_MAX_YEAR,
   LUNAR_MIN_YEAR,
-  LUNAR_MONTH_NAMES,
   lunarToSolar,
   parseSolarDateKey,
   SOLAR_MAX_KEY,
@@ -34,6 +31,7 @@ useSeo({
 });
 
 type Direction = "solar-to-lunar" | "lunar-to-solar";
+type LunarValue = Pick<LunarDateInfo, "year" | "month" | "day" | "isLeap">;
 
 const FALLBACK_SOLAR_KEY = "2026-02-17";
 
@@ -61,38 +59,11 @@ const initialConversion =
 
 const direction = ref<Direction>("solar-to-lunar");
 const solarValue = ref(initialConversion.solar.dateKey);
-const lunarYear = ref<number | null>(initialConversion.lunar.year);
-const lunarMonth = ref(initialConversion.lunar.month);
-const lunarDay = ref(initialConversion.lunar.day);
-const lunarIsLeap = ref(initialConversion.lunar.isLeap);
-
-const monthOptions = Array.from({ length: 12 }, (_, index) => ({
-  value: index + 1,
-  label: LUNAR_MONTH_NAMES[index + 1],
-}));
-
-const canUseLeap = computed(() => {
-  if (lunarYear.value === null || !Number.isInteger(lunarYear.value)) return false;
-  return getLeapMonth(lunarYear.value) === lunarMonth.value;
-});
-
-const selectedMonthDays = computed(() => {
-  if (lunarYear.value === null || !Number.isInteger(lunarYear.value)) return 29;
-  return getLunarMonthDays(lunarYear.value, lunarMonth.value, lunarIsLeap.value) || 29;
-});
-
-const dayOptions = computed(() =>
-  Array.from({ length: selectedMonthDays.value }, (_, index) => ({
-    value: index + 1,
-    label: LUNAR_DAY_NAMES[index + 1],
-  })),
-);
-
-watch([lunarYear, lunarMonth, lunarIsLeap], () => {
-  if (!canUseLeap.value && lunarIsLeap.value) lunarIsLeap.value = false;
-  if (lunarDay.value > selectedMonthDays.value) {
-    lunarDay.value = selectedMonthDays.value;
-  }
+const lunarValue = ref<LunarValue>({
+  year: initialConversion.lunar.year,
+  month: initialConversion.lunar.month,
+  day: initialConversion.lunar.day,
+  isLeap: initialConversion.lunar.isLeap,
 });
 
 const conversion = computed<CalendarConversion | null>(() => {
@@ -100,13 +71,8 @@ const conversion = computed<CalendarConversion | null>(() => {
     const parsed = parseSolarDateKey(solarValue.value);
     return parsed ? solarToLunar(parsed.year, parsed.month, parsed.day) : null;
   }
-  if (lunarYear.value === null) return null;
-  return lunarToSolar(
-    lunarYear.value,
-    lunarMonth.value,
-    lunarDay.value,
-    lunarIsLeap.value,
-  );
+  const lunar = lunarValue.value;
+  return lunarToSolar(lunar.year, lunar.month, lunar.day, lunar.isLeap);
 });
 
 const validationMessage = computed(() => {
@@ -118,16 +84,21 @@ const validationMessage = computed(() => {
     return "";
   }
 
+  const lunar = lunarValue.value;
   if (
-    lunarYear.value === null ||
-    !Number.isInteger(lunarYear.value) ||
-    lunarYear.value < LUNAR_MIN_YEAR ||
-    lunarYear.value > LUNAR_MAX_YEAR
+    !Number.isInteger(lunar.year) ||
+    lunar.year < LUNAR_MIN_YEAR ||
+    lunar.year > LUNAR_MAX_YEAR
   ) {
     return `农历年份支持 ${LUNAR_MIN_YEAR}–${LUNAR_MAX_YEAR}`;
   }
-  if (lunarIsLeap.value && !canUseLeap.value) return "所选年份没有这个闰月";
-  if (!conversion.value) return `该农历月仅有 ${selectedMonthDays.value} 天`;
+  if (lunar.isLeap && getLeapMonth(lunar.year) !== lunar.month) {
+    return "所选年份没有这个闰月";
+  }
+  if (!conversion.value) {
+    const monthDays = getLunarMonthDays(lunar.year, lunar.month, lunar.isLeap) || 29;
+    return `该农历月仅有 ${monthDays} 天`;
+  }
   return "";
 });
 
@@ -141,10 +112,12 @@ const resultText = computed(() => {
 });
 
 function syncLunar(lunar: LunarDateInfo) {
-  lunarYear.value = lunar.year;
-  lunarMonth.value = lunar.month;
-  lunarDay.value = lunar.day;
-  lunarIsLeap.value = lunar.isLeap;
+  lunarValue.value = {
+    year: lunar.year,
+    month: lunar.month,
+    day: lunar.day,
+    isLeap: lunar.isLeap,
+  };
 }
 
 function setDirection(next: Direction) {
@@ -207,102 +180,50 @@ function useToday() {
           </h2>
         </div>
 
-        <template v-if="direction === 'solar-to-lunar'">
-          <div class="flex flex-col gap-1.5">
-            <label for="lunar-solar-date" class="text-xs text-muted-foreground">
-              公历日期
-            </label>
-            <div class="flex items-center gap-2">
-              <VoidDatePicker
-                id="lunar-solar-date"
-                v-model="solarValue"
-                :min="SOLAR_MIN_KEY"
-                :max="SOLAR_MAX_KEY"
-                label="公历日期"
-                class="min-w-0 flex-1"
-              />
-              <Button
-                type="button"
-                variant="outline"
-                class="calendar-control h-10 shrink-0 px-3"
-                @click="useToday"
-              >
-                <CalendarDays class="size-3.5" />
-                今天
-              </Button>
-            </div>
+        <div class="flex flex-col gap-1.5">
+          <label
+            :for="direction === 'solar-to-lunar' ? 'lunar-solar-date' : 'lunar-date'"
+            class="text-xs text-muted-foreground"
+          >
+            {{ direction === "solar-to-lunar" ? "公历日期" : "农历日期" }}
+          </label>
+          <div class="flex items-center gap-2">
+            <VoidDatePicker
+              v-if="direction === 'solar-to-lunar'"
+              id="lunar-solar-date"
+              v-model="solarValue"
+              :min="SOLAR_MIN_KEY"
+              :max="SOLAR_MAX_KEY"
+              label="公历日期"
+              class="min-w-0 flex-1"
+            />
+            <VoidLunarDatePicker
+              v-else
+              id="lunar-date"
+              v-model="lunarValue"
+              :min-year="LUNAR_MIN_YEAR"
+              :max-year="LUNAR_MAX_YEAR"
+              label="农历日期"
+              class="min-w-0 flex-1"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              class="calendar-control h-10 shrink-0 px-3"
+              @click="useToday"
+            >
+              <CalendarDays class="size-3.5" />
+              今天
+            </Button>
           </div>
-          <p class="text-xs text-muted-foreground">
-            支持 1900-01-31 至 2101-01-28，日期按公历自然日换算。
-          </p>
-        </template>
-
-        <template v-else>
-          <div class="grid gap-3 sm:grid-cols-[1.1fr_1fr_1fr]">
-            <label class="flex flex-col gap-1.5">
-              <span class="text-xs text-muted-foreground">农历年份</span>
-              <Input
-                v-model.number="lunarYear"
-                type="number"
-                :min="LUNAR_MIN_YEAR"
-                :max="LUNAR_MAX_YEAR"
-                step="1"
-                inputmode="numeric"
-                aria-label="农历年份"
-                class="calendar-field h-10 w-full"
-              />
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-xs text-muted-foreground">月份</span>
-              <select
-                v-model.number="lunarMonth"
-                class="calendar-select"
-                aria-label="农历月份"
-              >
-                <option
-                  v-for="option in monthOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </select>
-            </label>
-            <label class="flex flex-col gap-1.5">
-              <span class="text-xs text-muted-foreground">日期</span>
-              <select
-                v-model.number="lunarDay"
-                class="calendar-select"
-                aria-label="农历日期"
-              >
-                <option
-                  v-for="option in dayOptions"
-                  :key="option.value"
-                  :value="option.value"
-                >
-                  {{ option.label }}
-                </option>
-              </select>
-            </label>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <label class="flex min-h-7 cursor-pointer items-center gap-2 text-sm">
-              <Checkbox v-model="lunarIsLeap" :disabled="!canUseLeap" aria-label="闰月" />
-              <span :class="canUseLeap ? 'text-foreground' : 'text-muted-foreground'">
-                闰月
-              </span>
-              <span class="text-xs text-muted-foreground">
-                {{
-                  canUseLeap ? `本年闰${LUNAR_MONTH_NAMES[lunarMonth]}` : "所选月份无闰月"
-                }}
-              </span>
-            </label>
-            <span class="text-xs text-muted-foreground">
-              农历 {{ LUNAR_MIN_YEAR }}–{{ LUNAR_MAX_YEAR }} 年
-            </span>
-          </div>
-        </template>
+        </div>
+        <p class="text-xs text-muted-foreground">
+          {{
+            direction === "solar-to-lunar"
+              ? "支持 1900-01-31 至 2101-01-28，日期按公历自然日换算。"
+              : "支持 1900–2100 农历年，含闰月与大小月。"
+          }}
+        </p>
       </section>
 
       <Alert v-if="validationMessage" variant="destructive">
@@ -363,34 +284,6 @@ function useToday() {
 </template>
 
 <style scoped>
-.calendar-field,
-.calendar-select {
-  width: 100%;
-  height: 2.5rem;
-  border: 1px solid var(--input);
-  border-radius: 0.5rem;
-  background: transparent;
-  color: var(--foreground);
-  font: inherit;
-  font-size: 0.875rem;
-  outline: none;
-  box-shadow: none;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
-}
-
-.calendar-select {
-  padding: 0 0.75rem;
-}
-
-.calendar-field:focus-visible,
-.calendar-select:focus-visible {
-  outline: none;
-  border-color: var(--ring);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 32%, transparent);
-}
-
 .calendar-control:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 32%, transparent);

@@ -20,6 +20,7 @@ import VideoPage from "@/pages/tools/conversion/video.vue";
 import DocumentPage from "@/pages/tools/conversion/document.vue";
 import LunarCalendarPage from "@/pages/tools/conversion/lunar-calendar.vue";
 import VoidDatePicker from "@/components/VoidDatePicker.vue";
+import VoidLunarDatePicker from "@/components/VoidLunarDatePicker.vue";
 import { Select } from "@/components/ui/select";
 import { symmetricEncrypt } from "@/lib/crypto/symmetric";
 import { encryptWithPublicKey, generateKeyPairText } from "@/lib/crypto/asymmetric";
@@ -533,13 +534,22 @@ describe("转换工具页", () => {
     await nextTick();
     await flushPromises();
 
-    expect(
-      (wrapper.find('input[aria-label="农历年份"]').element as HTMLInputElement).value,
-    ).toBe("2020");
-    expect(wrapper.find('button[aria-label="闰月"]').attributes("aria-checked")).toBe(
-      "true",
+    const lunarPicker = wrapper.findComponent(VoidLunarDatePicker);
+    expect(lunarPicker.exists()).toBe(true);
+    expect(wrapper.find('button[aria-label="农历日期"]').text()).toContain(
+      "2020年 闰四月初一",
     );
     expect(normalizedText()).toContain("2020年5月23日");
+
+    lunarPicker.vm.$emit("update:modelValue", {
+      year: 2023,
+      month: 2,
+      day: 1,
+      isLeap: true,
+    });
+    await nextTick();
+    await flushPromises();
+    expect(normalizedText()).toContain("2023年3月22日");
   });
 
   it("文档转换：Markdown → DOCX 时 WASM 引擎不可用给出提示", async () => {

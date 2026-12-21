@@ -302,19 +302,17 @@ test.describe("转换工具页", () => {
     await page.keyboard.press("Escape");
 
     await page.getByRole("radio", { name: "农历 → 公历" }).click();
-    await expect(page.getByLabel("农历年份")).toHaveValue("2020");
-    await expect(page.getByRole("checkbox", { name: "闰月" })).toHaveAttribute(
-      "aria-checked",
-      "true",
+    await expect(page.getByRole("button", { name: "农历日期" })).toContainText(
+      "2020年 闰四月初一",
     );
     await expect(page.locator(".calendar-result__side--solar")).toContainText(
       "2020年5月23日",
     );
 
-    await page.getByLabel("农历年份").fill("2023");
-    await page.getByLabel("农历月份").selectOption("2");
-    await page.getByRole("checkbox", { name: "闰月" }).click();
-    await page.getByLabel("农历日期").selectOption("1");
+    await page.getByRole("button", { name: "农历日期" }).click();
+    await page.getByLabel("选择农历年份").selectOption("2023");
+    await page.getByLabel("选择农历月份").selectOption("2-leap");
+    await page.getByRole("button", { name: /^农历2023年闰二月初一/ }).click();
     await expect(page.locator(".calendar-result__side--solar")).toContainText(
       "2023年3月22日",
     );
