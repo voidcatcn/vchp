@@ -16,7 +16,7 @@ import { contactData } from "./vite-plugin-contact-data.ts";
 import { banners } from "./vite-plugin-banners.ts";
 import { integrations } from "./vite-plugin-integrations.ts";
 import { generateRssFeed } from "./vite-plugin-rss.ts";
-import { defineConfig, type Plugin } from "vitest/config";
+import { defineConfig } from "vitest/config";
 
 /**
  * 读取当前构建对应的 git 提交 ID（短哈希）。
@@ -29,40 +29,6 @@ function getGitCommitId(): string {
   } catch {
     return "unknown";
   }
-}
-/**
- * 把 entry 入口的同步 CSS 内联到 HTML <style>，从关键路径移除额外网络请求。
- * 适用范围：HTML 中以 <link rel="stylesheet" href="/assets/xxx.css"> 形式引用的
- * 同步 CSS（即 entry CSS）。异步 chunk 的 CSS 由其 JS 动态加载，仍走外链。
- */
-function inlineEntryCss(): Plugin {
-  return {
-    name: "inline-entry-css",
-    enforce: "post",
-    apply: "build",
-    transformIndexHtml: {
-      order: "post",
-      handler(html, ctx) {
-        if (!ctx.bundle) return html;
-        const linkRe = /<link\s+[^>]*rel=["']stylesheet["'][^>]*?>/g;
-        return html.replace(linkRe, (tag) => {
-          const hrefMatch = tag.match(/href=["']([^"']+)["']/);
-          if (!hrefMatch) return tag;
-          // HTML 里是 /assets/xxx.css，bundle key 是 assets/xxx.css
-          const href = hrefMatch[1].replace(/^\//, "");
-          for (const [name, asset] of Object.entries(ctx.bundle)) {
-            if (asset.type === "asset" && name === href && name.endsWith(".css")) {
-              const css = String(asset.source);
-              // 已内联 → 从 bundle 移除，避免重复资源
-              delete ctx.bundle[name];
-              return `<style>${css}</style>`;
-            }
-          }
-          return tag;
-        });
-      },
-    },
-  };
 }
 
 export default defineConfig({
@@ -80,8 +46,8 @@ export default defineConfig({
     }),
     vue(),
     tailwindcss(),
-    // 内联 entry CSS 到 HTML（必须早于 htmlMinifier，避免被它二次压缩耗 CPU）
-    inlineEntryCss(),
+    // 保持 Vite 默认的入口 CSS 外链：懒加载 chunk 的预加载清单会复用同一资源。
+    // 若只内联并删除 CSS 文件，动态导入会在严格 MIME 检查的部署环境中失败。
     htmlMinifier({
       collapseWhitespace: true,
       removeComments: true,

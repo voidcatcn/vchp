@@ -128,6 +128,16 @@ describe("wrangler pages dev 本地模拟部署", () => {
     expect(res.body.length).toBeGreaterThan(0);
   });
 
+  it("入口 CSS 资源可访问且返回 text/css", async () => {
+    const assets = readdirSync(resolve(DIST, "assets"));
+    const cssFile = assets.find((f) => /^index\.[A-Za-z0-9_-]+\.css$/.test(f));
+    expect(cssFile).toBeTruthy();
+    const res = await httpGet(`/assets/${cssFile}`);
+    expect(res.status).toBe(200);
+    expect(String(res.headers["content-type"])).toMatch(/text\/css/);
+    expect(res.body.length).toBeGreaterThan(0);
+  });
+
   it("_headers 自定义头被应用：/assets/* 应带 immutable", async () => {
     const assets = readdirSync(resolve(DIST, "assets"));
     const jsFile = assets.find((f) => /^index\.[A-Za-z0-9_-]+\.js$/.test(f))!;

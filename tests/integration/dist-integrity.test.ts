@@ -48,6 +48,23 @@ describe("dist/ 构建产物完整性", () => {
     expect(html).toContain(`/assets/${jsFile}`);
   });
 
+  it("JS 预加载清单引用的 assets 文件均存在", () => {
+    const assets = listDir(ASSETS);
+    const missing: string[] = [];
+
+    for (const file of assets.filter((name) => name.endsWith(".js"))) {
+      const content = readFileSync(resolve(ASSETS, file), "utf8");
+      for (const match of content.matchAll(/assets\/[A-Za-z0-9_.-]+/g)) {
+        const assetName = match[0].slice("assets/".length);
+        if (!assets.includes(assetName)) {
+          missing.push(`${file} -> ${match[0]}`);
+        }
+      }
+    }
+
+    expect(missing).toEqual([]);
+  });
+
   it("hashed 资源都有兄弟 .br 或 .gz 预压缩副本", () => {
     const assets = listDir(ASSETS);
     // 排除预压缩副本本身与已压缩格式（vite.config.ts 的 compression.exclude），
