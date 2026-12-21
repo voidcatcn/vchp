@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import CopyButton from "@/components/CopyButton.vue";
+import VoidDatePicker from "@/components/VoidDatePicker.vue";
 import {
   getLeapMonth,
   getLunarMonthDays,
@@ -212,14 +213,13 @@ function useToday() {
               公历日期
             </label>
             <div class="flex items-center gap-2">
-              <Input
+              <VoidDatePicker
                 id="lunar-solar-date"
                 v-model="solarValue"
-                type="date"
                 :min="SOLAR_MIN_KEY"
                 :max="SOLAR_MAX_KEY"
-                aria-label="公历日期"
-                class="calendar-field h-10 min-w-0 flex-1"
+                label="公历日期"
+                class="min-w-0 flex-1"
               />
               <Button
                 type="button"

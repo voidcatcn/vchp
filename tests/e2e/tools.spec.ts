@@ -282,10 +282,24 @@ test.describe("转换工具页", () => {
       expect(navState!.right).toBeLessThanOrEqual(navState!.navRight + 1);
     }
 
-    await page.getByLabel("公历日期").fill("2020-05-23");
+    await page.getByRole("button", { name: "公历日期" }).click();
+    await page.getByLabel("选择年份").selectOption("2020");
+    await page.getByLabel("选择月份").selectOption("5");
+    await page.getByRole("button", { name: "2020年5月23日 星期六", exact: true }).click();
     const lunarSide = page.locator(".calendar-result__side--lunar");
     await expect(lunarSide).toContainText("庚子年");
     await expect(lunarSide).toContainText("闰四月初一");
+
+    await page.getByRole("button", { name: "公历日期" }).click();
+    await page.getByLabel("选择年份").selectOption("1900");
+    await page.getByLabel("选择月份").selectOption("1");
+    await expect(
+      page.getByRole("button", { name: "1900年1月30日 星期二", exact: true }),
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "1900年1月31日 星期三", exact: true }),
+    ).toBeEnabled();
+    await page.keyboard.press("Escape");
 
     await page.getByRole("radio", { name: "农历 → 公历" }).click();
     await expect(page.getByLabel("农历年份")).toHaveValue("2020");

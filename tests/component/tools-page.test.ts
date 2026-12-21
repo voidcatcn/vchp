@@ -19,6 +19,7 @@ import ImagePage from "@/pages/tools/conversion/image.vue";
 import VideoPage from "@/pages/tools/conversion/video.vue";
 import DocumentPage from "@/pages/tools/conversion/document.vue";
 import LunarCalendarPage from "@/pages/tools/conversion/lunar-calendar.vue";
+import VoidDatePicker from "@/components/VoidDatePicker.vue";
 import { Select } from "@/components/ui/select";
 import { symmetricEncrypt } from "@/lib/crypto/symmetric";
 import { encryptWithPublicKey, generateKeyPairText } from "@/lib/crypto/asymmetric";
@@ -517,9 +518,14 @@ describe("转换工具页", () => {
     const wrapper = await mountAt(LunarCalendarPage, "/tools/conversion/lunar-calendar");
     const normalizedText = () => wrapper.text().replace(/\s+/g, "");
 
-    await wrapper.find('input[aria-label="公历日期"]').setValue("2020-05-23");
+    const datePicker = wrapper.findComponent(VoidDatePicker);
+    expect(datePicker.exists()).toBe(true);
+    datePicker.vm.$emit("update:modelValue", "2020-05-23");
     await nextTick();
     await flushPromises();
+    expect(wrapper.find('button[aria-label="公历日期"]').text()).toContain(
+      "2020年5月23日",
+    );
     expect(normalizedText()).toContain("庚子年·闰四月初一");
 
     const directions = wrapper.findAll('button[role="radio"]');
