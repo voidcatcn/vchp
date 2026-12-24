@@ -189,7 +189,7 @@ overrides:
   postcss@<=8.5.22: 8.5.35
   sharp@<0.35.0: 0.35.6
   hono@<4.12.34: 5.0.3
-  '@hono/node-server@<2.0.10': 2.1.13
+  '@hono/node-server@<2.0.10': 2.2.0
   decode-uri-component@<=0.4.2: 0.5.1
   qs@>=6.14.2 <=6.15.3: 6.17.2
   undici@>=8.0.0 <8.12.2: 8.14.1
@@ -713,9 +713,9 @@ packages:
     peerDependencies:
       vue: '>=3.2.0'
 
-  '@hono/node-server@2.1.13':
-    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
-    engines: {node: '>=20'}
+  '@hono/node-server@2.2.0':
+    resolution: {integrity: sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
       hono: 5.0.3
 
@@ -4186,7 +4186,7 @@ snapshots:
       giscus: 1.6.0
       vue: 3.5.48(typescript@6.0.3)
 
-  '@hono/node-server@2.1.13(hono@5.0.3)':
+  '@hono/node-server@2.2.0(hono@5.0.3)':
     dependencies:
       hono: 5.0.3
 
@@ -4383,7 +4383,7 @@ snapshots:
 
   '@modelcontextprotocol/sdk@1.32.2(supports-color@10.2.2)(zod@4.6.7)':
     dependencies:
-      '@hono/node-server': 2.1.13(hono@5.0.3)
+      '@hono/node-server': 2.2.0(hono@5.0.3)
       ajv: 8.20.0
       ajv-formats: 3.0.1
       content-type: 1.0.5
