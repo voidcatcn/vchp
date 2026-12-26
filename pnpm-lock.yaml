@@ -200,7 +200,7 @@ overrides:
   postcss-selector-parser@<7.1.6: 7.2.1
   '@modelcontextprotocol/sdk@>=1.12.0 <1.32.0': 1.32.3
   body-parser@>=2.0.0 <2.4.0: 2.4.0
-  glob@<=14.0.5: 15.0.14
+  glob@<=14.0.5: 15.0.15
   cross-spawn@>=7.0.0 <7.1.1: 8.0.0
   ws@>=8.0.0 <8.23.0: 8.23.4
   dompurify@<3.5.0: 3.5.2
@@ -2421,8 +2421,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@15.0.14:
-    resolution: {integrity: sha512-JkjkvDiWnQ5FkEJrS8ttopgKak3MZMshiBVQBEEiisSdiw1bcE8rGmAz/WkfLXNU9XljJwpWyqvZQIlyg5YTgw==}
+  glob@15.0.15:
+    resolution: {integrity: sha512-pCsvw1D5SH+xXpdQlJvTeWpC7KaiRK0B5odOKqhtRa5UgOOWlsfdT62vjwNqALiNhRpsy9EY9WhlkTmdtE2lZg==}
     engines: {node: 20 || >=22}
 
   gonzales-pe@4.3.0:
@@ -2818,6 +2818,10 @@ packages:
     resolution: {integrity: sha512-WI2868MTC3bkfoY/6xWsokxhcQe6vELiVHGqdC2u2d1trdIbSk3+fX9gVBkY84RXBP1zVntpcqySanCH9LzhJA==}
     engines: {node: 20 || >=22}
 
+  minimatch@11.0.27:
+    resolution: {integrity: sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==}
+    engines: {node: 20 || >=22}
+
   minimist@1.2.8:
     resolution: {integrity: sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==}
 
@@ -2977,8 +2981,8 @@ packages:
     resolution: {integrity: sha512-haREypq7xkM7ErfgIyA0z+Bj4AGKlMSdlQE2jvJo6huWD1EdkKYV+G/T4nq0YEF2vgTT8kqMFKo1uHn950r4SQ==}
     engines: {node: '>=12'}
 
-  path-scurry@4.1.5:
-    resolution: {integrity: sha512-yVN2n74Tx+DidAeKDI3u4qjpzNdlbCKQOYZD9pXJ1AD2FiT/ND3t6Mgvh+bMob/wmJMvY3W2dxHHA39EYmx0NA==}
+  path-scurry@4.1.6:
+    resolution: {integrity: sha512-s/ShmLvkGuw2IJ86bTLN+/CdttmMGWtmRjpgeaWCgisossA+iAxvIGuwaQvmTjNap7GXDgoN6Dan+X9G7z8I1g==}
     engines: {node: 20 || >=22}
 
   path-to-regexp@6.3.0:
@@ -5767,10 +5771,10 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.14:
+  glob@15.0.15:
     dependencies:
-      minimatch: 11.0.26
-      path-scurry: 4.1.5
+      minimatch: 11.0.27
+      path-scurry: 4.1.6
 
   gonzales-pe@4.3.0:
     dependencies:
@@ -5920,7 +5924,7 @@ snapshots:
     dependencies:
       config-chain: 1.1.13
       editorconfig: 3.0.2
-      glob: 15.0.14
+      glob: 15.0.15
       js-cookie: 3.0.8
       nopt: 10.0.1
 
@@ -6139,6 +6143,11 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
 
+  minimatch@11.0.27:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.13
+      brace-expansion: 5.1.6
+
   minimist@1.2.8: {}
 
   monaco-editor@0.58.0:
@@ -6296,7 +6305,7 @@ snapshots:
 
   path-key@4.0.0: {}
 
-  path-scurry@4.1.5: {}
+  path-scurry@4.1.6: {}
 
   path-to-regexp@6.3.0: {}
 
@@ -6784,7 +6793,7 @@ snapshots:
     dependencies:
       css: 3.0.0
       debug: 4.4.3(supports-color@10.2.2)
-      glob: 15.0.14
+      glob: 15.0.15
       safer-buffer: 2.1.2
       sax: 1.2.4
       source-map: 0.7.6
@@ -7088,7 +7097,7 @@ snapshots:
       commander: 14.0.3
       deep-diff: 1.0.2
       fs-extra: 11.4.1
-      glob: 15.0.14
+      glob: 15.0.15
       lodash-es: 4.18.1
       magic-string: 0.30.21
       micromatch: 4.0.8
