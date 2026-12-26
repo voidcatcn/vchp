@@ -11,7 +11,7 @@
     "typecheck": "vue-tsc -b",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
-    "test:coverage": "vitest run tests/unit --coverage",
+    "test:coverage": "vitest run tests/unit tests/component --coverage",
     "test:component": "vitest run tests/component",
     "test:build": "vitest run tests/integration",
     "test:e2e": "playwright test",

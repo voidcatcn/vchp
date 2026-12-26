@@ -44,3 +44,4 @@ jobs:
             -Dsonar.organization=voidcatcn
             -Dsonar.projectKey=voidcatcn_vchp
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.coverage.exclusions=vite.config.ts
