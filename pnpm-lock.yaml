@@ -274,7 +274,7 @@ importers:
         version: 1.2.0
       reka-ui:
         specifier: ^2.9.10
-        version: 2.13.0(vue@3.5.48(typescript@6.0.3))
+        version: 2.13.1(vue@3.5.48(typescript@6.0.3))
       shadcn-vue:
         specifier: ^2.7.4
         version: 2.9.0(@vue/language-core@3.4.5)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -3139,8 +3139,8 @@ packages:
   regex@6.1.0:
     resolution: {integrity: sha512-6VwtthbV4o/7+OaAF9I5L5V3llLEsoPyq9P1JVXkedTP33c7MfCG0/5NOPcSJn0TzXcG9YUrR0gQSWioew3LDg==}
 
-  reka-ui@2.13.0:
-    resolution: {integrity: sha512-yPprSFgfhdLAtqjvETeYCiJh5G9xIHDhGXX/FaRbxvhsHyh9j+tltBJ4xb3BT/M1q2ToYFk5T6RDac2H8nNVcA==}
+  reka-ui@2.13.1:
+    resolution: {integrity: sha512-jxo7iKQEtTOEkEubRCZBD/Zq/gXbkyJ7ttZPKeVc5fpCYoSWfcbvvmuHz0nogrCHwKgH6XDvF5nEleioXh8XCw==}
     peerDependencies:
       '@nuxt/kit': '>=3.0.0'
       '@nuxt/schema': '>=3.0.0'
@@ -6444,7 +6444,7 @@ snapshots:
     dependencies:
       regex-utilities: 2.3.0
 
-  reka-ui@2.13.0(vue@3.5.48(typescript@5.9.3)):
+  reka-ui@2.13.1(vue@3.5.48(typescript@5.9.3)):
     dependencies:
       '@floating-ui/vue': 2.0.1(vue@3.5.48(typescript@5.9.3))
       '@internationalized/date': 3.12.4
@@ -6457,7 +6457,7 @@ snapshots:
       ohash: 2.0.12
       vue: 3.5.48(typescript@5.9.3)
 
-  reka-ui@2.13.0(vue@3.5.48(typescript@6.0.3)):
+  reka-ui@2.13.1(vue@3.5.48(typescript@6.0.3)):
     dependencies:
       '@floating-ui/vue': 2.0.1(vue@3.5.48(typescript@6.0.3))
       '@internationalized/date': 3.12.4
@@ -6604,7 +6604,7 @@ snapshots:
       postcss-selector-parser: 7.1.7
       prettier: 3.10.3
       prompts: 2.4.2
-      reka-ui: 2.13.0(vue@3.5.48(typescript@5.9.3))
+      reka-ui: 2.13.1(vue@3.5.48(typescript@5.9.3))
       rolldown: 1.2.15
       semver: 7.8.5
       stringify-object: 7.0.0
