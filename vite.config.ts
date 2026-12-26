@@ -181,5 +181,12 @@ export default defineConfig({
     setupFiles: ["./tests/setup.ts"],
     css: false,
     clearMocks: true,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      reportsDirectory: "coverage",
+      include: ["src/**/*.{ts,vue}"],
+      exclude: ["src/**/*.d.ts", "src/generated/**", "src/route-map.d.ts"],
+    },
   },
 });

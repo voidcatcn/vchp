@@ -87,6 +87,73 @@ describe("应用紧急更新检测", () => {
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
+  it("网络失败或存储异常时静默降级且不阻断刷新", async () => {
+    const failedFetcher = vi.fn(async () => {
+      throw new Error("offline");
+    }) as unknown as typeof fetch;
+    await expect(fetchRemoteVersion(failedFetcher)).resolves.toBeNull();
+
+    const failingStorage = {
+      getItem: () => {
+        throw new Error("storage blocked");
+      },
+      setItem: () => {
+        throw new Error("storage blocked");
+      },
+    } as unknown as Storage;
+    const reload = vi.fn();
+    const cacheStorage = {
+      keys: async () => {
+        throw new Error("cache blocked");
+      },
+      delete: vi.fn(async () => true),
+    } as unknown as CacheStorage;
+    const fetcher = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ version: "new-version" }),
+    })) as unknown as typeof fetch;
+
+    const monitor = useAppUpdate({
+      currentVersion: "old-version",
+      fetcher,
+      cacheStorage,
+      reload,
+      storage: failingStorage,
+    });
+
+    await expect(monitor.checkForUpdate()).resolves.toBeUndefined();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("启动后监听可见性与焦点，停止后移除监听", async () => {
+    const fetcher = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ version: "same-version" }),
+    })) as unknown as typeof fetch;
+    const reload = vi.fn();
+    const monitor = useAppUpdate({
+      currentVersion: "same-version",
+      fetcher,
+      reload,
+      storage: createStorage(),
+    });
+
+    monitor.start();
+    monitor.start();
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("focus"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    monitor.stop();
+    const callsAfterStop = fetcher.mock.calls.length;
+    document.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("focus"));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(fetcher.mock.calls.length).toBe(callsAfterStop);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
   it("版本一致时不清理缓存也不刷新", async () => {
     const reload = vi.fn();
     const cacheStorage = {
