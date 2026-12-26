@@ -16,7 +16,7 @@ import { contactData } from "./vite-plugin-contact-data.ts";
 import { banners } from "./vite-plugin-banners.ts";
 import { integrations } from "./vite-plugin-integrations.ts";
 import { generateRssFeed } from "./vite-plugin-rss.ts";
-import { defineConfig } from "vitest/config";
+import { defineConfig, type Plugin } from "vitest/config";
 
 /**
  * 读取当前构建对应的 git 提交 ID（短哈希）。
@@ -31,8 +31,38 @@ function getGitCommitId(): string {
   }
 }
 
+const APP_COMMIT_ID = getGitCommitId();
+const APP_BUILD_VERSION =
+  APP_COMMIT_ID === "unknown" ? "dev" : APP_COMMIT_ID.replace(/[^A-Za-z0-9_-]/g, "");
+
+/**
+ * 生成运行时更新清单，并在开发服务器中提供同一端点。
+ * 页面通过 /version.json 判断远端是否已经切换到新的部署。
+ */
+function versionManifest(version: string): Plugin {
+  return {
+    name: "version-manifest",
+    configureServer(server) {
+      server.middlewares.use("/version.json", (_req, res) => {
+        res.statusCode = 200;
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.setHeader("Cache-Control", "no-store");
+        res.end(JSON.stringify({ version }));
+      });
+    },
+    generateBundle() {
+      this.emitFile({
+        type: "asset",
+        fileName: "version.json",
+        source: JSON.stringify({ version }),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   plugins: [
+    versionManifest(APP_BUILD_VERSION),
     linksData(),
     rankingsData(),
     siteConfig(),
@@ -80,8 +110,9 @@ export default defineConfig({
   ],
 
   define: {
-    // 构建时注入 git 提交 ID，about 页展示当前版本来源
-    __GIT_COMMIT_ID__: JSON.stringify(getGitCommitId()),
+    // 构建时注入 git 提交 ID 与当前部署版本
+    __GIT_COMMIT_ID__: JSON.stringify(APP_COMMIT_ID),
+    __APP_BUILD_VERSION__: JSON.stringify(APP_BUILD_VERSION),
   },
   resolve: {
     alias: {
@@ -124,9 +155,16 @@ export default defineConfig({
       output: {
         // 自动按真实动态 import 边界拆分：避免 lucide / reka / vendor 大分组
         // 把懒加载路由才需要的图标、OGL、Giscus 等模块提前塞入首屏。
-        entryFileNames: "assets/[name].[hash].js",
+        // 入口 JS/CSS 文件名额外带部署版本：每次发布都会产生新 URL，
+        // 避免旧版 immutable 缓存继续命中，也无需手动修改样式来触发哈希变化。
+        entryFileNames: `assets/[name].[hash].${APP_BUILD_VERSION}.js`,
         chunkFileNames: "assets/[name].[hash].js",
-        assetFileNames: "assets/[name].[hash].[ext]",
+        assetFileNames: (assetInfo) => {
+          const sourceName = assetInfo.names?.[0] ?? assetInfo.name ?? "";
+          return sourceName.endsWith(".css")
+            ? `assets/[name].[hash].${APP_BUILD_VERSION}[extname]`
+            : "assets/[name].[hash][extname]";
+        },
       },
     },
   },
@@ -143,5 +181,12 @@ export default defineConfig({
     setupFiles: ["./tests/setup.ts"],
     css: false,
     clearMocks: true,
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      reportsDirectory: "coverage",
+      include: ["src/**/*.{ts,vue}"],
+      exclude: ["src/**/*.d.ts", "src/generated/**", "src/route-map.d.ts"],
+    },
   },
 });

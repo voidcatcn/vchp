@@ -47,6 +47,11 @@ describe("生产 CSP", () => {
     expect(html).not.toContain('onload="this.rel');
   });
 
+  it("版本清单禁止缓存", () => {
+    expect(headers).toContain("/version.json");
+    expect(headers).toMatch(/\/version\.json\s+Cache-Control: no-store/);
+  });
+
   it("reflect-metadata 仅在证书解析时按需加载", () => {
     expect(html).not.toContain('src="%BASE_URL%reflect-metadata.js"');
   });
