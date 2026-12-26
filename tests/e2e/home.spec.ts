@@ -42,6 +42,13 @@ test("桌面端主框架铺满视口且不留旧版空白带", async ({ page, is
   test.skip(isMobile, "桌面端布局检查");
   await page.goto(BASE + "/");
 
+  // 节气日会插入横幅；首页主框架检查先关闭横幅，避免日期相关高度影响断言。
+  const closeSolarTerm = page.getByRole("button", { name: "关闭节气彩蛋" });
+  if (await closeSolarTerm.isVisible()) {
+    await closeSolarTerm.click();
+    await expect(closeSolarTerm).toBeHidden();
+  }
+
   const layout = await page.evaluate(() => {
     const app = document.querySelector("#app")!.getBoundingClientRect();
     const frame = document.querySelector(".site-frame")!.getBoundingClientRect();
