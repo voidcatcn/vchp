@@ -36,16 +36,45 @@ describe("dist/ 构建产物完整性", () => {
 
   it("dist/assets/ 至少存在一个 hashed JS 入口", () => {
     const assets = listDir(ASSETS);
-    const hashed = assets.filter((f) => /^index\.[A-Za-z0-9_-]+\.js$/.test(f));
+    const hashed = assets.filter((f) =>
+      /^index\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.js$/.test(f),
+    );
     expect(hashed.length).toBeGreaterThanOrEqual(1);
   });
 
   it("index.html 引用了 hashed JS 入口", () => {
     const html = readFileSync(resolve(DIST, "index.html"), "utf8");
     const assets = listDir(ASSETS);
-    const jsFile = assets.find((f) => /^index\.[A-Za-z0-9_-]+\.js$/.test(f));
+    const jsFile = assets.find((f) =>
+      /^index\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.js$/.test(f),
+    );
     expect(jsFile).toBeTruthy();
     expect(html).toContain(`/assets/${jsFile}`);
+  });
+
+  it("包含 version.json 且入口资源带部署版本", () => {
+    const versionFile = resolve(DIST, "version.json");
+    expect(existsSync(versionFile)).toBe(true);
+    const manifest = JSON.parse(readFileSync(versionFile, "utf8")) as {
+      version?: unknown;
+    };
+    expect(typeof manifest.version).toBe("string");
+    expect(String(manifest.version).length).toBeGreaterThan(0);
+
+    const assets = listDir(ASSETS);
+    const version = String(manifest.version);
+    expect(
+      assets.some(
+        (file) =>
+          /^index\.[A-Za-z0-9_-]+\./.test(file) && file.endsWith(`.${version}.js`),
+      ),
+    ).toBe(true);
+    expect(
+      assets.some(
+        (file) =>
+          /^index\.[A-Za-z0-9_-]+\./.test(file) && file.endsWith(`.${version}.css`),
+      ),
+    ).toBe(true);
   });
 
   it("JS 预加载清单引用的 assets 文件均存在", () => {

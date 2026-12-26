@@ -27,6 +27,7 @@ import { useBannerSettings } from "@/composables/useBannerSettings";
 import { useThemePreset } from "@/composables/useThemePreset";
 import { useSiteVersion } from "@/composables/useSiteVersion";
 import { useCookieConsent } from "@/composables/useCookieConsent";
+import { useAppUpdate } from "@/composables/useAppUpdate";
 import { siteConfig } from "virtual:site-config";
 import { isTestRuntime } from "@/lib/runtime";
 
@@ -73,6 +74,7 @@ const { version: siteVersion } = useSiteVersion();
 const isLegacy = computed(() => siteVersion.value === "legacy");
 const { isVisible: isBannerVisible, dismiss: dismissBanner } = useBannerSettings();
 const { open: cookieDialogOpen, needsPrompt: needsCookiePrompt } = useCookieConsent();
+const appUpdate = useAppUpdate();
 const nationalDayActive = isNationalDayActive();
 const laborDayActive = isLaborDayActive();
 const solarTerm = getActiveSolarTerm();
@@ -212,11 +214,13 @@ function scheduleEffects() {
 }
 
 onMounted(() => {
+  appUpdate.start();
   scheduleEffects();
   scheduleCookiePrompt();
 });
 
 onBeforeUnmount(() => {
+  appUpdate.stop();
   cancelScheduledEffects();
   cancelCookiePrompt();
 });

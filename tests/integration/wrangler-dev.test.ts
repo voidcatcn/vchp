@@ -122,15 +122,29 @@ describe("wrangler pages dev 本地模拟部署", () => {
 
   it("hashed JS 资源可访问", async () => {
     const assets = readdirSync(resolve(DIST, "assets"));
-    const jsFile = assets.find((f) => /^index\.[A-Za-z0-9_-]+\.js$/.test(f))!;
+    const jsFile = assets.find((f) =>
+      /^index\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.js$/.test(f),
+    )!;
     const res = await httpGet(`/assets/${jsFile}`);
     expect(res.status).toBe(200);
     expect(res.body.length).toBeGreaterThan(0);
   });
 
+  it("version.json 返回版本号且禁止缓存", async () => {
+    const res = await httpGet("/version.json");
+    expect(res.status).toBe(200);
+    expect(String(res.headers["content-type"])).toMatch(/application\/json/);
+    expect(String(res.headers["cache-control"])).toMatch(/no-store/);
+    const manifest = JSON.parse(res.body) as { version?: unknown };
+    expect(typeof manifest.version).toBe("string");
+    expect(String(manifest.version).length).toBeGreaterThan(0);
+  });
+
   it("入口 CSS 资源可访问且返回 text/css", async () => {
     const assets = readdirSync(resolve(DIST, "assets"));
-    const cssFile = assets.find((f) => /^index\.[A-Za-z0-9_-]+\.css$/.test(f));
+    const cssFile = assets.find((f) =>
+      /^index\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.css$/.test(f),
+    );
     expect(cssFile).toBeTruthy();
     const res = await httpGet(`/assets/${cssFile}`);
     expect(res.status).toBe(200);
@@ -140,7 +154,9 @@ describe("wrangler pages dev 本地模拟部署", () => {
 
   it("_headers 自定义头被应用：/assets/* 应带 immutable", async () => {
     const assets = readdirSync(resolve(DIST, "assets"));
-    const jsFile = assets.find((f) => /^index\.[A-Za-z0-9_-]+\.js$/.test(f))!;
+    const jsFile = assets.find((f) =>
+      /^index\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.js$/.test(f),
+    )!;
     const res = await httpGet(`/assets/${jsFile}`);
     const cc = res.headers["cache-control"];
     expect(cc, "缺少 cache-control 头").toBeTruthy();

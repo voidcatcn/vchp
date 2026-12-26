@@ -42,6 +42,10 @@
 /robots.txt
   Cache-Control: public, max-age=86400
 
+# ----- 版本清单禁止缓存，供客户端检测远端紧急更新 -----
+/version.json
+  Cache-Control: no-store
+
 # ----- HTML 入口不缓存，保证每次拿到最新 hash -----
 /
   Cache-Control: public, max-age=0, must-revalidate
