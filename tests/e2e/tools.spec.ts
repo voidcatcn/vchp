@@ -275,25 +275,45 @@ test.describe("转换工具页", () => {
     expect(gifPath).not.toBeNull();
     const gifBytes = Array.from(await readFile(gifPath!));
     const gifDecoded = await page.evaluate(async (bytes) => {
-      const blob = new Blob([new Uint8Array(bytes)], { type: "image/gif" });
-      const bitmap = await createImageBitmap(blob);
-      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-      const ctx = canvas.getContext("2d")!;
-      ctx.drawImage(bitmap, 0, 0);
-      const pixels = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
-      let opaque = true;
-      const colors = new Set<number>();
-      for (let index = 0; index < pixels.length; index += 4) {
-        if (pixels[index + 3] !== 255) opaque = false;
-        colors.add(
-          (pixels[index]! << 16) | (pixels[index + 1]! << 8) | pixels[index + 2]!,
-        );
+      const url = URL.createObjectURL(
+        new Blob([new Uint8Array(bytes)], { type: "image/gif" }),
+      );
+      try {
+        const image = new Image();
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error("GIF decode failed"));
+          image.src = url;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(image, 0, 0);
+        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let minAlpha = 255;
+        let nonOpaque = 0;
+        const colors = new Set<number>();
+        for (let index = 0; index < pixels.length; index += 4) {
+          const alpha = pixels[index + 3]!;
+          minAlpha = Math.min(minAlpha, alpha);
+          if (alpha !== 255) nonOpaque += 1;
+          colors.add(
+            (pixels[index]! << 16) | (pixels[index + 1]! << 8) | pixels[index + 2]!,
+          );
+        }
+        return {
+          width: canvas.width,
+          height: canvas.height,
+          minAlpha,
+          nonOpaque,
+          colorCount: colors.size,
+        };
+      } finally {
+        URL.revokeObjectURL(url);
       }
-      const size = { width: bitmap.width, height: bitmap.height };
-      bitmap.close();
-      return { ...size, opaque, colorCount: colors.size };
     }, gifBytes);
-    expect(gifDecoded).toMatchObject({ width: 64, height: 64, opaque: true });
+    expect(gifDecoded).toMatchObject({ width: 64, height: 64, nonOpaque: 0 });
     expect(gifDecoded.colorCount).toBeGreaterThan(10);
 
     await page.locator('[aria-label="输出格式"]').click();
@@ -331,6 +351,10 @@ test.describe("转换工具页", () => {
   });
   test("图片转换：动态 WebP 转动画 GIF 并保留帧时长", async ({ page }) => {
     await page.goto("/tools/conversion/image");
+    const hasImageDecoder = await page.evaluate(
+      () => typeof ImageDecoder !== "undefined",
+    );
+    test.skip(!hasImageDecoder, "当前浏览器不支持 ImageDecoder，无法逐帧检查动画 GIF");
     const animatedWebp =
       "UklGRrgAAABXRUJQVlA4WAoAAAASAAAABwAABwAAQU5JTQYAAAAAAAAAAABBTk1GKAAAAAEAAAEAAAMAAAMAAHgAAANWUDhMDwAAAC8DwAAQBxD9j5YHIqL/AQBBTk1GXAAAAAIAAAIAAAMAAAMAAOYAAABBTFBICgAAAAEH0PKICERE/wNWUDggMgAAANABAJ0BKgQABAABQCYloAJ0ugH4AAOwAP7pIh/7z5+58/c+f9Gf/5T98jj+Rx/8oEAA";
     await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
@@ -384,7 +408,9 @@ test.describe("转换工具页", () => {
         for (let index = 0; index < track.frameCount; index++) {
           const { image } = await decoder.decode({ frameIndex: index });
           try {
-            const canvas = new OffscreenCanvas(image.displayWidth, image.displayHeight);
+            const canvas = document.createElement("canvas");
+            canvas.width = image.displayWidth;
+            canvas.height = image.displayHeight;
             const ctx = canvas.getContext("2d")!;
             ctx.drawImage(image, 0, 0);
             const readPixel = (x: number, y: number) =>

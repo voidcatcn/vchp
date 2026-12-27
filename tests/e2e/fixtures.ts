@@ -10,7 +10,8 @@ import { test as base } from "@playwright/test";
  */
 export const test = base.extend({
   page: async ({ context }, use) => {
-    await context.route(/^(?!http:\/\/127\.0\.0\.1:4173)/, (route) => {
+    // 只拦截外部 HTTP(S)，保留 blob:/data: 等本地资源供图片解码。
+    await context.route(/^https?:\/\/(?!127\.0\.0\.1:4173(?:\/|$))/, (route) => {
       // 图片返回 1x1 透明占位：不触发 @error，避免依赖 img 的断言失效
       //（如友链封面）；其余资源返回空响应，脚本标签仍会出现在 DOM。
       if (route.request().resourceType() === "image") {
