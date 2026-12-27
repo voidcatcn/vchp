@@ -19,7 +19,7 @@ import { useSeo } from "@/composables/useSeo";
 useSeo({
   title: "图片转换",
   description:
-    "在线图片格式转换：PNG / JPEG / WebP / AVIF / GIF / SVG / BMP 互转，Canvas 原生 + WASM 双引擎，全平台可用。GIF 输出静态 256 色，SVG 输出内嵌 PNG 位图。",
+    "在线图片格式转换：PNG / JPEG / WebP / AVIF / GIF / SVG / BMP 互转，Canvas 原生 + WASM 双引擎，全平台可用。支持动态 WebP 逐帧转为动画 GIF，SVG 输出内嵌 PNG 位图。",
   path: "/tools/conversion/image",
 });
 
@@ -86,7 +86,7 @@ async function handleConvert() {
 <template>
   <ToolLayout
     title="图片转换"
-    description="PNG / JPEG / WebP / AVIF / GIF / SVG / BMP 互转，Canvas 原生 + WASM 双引擎，全平台可用喵～"
+    description="PNG / JPEG / WebP / AVIF / GIF / SVG / BMP 互转，支持动态 WebP 转动画 GIF喵～"
     back-to="/tools/conversion"
     back-label="返回转换工具"
   >
@@ -102,7 +102,7 @@ async function handleConvert() {
         <ToolFileInput
           v-model="file"
           accept="image/*"
-          hint="图片在本机转换，不会上传；支持 PNG / JPEG / WebP / AVIF / GIF / SVG / BMP；GIF 取首帧，SVG 输出内嵌 PNG 位图"
+          hint="图片在本机转换，不会上传；支持 PNG / JPEG / WebP / AVIF / GIF / SVG / BMP；GIF 输入取首帧，动态 WebP 转 GIF 保留帧动画，SVG 输出内嵌 PNG 位图"
         />
         <img
           v-if="previewUrl"

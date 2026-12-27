@@ -1,9 +1,12 @@
+import { encodeGif } from "./gif";
+import { convertAnimatedWebpToGif } from "./webp-animation";
+
 /**
  * 图片格式转换（Canvas 原生 + @jsquash WASM 兜底）。
  *
  * 支持 PNG / JPEG / WebP / AVIF / GIF / SVG / BMP 互相转换；有损格式提供质量参数。
- * GIF 输出为静态 256 色（透明区保留），SVG 输出为内嵌 PNG 位图，SVG 输入会先按
- * 文件尺寸/viewBox 栅格化。全部在本地完成，数据不离开当前设备。
+ * GIF 输出为 256 色（透明区保留）；动态 WebP 转 GIF 会逐帧合成并保留帧时长。
+ * SVG 输出为内嵌 PNG 位图，SVG 输入会先按文件尺寸/viewBox 栅格化。全部在本地完成。
  *
  * 导出策略（修复部分浏览器 toBlob 静默回退 PNG 的问题）：
  * 1. 优先 Canvas 原生 toBlob —— 快，且 png/jpeg 全平台可用；
@@ -11,7 +14,7 @@
  *    格式会静默回退 PNG，产物名不副实；
  * 3. 原生失败或类型不符时回退 @jsquash WASM 编码器（动态 import，
  *    仅在需要时下载对应 codec chunk，不增加首屏体积）；
- * 4. GIF 使用内置静态 GIF89a + LZW 编码器；BMP 使用内置 24 位 BMP 编码器；
+ * 4. GIF 使用内置 GIF89a + LZW 编码器；BMP 使用内置 24 位 BMP 编码器；
  *    SVG 使用内嵌 PNG 位图的 SVG 包装器（不做矢量描摹）。
  */
 export interface ImageFormat {
@@ -49,7 +52,7 @@ export const imageFormats: ImageFormat[] = [
     mime: "image/gif",
     ext: "gif",
     lossy: false,
-    note: "静态 256 色",
+    note: "动态 WebP 保留动画",
   },
   {
     id: "svg",
@@ -111,161 +114,6 @@ export function encodeBmp(imageData: ImageData): Blob {
     offset = rowStart + rowSize;
   }
   return new Blob([buffer], { type: "image/bmp" });
-}
-
-const GIF_COLOR_LEVELS = [0, 51, 102, 153, 204, 255] as const;
-const GIF_TRANSPARENT_INDEX = 255;
-const GIF_BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5] as const;
-
-function writeGifSubBlocks(data: Uint8Array): Uint8Array {
-  const blockCount = Math.ceil(data.length / 255);
-  const blocks = new Uint8Array(data.length + blockCount + 1);
-  let cursor = 0;
-  for (let offset = 0; offset < data.length; offset += 255) {
-    const chunk = data.subarray(offset, offset + 255);
-    blocks[cursor++] = chunk.length;
-    blocks.set(chunk, cursor);
-    cursor += chunk.length;
-  }
-  blocks[cursor] = 0;
-  return blocks.subarray(0, cursor + 1);
-}
-
-function encodeGifLzw(indices: Uint8Array, minCodeSize: number): Uint8Array {
-  const clearCode = 1 << minCodeSize;
-  const endCode = clearCode + 1;
-  let nextCode = endCode + 1;
-  let codeSize = minCodeSize + 1;
-  let bitBuffer = 0;
-  let bitCount = 0;
-  const output: number[] = [];
-  let dictionary = new Map<number, number>();
-
-  const emit = (code: number) => {
-    bitBuffer |= code << bitCount;
-    bitCount += codeSize;
-    while (bitCount >= 8) {
-      output.push(bitBuffer & 0xff);
-      bitBuffer >>= 8;
-      bitCount -= 8;
-    }
-  };
-  // 编码器码表比解码器领先一项：先按旧位宽输出，再在下一项前升位。
-  const advanceCodeSize = () => {
-    if (nextCode >= 1 << codeSize && codeSize < 12) codeSize += 1;
-  };
-
-  emit(clearCode);
-  let current = indices[0] ?? 0;
-  for (let i = 1; i < indices.length; i++) {
-    const next = indices[i]!;
-    const key = current * 256 + next;
-    const found = dictionary.get(key);
-    if (found !== undefined) {
-      current = found;
-      continue;
-    }
-
-    emit(current);
-    advanceCodeSize();
-    if (nextCode < 4096) {
-      dictionary.set(key, nextCode++);
-    } else {
-      emit(clearCode);
-      dictionary = new Map();
-      nextCode = endCode + 1;
-      codeSize = minCodeSize + 1;
-    }
-    current = next;
-  }
-  emit(current);
-  advanceCodeSize();
-  emit(endCode);
-  if (bitCount > 0) output.push(bitBuffer & 0xff);
-  return new Uint8Array(output);
-}
-
-function gifColorIndex(r: number, g: number, b: number, x: number, y: number): number {
-  // 6×6×6 web-safe cube + 39 级灰阶；轻量 Bayer 抖动改善大面积渐变。
-  if (Math.max(r, g, b) - Math.min(r, g, b) <= 6) {
-    return 216 + Math.round(((r + g + b) / 3 / 255) * 38);
-  }
-  const dither = (GIF_BAYER_4[(y & 3) * 4 + (x & 3)]! + 0.5) / 16 - 0.5;
-  const quantize = (value: number) =>
-    Math.min(5, Math.max(0, Math.round((value + dither * 51) / 51)));
-  return quantize(r) * 36 + quantize(g) * 6 + quantize(b);
-}
-
-/** 内置静态 GIF89a 编码器：256 色全局调色板 + 1-bit 透明。 */
-export function encodeGif(imageData: ImageData): Blob {
-  const { width, height, data } = imageData;
-  if (width < 1 || height < 1 || width > 0xffff || height > 0xffff) {
-    throw new Error("GIF 尺寸超出支持范围");
-  }
-
-  const palette = new Uint8Array(768);
-  let paletteIndex = 0;
-  for (const r of GIF_COLOR_LEVELS) {
-    for (const g of GIF_COLOR_LEVELS) {
-      for (const b of GIF_COLOR_LEVELS) {
-        palette[paletteIndex * 3] = r;
-        palette[paletteIndex * 3 + 1] = g;
-        palette[paletteIndex * 3 + 2] = b;
-        paletteIndex += 1;
-      }
-    }
-  }
-  for (let i = 0; i < 39; i++) {
-    const value = Math.round((i / 38) * 255);
-    palette[paletteIndex * 3] = value;
-    palette[paletteIndex * 3 + 1] = value;
-    palette[paletteIndex * 3 + 2] = value;
-    paletteIndex += 1;
-  }
-
-  const indexed = new Uint8Array(width * height);
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      const offset = (y * width + x) * 4;
-      indexed[y * width + x] =
-        data[offset + 3]! < 128
-          ? GIF_TRANSPARENT_INDEX
-          : gifColorIndex(data[offset]!, data[offset + 1]!, data[offset + 2]!, x, y);
-    }
-  }
-
-  const header = new Uint8Array(13);
-  header.set([0x47, 0x49, 0x46, 0x38, 0x39, 0x61]); // GIF89a
-  const headerView = new DataView(header.buffer);
-  headerView.setUint16(6, width, true);
-  headerView.setUint16(8, height, true);
-  header[10] = 0xf7; // global 256-color table, 8-bit color resolution
-
-  const gce = new Uint8Array([0x21, 0xf9, 0x04, 0x01, 0x00, 0x00, 0xff, 0x00]);
-  const descriptor = new Uint8Array(10);
-  descriptor[0] = 0x2c;
-  const descriptorView = new DataView(descriptor.buffer);
-  descriptorView.setUint16(5, width, true);
-  descriptorView.setUint16(7, height, true);
-
-  const lzw = encodeGifLzw(indexed, 8);
-  const parts = [
-    header,
-    palette,
-    gce,
-    descriptor,
-    new Uint8Array([8]),
-    writeGifSubBlocks(lzw),
-    new Uint8Array([0x3b]),
-  ];
-  const total = parts.reduce((sum, part) => sum + part.length, 0);
-  const result = new Uint8Array(total);
-  let offset = 0;
-  for (const part of parts) {
-    result.set(part, offset);
-    offset += part.length;
-  }
-  return new Blob([result], { type: "image/gif" });
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
@@ -491,6 +339,11 @@ export async function convertImage(
   format: ImageFormat,
   quality = 0.9,
 ): Promise<{ blob: Blob; width: number; height: number }> {
+  if (format.mime === "image/gif") {
+    const animatedWebp = await convertAnimatedWebpToGif(file);
+    if (animatedWebp) return animatedWebp;
+  }
+
   const decoded = await decodeImageFile(file);
   try {
     const canvas = document.createElement("canvas");

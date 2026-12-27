@@ -329,6 +329,106 @@ test.describe("转换工具页", () => {
     }, svgText);
     expect(svgDecoded).toEqual({ width: 64, height: 64 });
   });
+  test("图片转换：动态 WebP 转动画 GIF 并保留帧时长", async ({ page }) => {
+    await page.goto("/tools/conversion/image");
+    const animatedWebp =
+      "UklGRrgAAABXRUJQVlA4WAoAAAASAAAABwAABwAAQU5JTQYAAAAAAAAAAABBTk1GKAAAAAEAAAEAAAMAAAMAAHgAAANWUDhMDwAAAC8DwAAQBxD9j5YHIqL/AQBBTk1GXAAAAAIAAAIAAAMAAAMAAOYAAABBTFBICgAAAAEH0PKICERE/wNWUDggMgAAANABAJ0BKgQABAABQCYloAJ0ugH4AAOwAP7pIh/7z5+58/c+f9Gf/5T98jj+Rx/8oEAA";
+    await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
+      name: "motion.webp",
+      mimeType: "image/webp",
+      buffer: Buffer.from(animatedWebp, "base64"),
+    });
+
+    await page.locator('[aria-label="输出格式"]').click();
+    await page.locator('[role="option"]', { hasText: "GIF" }).first().click();
+    await page.getByRole("button", { name: "转换", exact: true }).click();
+    await expect(page.getByText(/转换成功：8×8 → GIF/)).toBeVisible();
+
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "下载", exact: true }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe("motion.gif");
+    const downloadPath = await download.path();
+    expect(downloadPath).not.toBeNull();
+    const gifBytes = Array.from(await readFile(downloadPath!));
+    const decoded = await page.evaluate(async (bytes) => {
+      const Decoder = (
+        globalThis as unknown as {
+          ImageDecoder?: new (init: { data: Uint8Array; type: string }) => {
+            tracks: {
+              ready: Promise<void>;
+              selectedTrack: {
+                frameCount: number;
+                codedWidth: number;
+                codedHeight: number;
+              } | null;
+            };
+            decode: (options: { frameIndex: number }) => Promise<{ image: VideoFrame }>;
+            close: () => void;
+          };
+        }
+      ).ImageDecoder;
+      if (!Decoder) return { supported: false as const };
+
+      const decoder = new Decoder({ data: new Uint8Array(bytes), type: "image/gif" });
+      try {
+        await decoder.tracks.ready;
+        const track = decoder.tracks.selectedTrack;
+        if (!track) throw new Error("GIF track missing");
+        const frames: Array<{
+          duration: number;
+          width: number;
+          height: number;
+          pixels: Record<"corner" | "old" | "next", number[]>;
+        }> = [];
+        for (let index = 0; index < track.frameCount; index++) {
+          const { image } = await decoder.decode({ frameIndex: index });
+          try {
+            const canvas = new OffscreenCanvas(image.displayWidth, image.displayHeight);
+            const ctx = canvas.getContext("2d")!;
+            ctx.drawImage(image, 0, 0);
+            const readPixel = (x: number, y: number) =>
+              Array.from(ctx.getImageData(x, y, 1, 1).data);
+            frames.push({
+              duration: image.duration ?? 0,
+              width: image.displayWidth,
+              height: image.displayHeight,
+              pixels: {
+                corner: readPixel(0, 0),
+                old: readPixel(2, 2),
+                next: readPixel(4, 4),
+              },
+            });
+          } finally {
+            image.close();
+          }
+        }
+        return {
+          supported: true as const,
+          frameCount: track.frameCount,
+          frames,
+        };
+      } finally {
+        decoder.close();
+      }
+    }, gifBytes);
+
+    expect(decoded.supported).toBe(true);
+    if (!decoded.supported) return;
+    expect(decoded.frameCount).toBe(2);
+    expect(decoded.frames[0]).toMatchObject({ width: 8, height: 8 });
+    expect(decoded.frames.map((frame) => frame.duration)).toEqual([120_000, 230_000]);
+    expect(decoded.frames[0]!.pixels).toEqual({
+      corner: [0, 0, 0, 0],
+      old: [255, 0, 0, 255],
+      next: [255, 0, 0, 255],
+    });
+    expect(decoded.frames[1]!.pixels).toEqual({
+      corner: [0, 0, 0, 0],
+      old: [0, 0, 0, 0],
+      next: [0, 255, 0, 255],
+    });
+  });
   test("图片转换：GIF 首帧与 SVG 输入可栅格化为 PNG", async ({ page }) => {
     await page.goto("/tools/conversion/image");
     await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
