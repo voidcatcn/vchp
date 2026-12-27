@@ -6,6 +6,7 @@
  * - 移动端：悬浮菜单包含「工具」入口
  * - 各工具页：哈希计算、对称/非对称真实加解密往返、随机转盘等
  */
+import { readFile } from "node:fs/promises";
 import { expect, test } from "./fixtures";
 // 预置 cookie 同意状态（统计开启）：避免 Cookie 选择弹窗遮挡交互
 test.beforeEach(async ({ context }) => {
@@ -242,6 +243,112 @@ test.describe("转换工具页", () => {
 
     await expect(page.getByText(/转换成功/)).toBeVisible();
     await expect(page.getByRole("button", { name: "下载", exact: true })).toBeVisible();
+  });
+
+  test("图片转换：GIF 与 SVG 输出可被浏览器解码", async ({ page }) => {
+    await page.goto("/tools/conversion/image");
+    let seed = 0x12345678;
+    const cells = Array.from({ length: 64 * 64 }, (_, index) => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const r = seed & 0xff;
+      const g = (seed >>> 8) & 0xff;
+      const b = (seed >>> 16) & 0xff;
+      return `<rect x="${index % 64}" y="${Math.floor(index / 64)}" width="1" height="1" fill="rgb(${r},${g},${b})"/>`;
+    }).join("");
+    const patternSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${cells}</svg>`;
+    await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
+      name: "pattern.svg",
+      mimeType: "image/svg+xml",
+      buffer: Buffer.from(patternSvg),
+    });
+
+    await page.locator('[aria-label="输出格式"]').click();
+    await page.locator('[role="option"]', { hasText: "GIF" }).first().click();
+    await page.getByRole("button", { name: "转换", exact: true }).click();
+    await expect(page.getByText(/转换成功.*GIF/)).toBeVisible();
+
+    const gifDownloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "下载", exact: true }).click();
+    const gifDownload = await gifDownloadPromise;
+    expect(gifDownload.suggestedFilename()).toBe("pattern.gif");
+    const gifPath = await gifDownload.path();
+    expect(gifPath).not.toBeNull();
+    const gifBytes = Array.from(await readFile(gifPath!));
+    const gifDecoded = await page.evaluate(async (bytes) => {
+      const blob = new Blob([new Uint8Array(bytes)], { type: "image/gif" });
+      const bitmap = await createImageBitmap(blob);
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(bitmap, 0, 0);
+      const pixels = ctx.getImageData(0, 0, bitmap.width, bitmap.height).data;
+      let opaque = true;
+      const colors = new Set<number>();
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index + 3] !== 255) opaque = false;
+        colors.add(
+          (pixels[index]! << 16) | (pixels[index + 1]! << 8) | pixels[index + 2]!,
+        );
+      }
+      const size = { width: bitmap.width, height: bitmap.height };
+      bitmap.close();
+      return { ...size, opaque, colorCount: colors.size };
+    }, gifBytes);
+    expect(gifDecoded).toMatchObject({ width: 64, height: 64, opaque: true });
+    expect(gifDecoded.colorCount).toBeGreaterThan(10);
+
+    await page.locator('[aria-label="输出格式"]').click();
+    await page.locator('[role="option"]', { hasText: "SVG" }).first().click();
+    await page.getByRole("button", { name: "转换", exact: true }).click();
+    await expect(page.getByText(/转换成功.*SVG/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "下载", exact: true })).toBeVisible({
+      timeout: 5_000,
+    });
+
+    const svgDownloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "下载", exact: true }).click();
+    const svgDownload = await svgDownloadPromise;
+    expect(svgDownload.suggestedFilename()).toBe("pattern.svg");
+    const svgPath = await svgDownload.path();
+    expect(svgPath).not.toBeNull();
+    const svgText = await readFile(svgPath!, "utf8");
+    expect(svgText).toContain('<svg xmlns="http://www.w3.org/2000/svg"');
+    expect(svgText).toContain("data:image/png;base64,");
+    const svgDecoded = await page.evaluate(async (text) => {
+      const url = URL.createObjectURL(new Blob([text], { type: "image/svg+xml" }));
+      try {
+        const image = new Image();
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error("SVG decode failed"));
+          image.src = url;
+        });
+        return { width: image.naturalWidth, height: image.naturalHeight };
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }, svgText);
+    expect(svgDecoded).toEqual({ width: 64, height: 64 });
+  });
+  test("图片转换：GIF 首帧与 SVG 输入可栅格化为 PNG", async ({ page }) => {
+    await page.goto("/tools/conversion/image");
+    await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
+      name: "pixel.gif",
+      mimeType: "image/gif",
+      buffer: Buffer.from("R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==", "base64"),
+    });
+    await page.getByRole("button", { name: "转换", exact: true }).click();
+    await expect(page.getByText(/转换成功：1×1 → PNG/)).toBeVisible();
+
+    await page.getByRole("button", { name: /^移除文件 / }).click();
+    await page.locator('input[aria-label="选择要处理的文件"]').setInputFiles({
+      name: "vector.svg",
+      mimeType: "image/svg+xml",
+      buffer: Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2"><rect width="2" height="2" fill="#ff0000"/></svg>',
+      ),
+    });
+    await page.getByRole("button", { name: "转换", exact: true }).click();
+    await expect(page.getByText(/转换成功：2×2 → PNG/)).toBeVisible();
   });
 
   test("视频转换：页面渲染并展示文件入口", async ({ page }) => {

@@ -15,6 +15,7 @@ export default defineConfigWithVueTs(
       "src/generated/**",
       "scripts/*.mjs",
       ".wrangler/**",
+      "coverage/**",
       "public/**",
       // vendored 第三方 polyfill：不重写上游代码
       "src/lib/network/reflect-metadata.ts",

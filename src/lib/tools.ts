@@ -77,7 +77,7 @@ const conversionTools: ToolInfo[] = [
   {
     to: "/tools/conversion/image",
     label: "图片转换",
-    description: "PNG / JPEG / WebP / AVIF 互转，浏览器原生处理",
+    description: "PNG / JPEG / WebP / AVIF / GIF / SVG 互转，浏览器原生处理",
     icon: Image,
   },
   {
