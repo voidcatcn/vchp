@@ -48,8 +48,12 @@ const THEME_KEY = "theme";
 type Theme = "dark" | "light";
 
 function getInitialTheme(): Theme {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (saved === "dark" || saved === "light") return saved;
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "dark" || saved === "light") return saved;
+  } catch {
+    // 隐私模式或用户禁用存储时，回退到系统配色。
+  }
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
@@ -66,7 +70,11 @@ function toggleTheme() {
 
 watch(theme, (val) => {
   applyTheme(val);
-  localStorage.setItem(THEME_KEY, val);
+  try {
+    localStorage.setItem(THEME_KEY, val);
+  } catch {
+    // 存储不可用时仅保留本次会话主题。
+  }
 });
 
 const { preset: themePreset } = useThemePreset();
@@ -507,6 +515,7 @@ html.version-legacy.theme-void:not(.dark) body {
   border-radius: 9999px !important;
   background: color-mix(in srgb, var(--card) 66%, transparent);
   color: var(--foreground);
+  -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
 
@@ -525,6 +534,7 @@ html.version-legacy.theme-void:not(.dark) body {
   background: color-mix(in srgb, var(--card) 78%, transparent);
   padding: 0.42rem;
   transform: translateX(-50%);
+  -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
 }
 
@@ -620,6 +630,7 @@ html.version-legacy .void-panel {
   border-radius: 1rem !important;
   background: color-mix(in srgb, var(--card) 82%, transparent) !important;
   clip-path: none !important;
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 
@@ -988,6 +999,7 @@ html:not(.dark) .site-fluid-cursor {
     border-bottom: 1px solid var(--border);
     background: color-mix(in srgb, var(--background) 92%, transparent);
     padding: 0 1rem;
+    -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
   }
 

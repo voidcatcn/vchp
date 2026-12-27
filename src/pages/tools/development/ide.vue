@@ -34,6 +34,7 @@ import {
   type VirtualFile,
 } from "@/lib/development/ide";
 import { loadEditorFont, loadMonaco, type MonacoApi } from "@/lib/development/monaco";
+import { downloadBlob } from "@/lib/browser";
 import { useSeo } from "@/composables/useSeo";
 
 useSeo({
@@ -321,12 +322,7 @@ function downloadActiveFile() {
   if (!file) return;
 
   const blob = new Blob([file.content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = file.path.split("/").pop() || "file.txt";
-  anchor.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(file.path.split("/").pop() || "file.txt", blob);
 }
 
 function deleteActiveFile() {

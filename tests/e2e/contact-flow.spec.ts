@@ -1,10 +1,10 @@
 /**
- * 完整联系页 E2E 流程（仅 desktop-chromium）。
+ * 完整联系页 E2E 流程（桌面浏览器）。
  *
  * 路径：首页 → 联系 → 打开对话框 → 错答 → 正解 → 复制 → mailto
  *
- * 注意：本 describe 依赖 navigator.clipboard.readText，webkit (mobile-iphone-se)
- * 不支持该 API；用 describe.skip 限制只跑 desktop project。
+ * Chromium 使用真实剪贴板权限；WebKit / Firefox 通过包装 navigator.clipboard.writeText
+ * 捕获实际写入内容。移动端跳过完整流程。
  */
 import { expect, test } from "./fixtures";
 
@@ -24,16 +24,31 @@ test.beforeEach(async ({ context }) => {
 });
 
 test.describe("联系页流程", () => {
-  test.skip(
-    ({ isMobile }) => isMobile === true,
-    "webkit 不支持 navigator.clipboard.readText，仅在 desktop 跑",
-  );
+  test.skip(({ isMobile }) => isMobile === true, "移动端不跑完整联系流程");
 
   // 完整流程涉及多次 page navigation + 异步解密，移动 webkit 启动慢，30s 不够
   test.describe.configure({ mode: "default", timeout: 60_000 });
 
-  test("完整流程：首页 → 联系 → 验证 → 复制", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  test("完整流程：首页 → 联系 → 验证 → 复制", async ({ page, context, browserName }) => {
+    const canReadClipboard = browserName === "chromium";
+    if (canReadClipboard) {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    } else {
+      await page.addInitScript(() => {
+        const clipboard = navigator.clipboard;
+        if (!clipboard?.writeText) return;
+        const original = clipboard.writeText.bind(clipboard);
+        Object.defineProperty(window, "__copiedText", {
+          configurable: true,
+          writable: true,
+          value: "",
+        });
+        clipboard.writeText = async (text: string) => {
+          await original(text);
+          (window as Window & { __copiedText?: string }).__copiedText = text;
+        };
+      });
+    }
 
     // 1. 首页
     await page.goto("/");
@@ -64,7 +79,11 @@ test.describe("联系页流程", () => {
     // 6. 复制 Email
     await page.getByRole("button", { name: /Email/ }).click();
     await expect(page.getByText("已复制")).toBeVisible();
-    const clip = await page.evaluate(() => navigator.clipboard.readText());
+    const clip = canReadClipboard
+      ? await page.evaluate(() => navigator.clipboard.readText())
+      : await page.evaluate(
+          () => (window as Window & { __copiedText?: string }).__copiedText ?? "",
+        );
     expect(clip).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
   });
 

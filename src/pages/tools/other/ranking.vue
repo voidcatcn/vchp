@@ -16,8 +16,10 @@ import {
   RefreshCcw,
   Trash2,
   Upload,
+  X,
 } from "@lucide/vue";
 import ToolLayout from "@/components/ToolLayout.vue";
+import { copyTextToClipboard, downloadBlob } from "@/lib/browser";
 import { tierOf } from "@/lib/rankings";
 import {
   createEmptyCategory,
@@ -152,23 +154,11 @@ function onFileImport(event: Event) {
 
 const exportedToml = computed(() => serializeRankingsToml(categories.value));
 
-const copyState = ref<"idle" | "copied">("idle");
+const copyState = ref<"idle" | "copied" | "failed">("idle");
 let copyTimer: ReturnType<typeof setTimeout> | null = null;
-const exportTextarea = ref<HTMLTextAreaElement | null>(null);
 
 async function copyToml() {
-  try {
-    await navigator.clipboard.writeText(exportedToml.value);
-  } catch {
-    // 降级：选中文本框复制（旧浏览器 / 无剪贴板权限环境）
-    const el = exportTextarea.value;
-    if (el) {
-      el.focus();
-      el.select();
-      document.execCommand("copy");
-    }
-  }
-  copyState.value = "copied";
+  copyState.value = (await copyTextToClipboard(exportedToml.value)) ? "copied" : "failed";
   if (copyTimer) clearTimeout(copyTimer);
   copyTimer = setTimeout(() => (copyState.value = "idle"), 2000);
 }
@@ -177,12 +167,7 @@ function downloadToml() {
   const blob = new Blob([exportedToml.value], {
     type: "text/plain;charset=utf-8",
   });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "rankings.toml";
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob("rankings.toml", blob);
 }
 </script>
 
@@ -451,7 +436,6 @@ function downloadToml() {
             </h2>
           </div>
           <Textarea
-            ref="exportTextarea"
             :value="exportedToml"
             readonly
             rows="10"
@@ -461,8 +445,15 @@ function downloadToml() {
           <div class="flex flex-wrap gap-2">
             <Button type="button" @click="copyToml">
               <Check v-if="copyState === 'copied'" class="size-4" />
+              <X v-else-if="copyState === 'failed'" class="size-4 text-destructive" />
               <Copy v-else class="size-4" />
-              {{ copyState === "copied" ? "已复制" : "复制" }}
+              {{
+                copyState === "copied"
+                  ? "已复制"
+                  : copyState === "failed"
+                    ? "复制失败"
+                    : "复制"
+              }}
             </Button>
             <Button type="button" variant="outline" @click="downloadToml">
               <Download class="size-4" />

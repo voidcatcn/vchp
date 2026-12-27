@@ -201,6 +201,7 @@ onBeforeUnmount(closeNativeDialog);
 
 .cookie-dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 

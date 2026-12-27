@@ -29,6 +29,7 @@ import {
   Globe,
   QrCode,
 } from "@lucide/vue";
+import { copyTextToClipboard } from "@/lib/browser";
 import { contactSecret, decryptAllContacts } from "@/lib/contact-crypto";
 import { siteConfig } from "virtual:site-config";
 import { useSeo } from "@/composables/useSeo";
@@ -127,7 +128,7 @@ const copiedKey = ref("");
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 async function copyText(key: string, text: string) {
-  await navigator.clipboard?.writeText(text);
+  if (!(await copyTextToClipboard(text))) return;
   copiedKey.value = key;
   clearTimeout(copyTimer);
   // 1.5s 后恢复，避免反馈常驻

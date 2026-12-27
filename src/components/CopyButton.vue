@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { Button } from "@/components/ui/button";
-import { Check, Copy } from "@lucide/vue";
+import { Check, Copy, X } from "@lucide/vue";
+import { copyTextToClipboard } from "@/lib/browser";
 
 /**
  * 复制按钮：点击把 text 写入剪贴板，成功后短暂显示「已复制」反馈。
@@ -12,16 +13,15 @@ const props = defineProps<{
   disabled?: boolean;
 }>();
 
-const copied = ref(false);
+const copyState = ref<"idle" | "copied" | "failed">("idle");
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 async function handleCopy() {
   if (!props.text) return;
-  await navigator.clipboard?.writeText(props.text);
-  copied.value = true;
+  copyState.value = (await copyTextToClipboard(props.text)) ? "copied" : "failed";
   clearTimeout(timer);
   timer = setTimeout(() => {
-    copied.value = false;
+    copyState.value = "idle";
   }, 1500);
 }
 </script>
@@ -34,8 +34,9 @@ async function handleCopy() {
     class="border-border bg-card text-card-foreground hover:bg-card/80 dark:bg-card dark:text-card-foreground dark:hover:bg-card/80"
     @click="handleCopy"
   >
-    <Check v-if="copied" class="size-4 text-emerald-500" />
+    <Check v-if="copyState === 'copied'" class="size-4 text-emerald-500" />
+    <X v-else-if="copyState === 'failed'" class="size-4 text-destructive" />
     <Copy v-else class="size-4" />
-    {{ copied ? "已复制" : "复制" }}
+    {{ copyState === "copied" ? "已复制" : copyState === "failed" ? "复制失败" : "复制" }}
   </Button>
 </template>

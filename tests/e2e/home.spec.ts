@@ -103,3 +103,32 @@ test("猜你想用按使用×2 + 访问×0.2 排序 Top3", async ({ page }) => {
   await expect(page.locator(".guess-item").first()).toHaveAttribute("href", target.to);
   await expect(page.locator(".guess-item")).toHaveCount(3);
 });
+
+test("localStorage 被禁用时仍能渲染首页并切换主题", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+  await page.addInitScript(() => {
+    Storage.prototype.getItem = function () {
+      throw new DOMException("storage disabled", "SecurityError");
+    };
+    Storage.prototype.setItem = function () {
+      throw new DOMException("storage disabled", "SecurityError");
+    };
+  });
+
+  await page.goto(BASE + "/");
+  await expect(page.locator(".home-avatar")).toBeVisible();
+  await expect(page.locator("main.home-void").getByText("VoidCat").first()).toBeVisible();
+
+  const wasDark = await page
+    .locator("html")
+    .evaluate((el) => el.classList.contains("dark"));
+  await page
+    .getByRole("button", { name: /切换到.*模式/ })
+    .first()
+    .click();
+  await expect
+    .poll(() => page.locator("html").evaluate((el) => el.classList.contains("dark")))
+    .toBe(!wasDark);
+  expect(pageErrors).toEqual([]);
+});

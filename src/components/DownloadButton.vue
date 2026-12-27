@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { Button } from "@/components/ui/button";
 import { Check, Download } from "@lucide/vue";
+import { downloadBlob } from "@/lib/browser";
 
 /**
  * 下载按钮：把文本或二进制数据保存为本地文件。
@@ -24,12 +25,8 @@ function handleDownload() {
     typeof props.data === "string"
       ? new Blob([props.data], { type: props.mime ?? "text/plain;charset=utf-8" })
       : new Blob([props.data]);
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = props.filename;
-  anchor.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(props.filename, blob);
+
   done.value = true;
   clearTimeout(timer);
   timer = setTimeout(() => {
