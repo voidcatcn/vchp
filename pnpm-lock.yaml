@@ -200,7 +200,7 @@ overrides:
   postcss-selector-parser@<7.1.6: 7.2.1
   '@modelcontextprotocol/sdk@>=1.12.0 <1.32.0': 1.32.3
   body-parser@>=2.0.0 <2.4.0: 2.4.0
-  glob@<=14.0.5: 15.0.18
+  glob@<=14.0.5: 15.0.19
   cross-spawn@>=7.0.0 <7.1.1: 8.0.0
   ws@>=8.0.0 <8.23.0: 8.23.4
   dompurify@<3.5.0: 3.5.2
@@ -2444,8 +2444,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@15.0.18:
-    resolution: {integrity: sha512-H51vLx+XGHSwcERb13Q1eH43CDH/I9JvoP1w08Bpzz93O1S/EhtEA/ru7xIxWVT+UBcn8WWLA6KN4VV47eGLxA==}
+  glob@15.0.19:
+    resolution: {integrity: sha512-klfcn3NaIa3/5dgz/1N6tNPZM9MmJEM0i/zTgX1LELogMMDRN8vbWdeuJ8Z6kg2wrQHZ93nTOwvkTqciLPfuPw==}
     engines: {node: 20 || >=22}
 
   gonzales-pe@4.3.0:
@@ -5826,7 +5826,7 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.18:
+  glob@15.0.19:
     dependencies:
       minimatch: 11.0.30
       path-scurry: 4.1.8
@@ -5979,7 +5979,7 @@ snapshots:
     dependencies:
       config-chain: 1.1.13
       editorconfig: 3.0.2
-      glob: 15.0.18
+      glob: 15.0.19
       js-cookie: 3.0.8
       nopt: 10.0.1
 
@@ -6851,7 +6851,7 @@ snapshots:
     dependencies:
       css: 3.0.0
       debug: 4.4.3(supports-color@10.2.2)
-      glob: 15.0.18
+      glob: 15.0.19
       safer-buffer: 2.1.2
       sax: 1.2.4
       source-map: 0.7.6
@@ -7158,7 +7158,7 @@ snapshots:
       commander: 14.0.3
       deep-diff: 1.0.2
       fs-extra: 11.4.1
-      glob: 15.0.18
+      glob: 15.0.19
       lodash-es: 4.18.1
       magic-string: 0.30.21
       micromatch: 4.0.8
