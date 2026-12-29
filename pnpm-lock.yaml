@@ -200,7 +200,7 @@ overrides:
   postcss-selector-parser@<7.1.6: 7.2.1
   '@modelcontextprotocol/sdk@>=1.12.0 <1.32.0': 1.32.3
   body-parser@>=2.0.0 <2.4.0: 2.4.0
-  glob@<=14.0.5: 15.0.19
+  glob@<=14.0.5: 15.0.20
   cross-spawn@>=7.0.0 <7.1.1: 8.0.0
   ws@>=8.0.0 <8.23.0: 8.23.4
   dompurify@<3.5.0: 3.5.2
@@ -2444,8 +2444,8 @@ packages:
     resolution: {integrity: sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A==}
     engines: {node: '>=10.13.0'}
 
-  glob@15.0.19:
-    resolution: {integrity: sha512-klfcn3NaIa3/5dgz/1N6tNPZM9MmJEM0i/zTgX1LELogMMDRN8vbWdeuJ8Z6kg2wrQHZ93nTOwvkTqciLPfuPw==}
+  glob@15.0.20:
+    resolution: {integrity: sha512-zbhDoU5polLwHCs+HMtGxj9JmcOtIu/hZu1nJ2l5HPpG/63m5/RN+hxbbrkQ482YYTgcOLiU0XL8tTuHACVrzQ==}
     engines: {node: 20 || >=22}
 
   gonzales-pe@4.3.0:
@@ -2845,6 +2845,10 @@ packages:
 
   minimatch@11.0.30:
     resolution: {integrity: sha512-7jF/p7FDA/FuNluiP75H1ZBHTpJLQNAVOv4GLorK2Dua+jONERuMawbEJ3Za5UHmK4RxIe4Nth/44zpMQDD+uw==}
+    engines: {node: 20 || >=22}
+
+  minimatch@11.0.31:
+    resolution: {integrity: sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -5826,9 +5830,9 @@ snapshots:
     dependencies:
       is-glob: 4.0.3
 
-  glob@15.0.19:
+  glob@15.0.20:
     dependencies:
-      minimatch: 11.0.30
+      minimatch: 11.0.31
       path-scurry: 4.1.8
 
   gonzales-pe@4.3.0:
@@ -5979,7 +5983,7 @@ snapshots:
     dependencies:
       config-chain: 1.1.13
       editorconfig: 3.0.2
-      glob: 15.0.19
+      glob: 15.0.20
       js-cookie: 3.0.8
       nopt: 10.0.1
 
@@ -6202,6 +6206,11 @@ snapshots:
       - utf-8-validate
 
   minimatch@11.0.30:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.14
+      brace-expansion: 5.1.6
+
+  minimatch@11.0.31:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.14
       brace-expansion: 5.1.6
@@ -6851,7 +6860,7 @@ snapshots:
     dependencies:
       css: 3.0.0
       debug: 4.4.3(supports-color@10.2.2)
-      glob: 15.0.19
+      glob: 15.0.20
       safer-buffer: 2.1.2
       sax: 1.2.4
       source-map: 0.7.6
@@ -7158,7 +7167,7 @@ snapshots:
       commander: 14.0.3
       deep-diff: 1.0.2
       fs-extra: 11.4.1
-      glob: 15.0.19
+      glob: 15.0.20
       lodash-es: 4.18.1
       magic-string: 0.30.21
       micromatch: 4.0.8
