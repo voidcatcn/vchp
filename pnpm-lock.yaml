@@ -235,7 +235,7 @@ importers:
         version: 1.5.0
       '@lucide/vue':
         specifier: ^1.18.0
-        version: 1.97.0(vue@3.5.48(typescript@6.0.3))
+        version: 1.98.0(vue@3.5.48(typescript@6.0.3))
       '@noble/ciphers':
         specifier: ^2.2.0
         version: 2.5.0
@@ -949,8 +949,8 @@ packages:
   '@lit/reactive-element@2.1.2':
     resolution: {integrity: sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==}
 
-  '@lucide/vue@1.97.0':
-    resolution: {integrity: sha512-jbQz+S0Qpt31jx9e3xLc8C7hQcEgjOHZbtmDfISCJ1yE2Cab99AptjeQ7YnzNSR3f4s8q9+jmRvsryatSxNJ3w==}
+  '@lucide/vue@1.98.0':
+    resolution: {integrity: sha512-iaGR86AXOMQT/GN+yZGIE0yMG03mgeYkg60evo4G2DH9rHviYJlRYfdWrGt2O3mOwaJI1BJ7UW0+ql7dQ86M5A==}
     peerDependencies:
       vue: '>=3.0.1'
 
@@ -4330,7 +4330,7 @@ snapshots:
     dependencies:
       '@lit-labs/ssr-dom-shim': 1.6.0
 
-  '@lucide/vue@1.97.0(vue@3.5.48(typescript@6.0.3))':
+  '@lucide/vue@1.98.0(vue@3.5.48(typescript@6.0.3))':
     dependencies:
       vue: 3.5.48(typescript@6.0.3)
 
