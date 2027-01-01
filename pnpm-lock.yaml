@@ -229,7 +229,7 @@ importers:
         version: 1.6.1
       '@jsquash/png':
         specifier: ^3.1.1
-        version: 3.1.1
+        version: 3.1.2
       '@jsquash/webp':
         specifier: ^1.5.0
         version: 1.5.0
@@ -928,8 +928,8 @@ packages:
   '@jsquash/jpeg@1.6.1':
     resolution: {integrity: sha512-/t10ixEx7jIz4EHDunSjf6q2GPOt8y2g1WPNZYJ2pjOnXZtZjFKOIlR0+iaMD8+LeZQLYV7CctEEsrkzljxZKg==}
 
-  '@jsquash/png@3.1.1':
-    resolution: {integrity: sha512-C10pc+0H6j0h8fENOfnGOvkXCmvpSQTDGlfGd0sHphZhPSGTyLjIrHba0FaZZdsKqA/wlmhYicUHb92vfZphaw==}
+  '@jsquash/png@3.1.2':
+    resolution: {integrity: sha512-H+YLjbw4p85iGlDjQKhTHY9bcob4lIACnveyiLieNh9sn6YekmvGhbC9+JdILcRvxaZxe9+KjWwIMQLh0sxQnw==}
 
   '@jsquash/webp@1.5.0':
     resolution: {integrity: sha512-KggLoj2MnRSfIqTeKe1EmbljTX2vuV7mh79k89PCL1pyqiDULcPM1L47twxXt0hkb68F70bXiL31MxsuoZtKFw==}
@@ -4310,7 +4310,7 @@ snapshots:
 
   '@jsquash/jpeg@1.6.1': {}
 
-  '@jsquash/png@3.1.1': {}
+  '@jsquash/png@3.1.2': {}
 
   '@jsquash/webp@1.5.0':
     dependencies:
