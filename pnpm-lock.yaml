@@ -344,7 +344,7 @@ importers:
         version: 8.4.6(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(stylus@0.57.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-compression2:
         specifier: ^2.5.3
-        version: 2.5.4
+        version: 2.6.0
       vite-plugin-html-minifier-terser:
         specifier: ^3.8.0
         version: 3.8.0
@@ -3605,8 +3605,8 @@ packages:
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
 
-  vite-plugin-compression2@2.5.4:
-    resolution: {integrity: sha512-zZ8gKdboMu+yoD1GD3MIgdEdN0ds8+leZ253/641yxMRa8bwa8Tl71DFcJR2IKLGLve1B+GRdLfIYyecv06QQQ==}
+  vite-plugin-compression2@2.6.0:
+    resolution: {integrity: sha512-0isSdhO2Y9kcMaDj0VXMtjwhORPYb91zMy9ezpVkfSvORQGYQI1OhfThztC9nlXf0Ta775RyyjdCdqK5x7pgLA==}
 
   vite-plugin-html-minifier-terser@3.8.0:
     resolution: {integrity: sha512-WuYxUExgecjCuom1k3TxT+FJibEKntHkr59t17Nbh1EMqgeIC3GSue8IRtufa3hgEgZiBih+FiA2VSYs5VOL9A==}
@@ -7059,7 +7059,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite-plugin-compression2@2.5.4:
+  vite-plugin-compression2@2.6.0:
     dependencies:
       '@rollup/pluginutils': 5.5.1
       tar-mini: 0.2.0
